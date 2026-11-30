@@ -36,8 +36,11 @@ export default async function PlatformHome() {
         </div>
       </section>
 
-      <Link href="/platform/log" className="mt-6 inline-block rounded-xl bg-[#0F2A44] px-5 py-3 text-sm font-semibold text-white">Open the platform log</Link>
-      <p className="mt-4 text-sm text-[#4A5D70]">Businesses and plans come in the next steps.</p>
+      <nav aria-label="Console sections" className="mt-6 flex flex-wrap gap-2">
+        {[["/platform/businesses", "Businesses"], ["/platform/plans", "Plans"], ["/platform/log", "Platform log"]].map(([href, label]) => (
+          <Link key={href} href={href} className="rounded-xl bg-[#0F2A44] px-5 py-3 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]">{label}</Link>
+        ))}
+      </nav>
       <form action="/auth/signout" method="post" className="mt-6">
         <button type="submit" className="h-11 rounded-xl border border-[#B8C6D3] bg-white px-5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]">
           Sign out
