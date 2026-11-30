@@ -1,6 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
-import { AccountMenu } from "./account-menu";
+import { AppHeader } from "./app-header";
 import { HOME_STRINGS, initials, logoColor } from "./home-strings";
 import type { LangId } from "./login/strings";
 
@@ -20,17 +19,12 @@ export function HomeView({
   lang, theme, businesses, fullName, email,
 }: { lang: LangId; theme: "light" | "dark"; businesses: HomeBusiness[]; fullName: string; email: string }) {
   const t = HOME_STRINGS[lang];
-  const displayName = fullName || email || t.there;
   const firstName = fullName.split(/\s+/)[0] || email.split("@")[0] || t.there;
   const has = businesses.length > 0;
 
   return (
     <main data-theme={theme} lang={lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
-      <header className="flex h-16 items-center gap-3 border-b border-(--k-line2) bg-(--k-card) px-4 md:px-10">
-        <Image src="/icons/icon.svg" alt="" width={32} height={32} priority />
-        <span className="flex-1 text-[17px] font-bold tracking-[4px]">KAMI</span>
-        <AccountMenu lang={lang} theme={theme} t={{ account: t.account, lightMode: t.lightMode, darkMode: t.darkMode, toLight: t.toLight, toDark: t.toDark, language: t.language, moreLanguages: t.moreLanguages, signOut: t.signOut }} name={displayName} email={email} initials={initials(displayName) || "K"} />
-      </header>
+      <AppHeader lang={lang} theme={theme} fullName={fullName} email={email} />
 
       <div className="mx-auto flex w-full max-w-[960px] flex-1 flex-col gap-6 px-4 pb-12 pt-8 md:px-10">
         <section aria-labelledby="home-h" className="kami-enter flex flex-col gap-5">
