@@ -1,7 +1,10 @@
 import Image from "next/image";
+import { cookies } from "next/headers";
 import { signInWithGoogle } from "./actions";
 import { GoogleButton } from "./google-button";
 import { SoonButton } from "./soon-button";
+import { LoginControls } from "./login-controls";
+import { LANG_COOKIE, STRINGS, THEME_COOKIE, parseLang, parseTheme } from "./strings";
 
 export default async function LoginPage({
   searchParams,
@@ -9,12 +12,21 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
+  const jar = await cookies();
+  const lang = parseLang(jar.get(LANG_COOKIE)?.value);
+  const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
+  const t = STRINGS[lang];
   return (
-    <main className="flex min-h-dvh flex-col gap-5 bg-[#F4F7FA] p-5 md:flex-row md:gap-0 md:p-0">
-      {/* Phone only: small brand bar above the welcome card. */}
-      <div className="kami-enter flex h-12 items-center gap-2.5 md:hidden">
-        <Image src="/icons/icon.svg" alt="" width={36} height={36} priority />
-        <span className="text-lg font-bold tracking-[4px] text-[#0F2A44]">KAMI</span>
+    <main data-theme={theme} lang={lang} className="relative flex min-h-dvh flex-col gap-5 bg-(--k-bg) p-5 text-(--k-text) md:flex-row md:gap-0 md:p-0">
+      {/* Top bar. On a phone it holds the small brand and the buttons; on larger screens the buttons float at the top right. */}
+      <div className="kami-enter relative z-20 flex h-12 items-center justify-between md:h-0">
+        <div className="flex items-center gap-2.5 md:hidden">
+          <Image src="/icons/icon.svg" alt="" width={36} height={36} priority />
+          <span className="text-lg font-bold tracking-[4px] text-(--k-text)">KAMI</span>
+        </div>
+        <div className="md:absolute md:right-8 md:top-6 md:z-10">
+          <LoginControls lang={lang} theme={theme} t={t} />
+        </div>
       </div>
 
       {/* Welcome card. On tablet and desktop it becomes the left half of the screen. */}
@@ -36,13 +48,13 @@ export default async function LoginPage({
         </div>
         <div className="relative flex flex-col gap-4 md:max-w-[480px] md:gap-5">
           <h1 className="max-w-[260px] text-[28px] font-bold leading-9 text-white md:max-w-none md:text-5xl md:leading-[1.15]">
-            Run your whole business from one app.
+            {t.headline}
           </h1>
           <p className="flex items-center gap-2 self-start rounded-full bg-[rgba(34,197,94,0.16)] px-3 py-2 text-sm font-semibold text-[#DCFCE7] md:px-4 md:py-2.5 md:text-[15px]">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M20 6L9 17l-5-5" />
             </svg>
-            Free for 90 days. No card needed.
+            {t.trial}
           </p>
         </div>
       </section>
@@ -54,25 +66,25 @@ export default async function LoginPage({
       >
         <div className="mx-auto flex w-full max-w-sm flex-col gap-3 md:max-w-[400px]">
           <div className="mb-1 flex flex-col gap-1">
-            <h2 id="signin-title" className="text-xl font-bold leading-7 text-[#0B1F33] md:text-[26px] md:leading-[34px]">
-              Sign in or create an account
+            <h2 id="signin-title" className="text-xl font-bold leading-7 text-(--k-text) md:text-[26px] md:leading-[34px]">
+              {t.title}
             </h2>
-            <p className="text-sm leading-5 text-[#4A5D70] md:text-[15px] md:leading-[22px]">Pick the account you already use.</p>
+            <p className="text-sm leading-5 text-(--k-muted) md:text-[15px] md:leading-[22px]">{t.sub}</p>
           </div>
           {error && (
             <p role="alert" className="kami-fade rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-              Sign-in did not work. Please try again.
+              {t.error}
             </p>
           )}
-          <GoogleButton action={signInWithGoogle} />
-          <SoonButton provider="facebook" />
-          <SoonButton provider="telegram" />
-          <p className="pt-1 text-center text-[13px] leading-5 text-[#4A5D70]">
-            No password to remember. New here? The same button creates your account.
+          <GoogleButton action={signInWithGoogle} label={t.google} busyLabel={t.googleBusy} status={t.googleStatus} />
+          <SoonButton provider="facebook" label={t.facebook} soon={t.soon} />
+          <SoonButton provider="telegram" label={t.telegram} soon={t.soon} />
+          <p className="pt-1 text-center text-[13px] leading-5 text-(--k-muted)">
+            {t.nopw}
           </p>
         </div>
-        <p className="mt-auto pt-8 text-center text-xs leading-[18px] text-[#4A5D70] md:mt-10">
-          By continuing you agree to the Terms and the Privacy Policy.
+        <p className="mt-auto pt-8 text-center text-xs leading-[18px] text-(--k-muted) md:mt-10">
+          {t.agree}
         </p>
       </section>
     </main>

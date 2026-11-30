@@ -7,10 +7,20 @@
   --kami-green: #22c55e;
 }
 
+/* Sign-in page colours. Light by default; the page element switches to dark with data-theme. */
+[data-theme] {
+  --k-bg: #f4f7fa; --k-card: #ffffff; --k-text: #0b1f33; --k-muted: #4a5d70;
+  --k-line: #d9e1e8; --k-line2: #e3eaf0; --k-link: #0069a8; --k-tint: #e0f4ff; --k-hover: #f4f7fa;
+}
+[data-theme="dark"] {
+  --k-bg: #0b1520; --k-card: #13273a; --k-text: #f1f5f9; --k-muted: #a9b8c7;
+  --k-line: #2a4258; --k-line2: #23394d; --k-link: #5cc8ff; --k-tint: #12344d; --k-hover: #1a3349;
+}
+
 body {
   background: #f5f7fa;
   color: var(--kami-navy);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: Inter, "Kantumruy Pro", system-ui, sans-serif;
 }
 
 /* ---- Motion: small, fast, and switched off for people who ask for less motion ---- */

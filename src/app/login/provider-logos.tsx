@@ -28,3 +28,30 @@ export function TelegramLogo() {
     </svg>
   );
 }
+
+// Small flags for the language list (24 x 16).
+export function Flag({ id }: { id: "en" | "km" }) {
+  return (
+    <span aria-hidden="true" className="flex h-4 w-6 shrink-0 overflow-hidden rounded-[3px] shadow-[0_0_0_1px_rgba(15,42,68,0.18)]">
+      <svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true">
+        {id === "en" ? (
+          <>
+            <rect width="24" height="16" fill="#012169" />
+            <path d="M0 0L24 16M24 0L0 16" stroke="#FFFFFF" strokeWidth="3" />
+            <path d="M0 0L24 16M24 0L0 16" stroke="#C8102E" strokeWidth="1" />
+            <path d="M12 0V16M0 8H24" stroke="#FFFFFF" strokeWidth="5" />
+            <path d="M12 0V16M0 8H24" stroke="#C8102E" strokeWidth="3" />
+          </>
+        ) : (
+          <>
+            <rect width="24" height="16" fill="#032EA1" />
+            <rect y="4" width="24" height="8" fill="#E00025" />
+            <rect x="8" y="9" width="8" height="2" fill="#FFFFFF" />
+            <rect x="9.5" y="6.5" width="5" height="2.5" fill="#FFFFFF" />
+            <rect x="11" y="5" width="2" height="1.5" fill="#FFFFFF" />
+          </>
+        )}
+      </svg>
+    </span>
+  );
+}
