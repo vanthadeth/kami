@@ -39,7 +39,7 @@ export default async function Businesses() {
             return (
               <li key={b.id} className="rounded-xl bg-white p-4 shadow-sm">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="font-semibold">{b.name}</span>
+                  <Link href={`/platform/businesses/${b.id}`} className="font-semibold underline">{b.name}</Link>
                   <span className="rounded-full bg-[#EEF3F8] px-3 py-1 text-xs font-semibold">{s ? STATUS[s.status] ?? s.status : "No plan"}</span>
                 </div>
                 <p className="mt-1 text-sm text-[#4A5D70]">
