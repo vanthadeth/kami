@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requirePlatformStaff } from "@/lib/platform";
 
 export default async function PlatformHome() {
@@ -35,7 +36,8 @@ export default async function PlatformHome() {
         </div>
       </section>
 
-      <p className="mt-6 text-sm text-[#4A5D70]">Businesses, plans and the platform log come in the next steps.</p>
+      <Link href="/platform/log" className="mt-6 inline-block rounded-xl bg-[#0F2A44] px-5 py-3 text-sm font-semibold text-white">Open the platform log</Link>
+      <p className="mt-4 text-sm text-[#4A5D70]">Businesses and plans come in the next steps.</p>
       <form action="/auth/signout" method="post" className="mt-6">
         <button type="submit" className="h-11 rounded-xl border border-[#B8C6D3] bg-white px-5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]">
           Sign out
