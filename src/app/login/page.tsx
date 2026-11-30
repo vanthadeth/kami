@@ -18,15 +18,15 @@ export default async function LoginPage({
   const t = STRINGS[lang];
   return (
     <main data-theme={theme} lang={lang} className="relative flex min-h-dvh flex-col gap-5 bg-(--k-bg) p-5 text-(--k-text) md:flex-row md:gap-0 md:p-0">
-      {/* Top bar. On a phone it holds the small brand and the buttons; on larger screens the buttons float at the top right. */}
-      <div className="kami-enter relative z-20 flex h-12 items-center justify-between md:h-0">
-        <div className="flex items-center gap-2.5 md:hidden">
-          <Image src="/icons/icon.svg" alt="" width={36} height={36} priority />
-          <span className="text-lg font-bold tracking-[4px] text-(--k-text)">KAMI</span>
-        </div>
-        <div className="md:absolute md:right-8 md:top-6 md:z-10">
-          <LoginControls lang={lang} theme={theme} t={t} />
-        </div>
+      {/* Buttons sit straight on the page so they stay pinned to the top right at every width. */}
+      <div className="absolute right-5 top-[22px] z-20 md:right-8 md:top-6">
+        <LoginControls lang={lang} theme={theme} t={t} />
+      </div>
+
+      {/* Phone only: small brand bar above the welcome card. */}
+      <div className="kami-enter flex h-12 items-center gap-2.5 md:hidden">
+        <Image src="/icons/icon.svg" alt="" width={36} height={36} priority />
+        <span className="text-lg font-bold tracking-[4px] text-(--k-text)">KAMI</span>
       </div>
 
       {/* Welcome card. On tablet and desktop it becomes the left half of the screen. */}
