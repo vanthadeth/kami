@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { signInWithGoogle } from "./actions";
 import { GoogleButton } from "./google-button";
+import { SoonButton } from "./soon-button";
 
 export default async function LoginPage({
   searchParams,
@@ -9,24 +10,71 @@ export default async function LoginPage({
 }) {
   const { error } = await searchParams;
   return (
-    <main className="flex min-h-dvh flex-col bg-[#0F2A44]">
-      <div className="kami-enter flex flex-1 flex-col items-center justify-center gap-4 px-6 pb-8 pt-12 text-center">
-        <Image src="/icons/icon.svg" alt="KAMI logo" width={112} height={112} priority />
-        <div className="text-4xl font-bold tracking-[6px] text-white">KAMI</div>
-        <p className="max-w-[280px] text-base leading-6 text-[#C5D1DD]">Run your whole business from one app.</p>
+    <main className="flex min-h-dvh flex-col gap-5 bg-[#F4F7FA] p-5 md:flex-row md:gap-0 md:p-0">
+      {/* Phone only: small brand bar above the welcome card. */}
+      <div className="kami-enter flex h-12 items-center gap-2.5 md:hidden">
+        <Image src="/icons/icon.svg" alt="" width={36} height={36} priority />
+        <span className="text-lg font-bold tracking-[4px] text-[#0F2A44]">KAMI</span>
       </div>
 
-      <div className="kami-enter-delay mx-auto flex w-full max-w-md flex-col gap-3 rounded-t-[28px] bg-white px-6 pb-8 pt-7">
-        <h1 className="text-[22px] font-bold text-[#0B1F33]">Sign in or create an account</h1>
-        <p className="mb-2 text-sm leading-5 text-[#4A5D70]">Use the account you already have. No password to remember.</p>
-        {error && (
-          <p role="alert" className="kami-fade rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-            Sign-in did not work. Please try again.
+      {/* Welcome card. On tablet and desktop it becomes the left half of the screen. */}
+      <section
+        aria-label="Welcome"
+        className="kami-enter relative flex flex-col gap-4 overflow-hidden rounded-3xl bg-[#0F2A44] px-6 py-7 md:min-h-dvh md:w-1/2 md:justify-between md:gap-10 md:rounded-none md:px-14 md:py-12"
+      >
+        <Image
+          src="/icons/icon.svg"
+          alt=""
+          aria-hidden="true"
+          width={480}
+          height={480}
+          className="pointer-events-none absolute -bottom-14 -right-14 h-[200px] w-[200px] opacity-[0.18] md:-bottom-28 md:-right-28 md:h-[480px] md:w-[480px] md:opacity-[0.12]"
+        />
+        <div className="relative hidden items-center gap-3.5 md:flex">
+          <Image src="/icons/icon.svg" alt="" width={48} height={48} priority />
+          <span className="text-[22px] font-bold tracking-[6px] text-white">KAMI</span>
+        </div>
+        <div className="relative flex flex-col gap-4 md:max-w-[480px] md:gap-5">
+          <h1 className="max-w-[260px] text-[28px] font-bold leading-9 text-white md:max-w-none md:text-5xl md:leading-[1.15]">
+            Run your whole business from one app.
+          </h1>
+          <p className="flex items-center gap-2 self-start rounded-full bg-[rgba(34,197,94,0.16)] px-3 py-2 text-sm font-semibold text-[#DCFCE7] md:px-4 md:py-2.5 md:text-[15px]">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 6L9 17l-5-5" />
+            </svg>
+            Free for 90 days. No card needed.
           </p>
-        )}
-        <GoogleButton action={signInWithGoogle} />
-        <p className="pt-1 text-center text-xs text-[#4A5D70]">Facebook and Telegram come later.</p>
-      </div>
+        </div>
+      </section>
+
+      {/* Sign-in. */}
+      <section
+        aria-labelledby="signin-title"
+        className="kami-enter-delay flex flex-1 flex-col md:items-center md:justify-center md:px-14 md:py-12"
+      >
+        <div className="mx-auto flex w-full max-w-sm flex-col gap-3 md:max-w-[400px]">
+          <div className="mb-1 flex flex-col gap-1">
+            <h2 id="signin-title" className="text-xl font-bold leading-7 text-[#0B1F33] md:text-[26px] md:leading-[34px]">
+              Sign in or create an account
+            </h2>
+            <p className="text-sm leading-5 text-[#4A5D70] md:text-[15px] md:leading-[22px]">Pick the account you already use.</p>
+          </div>
+          {error && (
+            <p role="alert" className="kami-fade rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+              Sign-in did not work. Please try again.
+            </p>
+          )}
+          <GoogleButton action={signInWithGoogle} />
+          <SoonButton provider="facebook" />
+          <SoonButton provider="telegram" />
+          <p className="pt-1 text-center text-[13px] leading-5 text-[#4A5D70]">
+            No password to remember. New here? The same button creates your account.
+          </p>
+        </div>
+        <p className="mt-auto pt-8 text-center text-xs leading-[18px] text-[#4A5D70] md:mt-10">
+          By continuing you agree to the Terms and the Privacy Policy.
+        </p>
+      </section>
     </main>
   );
 }
