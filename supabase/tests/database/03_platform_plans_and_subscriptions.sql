@@ -7,6 +7,9 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000002'),
   ('00000000-0000-0000-0000-000000000003'), ('00000000-0000-0000-0000-000000000004'),
   ('00000000-0000-0000-0000-000000000005'), ('00000000-0000-0000-0000-000000000009');
+insert into public.businesses (id, name, owner_user_id) values
+  ('b0000000-0000-0000-0000-000000000001', 'Test business', '00000000-0000-0000-0000-000000000004'),
+  ('b0000000-0000-0000-0000-000000000002', 'Second business', '00000000-0000-0000-0000-000000000004');
 select set_config('kami.audit_reason', 'Test setup', true);
 insert into public.platform_staff (user_id, role_id, status)
 select u, (select id from public.platform_roles where key = r), 'active'
