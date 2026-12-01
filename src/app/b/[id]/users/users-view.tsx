@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { initials, logoColor } from "../../../home-strings";
 import type { LangId } from "../../../login/strings";
 import { AddUserButton, InviteActions, type RoleOption } from "./invite-ui";
+import { RolesPanel, type RoleData } from "./roles-panel";
+import { UsersTabs } from "./users-tabs";
 import { USERS_STRINGS } from "./users-strings";
 
 export type MemberRow = {
@@ -23,8 +25,8 @@ const statusPill: Record<string, string> = {
 };
 
 export function UsersView({
-  lang, theme, header, businessId, members, invites, roleOptions,
-}: { lang: LangId; theme: "light" | "dark"; header: ReactNode; businessId: string; members: MemberRow[]; invites: InviteRow[]; roleOptions: RoleOption[] }) {
+  lang, theme, header, businessId, members, invites, roleOptions, rolesData,
+}: { lang: LangId; theme: "light" | "dark"; header: ReactNode; businessId: string; members: MemberRow[]; invites: InviteRow[]; roleOptions: RoleOption[]; rolesData: RoleData[] }) {
   const t = USERS_STRINGS[lang];
   const now = Date.now();
   const fmt = (iso: string) => new Date(iso).toLocaleDateString(lang === "km" ? "km-KH" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
@@ -49,6 +51,10 @@ export function UsersView({
         </div>
         <p className="rounded-xl bg-(--k-tint) px-4 py-3 text-sm leading-5 text-(--k-text)">{t.viewOnlyNote}</p>
 
+        <UsersTabs
+          labels={{ members: t.tabMembers, roles: t.tabRoles }}
+          roles={<RolesPanel lang={lang} businessId={businessId} roles={rolesData} />}
+          members={<>
         <section aria-labelledby="members-h" className="flex flex-col gap-2">
           <h2 id="members-h" className="text-base font-bold">{t.members}</h2>
           <ul className="overflow-hidden rounded-[18px] bg-(--k-card) shadow-[0_1px_2px_rgba(15,42,68,0.06)]">
@@ -102,6 +108,8 @@ export function UsersView({
             </ul>
           )}
         </section>
+          </>}
+        />
         <p className="text-xs text-(--k-muted)">{t.ownerNote}</p>
       </div>
     </main>
