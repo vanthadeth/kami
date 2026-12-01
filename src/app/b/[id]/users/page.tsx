@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { loadBusiness } from "../context";
 import { USERS_STRINGS } from "./users-strings";
+import type { RoleData } from "./roles-panel";
 import { UsersView, type MemberRow, type InviteRow } from "./users-view";
 
 // Users & roles: the owner's list of people and pending invitations.
@@ -17,10 +18,10 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
     supabase.from("business_invitations")
       .select("id, kind, kami_id, invitee_name, position, department, role_key, expires_at")
       .eq("business_id", id).eq("state", "pending").order("created_at", { ascending: false }),
-    supabase.from("business_roles").select("key, name, builtin").eq("business_id", id).neq("key", "owner").order("builtin", { ascending: false }).order("created_at"),
+    supabase.from("business_roles").select("key, name, description, builtin, created_at, role_permissions(app_key, can_view, can_create, can_edit, can_delete)").eq("business_id", id).order("builtin", { ascending: false }).order("created_at"),
   ]);
   const t = USERS_STRINGS[c.lang];
-  const roleOptions = (roles ?? []).map((r) => ({ key: r.key as string, label: t.roles[r.key as string] ?? (r.name as string) }));
+  const roleOptions = (roles ?? []).filter((r) => r.key !== "owner").map((r) => ({ key: r.key as string, label: t.roles[r.key as string] ?? (r.name as string) }));
 
   const memberRows: MemberRow[] = (members ?? []).map((m: Record<string, unknown>) => ({
     userId: m.user_id as string, name: (m.display_name as string) || "", jobTitle: (m.job_title as string) || "",
@@ -28,11 +29,20 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
     lastSignIn: (m.last_sign_in_at as string | null) ?? null, overrides: (m.override_count as number) ?? 0,
     isYou: m.user_id === user?.id,
   }));
+  const counts = new Map<string, number>();
+  memberRows.forEach((m) => counts.set(m.role, (counts.get(m.role) ?? 0) + 1));
+  const order = ["owner", "manager", "staff"];
+  const rolesData: RoleData[] = (roles ?? [])
+    .map((r) => ({
+      key: r.key as string, name: r.name as string, description: (r.description as string) ?? "", builtin: !!r.builtin, count: counts.get(r.key as string) ?? 0,
+      perms: Object.fromEntries(((r.role_permissions as Record<string, string>[] | null) ?? []).map((p) => [p.app_key, { view: p.can_view, create: p.can_create, edit: p.can_edit, del: p.can_delete }])),
+    }))
+    .sort((a, b) => (order.indexOf(a.key) + 1 || 99) - (order.indexOf(b.key) + 1 || 99));
   const inviteRows: InviteRow[] = (invites ?? []).map((i) => ({
     id: i.id as string, kind: i.kind as "link" | "kami_id", kamiId: (i.kami_id as string | null) ?? "",
     name: (i.invitee_name as string) || "", jobTitle: (i.position as string) || "", department: (i.department as string) || "",
     role: i.role_key as string, expiresAt: (i.expires_at as string | null) ?? null,
   }));
 
-  return <UsersView lang={c.lang} theme={c.theme} header={c.header} businessId={id} members={memberRows} invites={inviteRows} roleOptions={roleOptions} />;
+  return <UsersView lang={c.lang} theme={c.theme} header={c.header} businessId={id} members={memberRows} invites={inviteRows} roleOptions={roleOptions} rolesData={rolesData} />;
 }
