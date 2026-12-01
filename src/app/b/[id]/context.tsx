@@ -19,7 +19,7 @@ export async function loadBusiness(id: string) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const [{ data: rows }, { data: sub }] = await Promise.all([
-    supabase.from("business_members").select("role, businesses(id, name)").order("created_at"),
+    supabase.from("business_members").select("role, businesses(id, name)").eq("user_id", user?.id ?? "").order("created_at"),
     supabase.from("subscriptions").select("status, created_at, trial_ends_at, grace_days").eq("business_id", id).maybeSingle(),
   ]);
 
