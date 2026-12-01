@@ -14,6 +14,7 @@ export default async function Home() {
   const { data: rows } = await supabase
     .from("business_members")
     .select("role, businesses(id, name, created_at)")
+    .eq("user_id", user?.id ?? "")   // owners can also read their team's rows: keep only their own
     .order("created_at");
 
   const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
