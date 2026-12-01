@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { initials, logoColor } from "../../../home-strings";
 import type { LangId } from "../../../login/strings";
+import { AddUserButton, InviteActions, type RoleOption } from "./invite-ui";
 import { USERS_STRINGS } from "./users-strings";
 
 export type MemberRow = {
@@ -22,8 +23,8 @@ const statusPill: Record<string, string> = {
 };
 
 export function UsersView({
-  lang, theme, header, businessId, members, invites,
-}: { lang: LangId; theme: "light" | "dark"; header: ReactNode; businessId: string; members: MemberRow[]; invites: InviteRow[] }) {
+  lang, theme, header, businessId, members, invites, roleOptions,
+}: { lang: LangId; theme: "light" | "dark"; header: ReactNode; businessId: string; members: MemberRow[]; invites: InviteRow[]; roleOptions: RoleOption[] }) {
   const t = USERS_STRINGS[lang];
   const now = Date.now();
   const fmt = (iso: string) => new Date(iso).toLocaleDateString(lang === "km" ? "km-KH" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
@@ -39,9 +40,12 @@ export function UsersView({
           <span>{t.allApps}</span>
         </Link>
 
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold leading-8">{t.title}</h1>
-          <p className="text-[15px] leading-[22px] text-(--k-muted)">{t.count(members.length, invites.length)}</p>
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+          <div className="flex min-w-48 flex-1 flex-col gap-1">
+            <h1 className="text-2xl font-bold leading-8">{t.title}</h1>
+            <p className="text-[15px] leading-[22px] text-(--k-muted)">{t.count(members.length, invites.length)}</p>
+          </div>
+          <AddUserButton lang={lang} businessId={businessId} roles={roleOptions} />
         </div>
         <p className="rounded-xl bg-(--k-tint) px-4 py-3 text-sm leading-5 text-(--k-text)">{t.viewOnlyNote}</p>
 
@@ -91,6 +95,7 @@ export function UsersView({
                         {i.kind === "kami_id" ? t.waiting : expired ? t.expired : t.linkLeft(left)}
                       </span>
                     </div>
+                    <InviteActions lang={lang} businessId={businessId} invitationId={i.id} kind={i.kind} />
                   </li>
                 );
               })}

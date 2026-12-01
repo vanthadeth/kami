@@ -1,0 +1,180 @@
+"use client";
+
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import type { LangId } from "../../../login/strings";
+import { createKamiIdInvite, createLinkInvite, renewLink, revokeInvite } from "./actions";
+import { USERS_STRINGS } from "./users-strings";
+
+export type RoleOption = { key: string; label: string };
+
+const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
+const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3 text-base text-(--k-text) ${focus}`;
+const btn = `flex h-12 items-center justify-center rounded-xl px-5 text-base font-semibold disabled:opacity-60 ${focus}`;
+
+function Sheet({ title, close, closeLabel, children }: { title: string; close: () => void; closeLabel: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    ref.current?.querySelector<HTMLElement>("input, select, button")?.focus();
+    return () => prev?.focus();
+  }, []);
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center md:p-6" onClick={close}
+      onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[92dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-[24px] bg-(--k-card) p-5 text-(--k-text) shadow-xl md:max-w-[480px] md:rounded-[24px]">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">{title}</h2>
+          <button type="button" onClick={close} aria-label={closeLabel} className={`flex h-11 w-11 items-center justify-center rounded-full text-(--k-muted) hover:bg-(--k-hover) ${focus}`}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function LinkReady({ lang, token, done }: { lang: LangId; token: string; done: () => void }) {
+  const t = USERS_STRINGS[lang];
+  const [copied, setCopied] = useState(false);
+  const url = typeof window === "undefined" ? "" : `${window.location.origin}/join/${token}`;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(url); setCopied(true); } catch { setCopied(false); }
+  };
+  return (
+    <>
+      <p className="text-[15px] leading-[22px] text-(--k-muted)">{t.linkReadySub}</p>
+      <input readOnly value={url} aria-label={t.linkReady} onFocus={(e) => e.currentTarget.select()} className={`${field} text-sm`} />
+      <div className="flex flex-wrap gap-3">
+        <button type="button" onClick={copy} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{copied ? t.copied : t.copyLink}</button>
+        <button type="button" onClick={done} className={`${btn} border border-(--k-line) text-(--k-text)`}>{t.done}</button>
+      </div>
+      <span role="status" className="sr-only">{copied ? t.copied : ""}</span>
+    </>
+  );
+}
+
+export function AddUserButton({ lang, businessId, roles }: { lang: LangId; businessId: string; roles: RoleOption[] }) {
+  const t = USERS_STRINGS[lang];
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [method, setMethod] = useState<"link" | "id">("link");
+  const [name, setName] = useState(""); const [pos, setPos] = useState(""); const [dept, setDept] = useState("");
+  const [kamiId, setKamiId] = useState(""); const [role, setRole] = useState(roles.find((r) => r.key === "staff")?.key ?? roles[0]?.key ?? "");
+  const [err, setErr] = useState(""); const [token, setToken] = useState(""); const [sent, setSent] = useState(false);
+  const [pending, start] = useTransition();
+
+  const reset = () => { setOpen(false); setToken(""); setSent(false); setErr(""); setName(""); setPos(""); setDept(""); setKamiId(""); setMethod("link"); router.refresh(); };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr("");
+    if (method === "link") {
+      if (!name.trim()) return setErr(t.errName);
+      if (!pos.trim()) return setErr(t.errPos);
+      start(async () => {
+        const r = await createLinkInvite(businessId, { name, position: pos, department: dept, role });
+        if ("token" in r) setToken(r.token); else setErr("error" in r ? r.error : t.failed);
+      });
+    } else {
+      const id = kamiId.trim().toUpperCase();
+      if (!/^[A-Z0-9]{10}$/.test(id)) return setErr(t.errId);
+      start(async () => {
+        const r = await createKamiIdInvite(businessId, { kamiId: id, role });
+        if ("ok" in r) setSent(true); else setErr("error" in r ? r.error : t.failed);
+      });
+    }
+  };
+
+  const tab = (on: boolean) => `h-11 flex-1 rounded-[10px] text-[15px] font-semibold ${focus} ${on ? "bg-(--k-card) text-(--k-text) shadow-sm" : "text-(--k-muted)"}`;
+
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className={`${btn} w-full gap-2 bg-(--k-btn) text-(--k-btn-text) sm:w-auto`}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <span>{t.addUser}</span>
+      </button>
+      {open && (
+        <Sheet title={token ? t.linkReady : sent ? t.reqSent : t.addTitle} close={reset} closeLabel={t.close}>
+          {token ? <LinkReady lang={lang} token={token} done={reset} />
+          : sent ? (
+            <>
+              <p className="text-[15px] leading-[22px] text-(--k-muted)">{t.reqSentSub}</p>
+              <button type="button" onClick={reset} className={`${btn} bg-(--k-btn) text-(--k-btn-text)`}>{t.done}</button>
+            </>
+          ) : (
+            <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+              <div role="group" className="flex gap-1 rounded-xl bg-(--k-line2) p-1">
+                <button type="button" aria-pressed={method === "link"} onClick={() => { setMethod("link"); setErr(""); }} className={tab(method === "link")}>{t.mLink}</button>
+                <button type="button" aria-pressed={method === "id"} onClick={() => { setMethod("id"); setErr(""); }} className={tab(method === "id")}>{t.mId}</button>
+              </div>
+              {method === "link" ? (
+                <>
+                  <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblName}
+                    <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.phName} maxLength={80} className={`${field} font-normal`} />
+                  </label>
+                  <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblPos}
+                    <input value={pos} onChange={(e) => setPos(e.target.value)} placeholder={t.phPos} maxLength={80} className={`${field} font-normal`} />
+                  </label>
+                  <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblDept}
+                    <select value={dept} onChange={(e) => setDept(e.target.value)} className={`${field} font-normal`}>
+                      <option value="">{t.noDept}</option>
+                      {t.depts.map((d) => <option key={d} value={d}>{d}</option>)}
+                    </select>
+                  </label>
+                </>
+              ) : (
+                <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblId}
+                  <input value={kamiId} onChange={(e) => setKamiId(e.target.value.toUpperCase())} maxLength={10} autoCapitalize="characters" autoComplete="off" spellCheck={false}
+                    className={`${field} font-mono font-normal tracking-widest`} />
+                  <span className="text-[13px] font-normal leading-5 text-(--k-muted)">{t.idHint}</span>
+                </label>
+              )}
+              <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblRole}
+                <select value={role} onChange={(e) => setRole(e.target.value)} className={`${field} font-normal`}>
+                  {roles.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
+                </select>
+              </label>
+              {method === "link" && <p className="text-[13px] leading-5 text-(--k-muted)">{t.linkNote}</p>}
+              {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
+              <div className="flex flex-wrap gap-3">
+                <button type="submit" disabled={pending} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{pending ? t.sending : method === "link" ? t.createLink : t.sendReq}</button>
+                <button type="button" onClick={reset} className={`${btn} border border-(--k-line) text-(--k-text)`}>{t.cancel}</button>
+              </div>
+            </form>
+          )}
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+export function InviteActions({ lang, businessId, invitationId, kind }: { lang: LangId; businessId: string; invitationId: string; kind: "link" | "kami_id" }) {
+  const t = USERS_STRINGS[lang];
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [token, setToken] = useState("");
+  const [err, setErr] = useState("");
+  const small = `flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold disabled:opacity-60 ${focus}`;
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center">
+        {kind === "link" && (
+          <button type="button" disabled={pending} className={`${small} text-(--k-link)`}
+            onClick={() => { setErr(""); start(async () => { const r = await renewLink(businessId, invitationId); if ("token" in r) setToken(r.token); else setErr("error" in r ? r.error : t.failed); }); }}>{t.newLink}</button>
+        )}
+        <button type="button" disabled={pending} className={`${small} text-(--k-warn-text)`}
+          onClick={() => { setErr(""); start(async () => { const r = await revokeInvite(businessId, invitationId); if ("error" in r) setErr(r.error); else router.refresh(); }); }}>{kind === "kami_id" ? t.cancelReq : t.revoke}</button>
+      </div>
+      {err && <p role="alert" className="basis-full text-sm font-semibold text-(--k-warn-text)">{err}</p>}
+      {token && (
+        <Sheet title={t.linkReady} close={() => { setToken(""); router.refresh(); }} closeLabel={t.close}>
+          <LinkReady lang={lang} token={token} done={() => { setToken(""); router.refresh(); }} />
+        </Sheet>
+      )}
+    </>
+  );
+}
