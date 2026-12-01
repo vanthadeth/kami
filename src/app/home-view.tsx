@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { AppHeader } from "./app-header";
 import { HOME_STRINGS, initials, logoColor } from "./home-strings";
+import { InviteButtons } from "./invite-requests";
 import type { LangId } from "./login/strings";
 
 const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
+export type HomeRequest = { id: string; businessName: string; roleKey: string; roleName: string };
 export type HomeBusiness = { id: string; name: string; role: string; isNew: boolean };
 
 function Plus({ size, className = "" }: { size: number; className?: string }) {
@@ -16,8 +18,8 @@ function Plus({ size, className = "" }: { size: number; className?: string }) {
 }
 
 export function HomeView({
-  lang, theme, businesses, fullName, email,
-}: { lang: LangId; theme: "light" | "dark"; businesses: HomeBusiness[]; fullName: string; email: string }) {
+  lang, theme, businesses, requests, fullName, email,
+}: { lang: LangId; theme: "light" | "dark"; businesses: HomeBusiness[]; requests: HomeRequest[]; fullName: string; email: string }) {
   const t = HOME_STRINGS[lang];
   const firstName = fullName.split(/\s+/)[0] || email.split("@")[0] || t.there;
   const has = businesses.length > 0;
@@ -27,6 +29,22 @@ export function HomeView({
       <AppHeader lang={lang} theme={theme} fullName={fullName} email={email} />
 
       <div className="mx-auto flex w-full max-w-[960px] flex-1 flex-col gap-6 px-4 pb-12 pt-8 md:px-10">
+        {requests.length > 0 && (
+          <section aria-labelledby="inv-h" className="flex flex-col gap-3">
+            <div className="flex flex-col gap-0.5">
+              <h2 id="inv-h" className="text-xl font-bold leading-7">{t.inviteTitle}</h2>
+              <p className="text-sm text-(--k-muted)">{t.inviteSub}</p>
+            </div>
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-3.5">
+              {requests.map((r) => (
+                <li key={r.id} className="flex flex-col gap-3 rounded-[18px] border border-(--k-link) bg-(--k-card) p-[18px]">
+                  <span className="text-base font-semibold leading-6">{t.inviteText(r.businessName, t.roleNames[r.roleKey] ?? r.roleName)}</span>
+                  <InviteButtons id={r.id} labels={{ accept: t.accept, decline: t.decline, failed: t.failed }} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section aria-labelledby="home-h" className="kami-enter flex flex-col gap-5">
           <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
             <div className="flex min-w-60 flex-1 flex-col gap-1">

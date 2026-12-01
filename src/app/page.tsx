@@ -23,9 +23,14 @@ export default async function Home() {
     return b ? [{ id: b.id as string, name: b.name as string, role: r.role as string, isNew: new Date(b.created_at as string).getTime() > dayAgo }] : [];
   });
 
+  const { data: reqs } = await supabase.rpc("my_invitations");   // requests sent to my KAMI ID
+  const requests = (reqs ?? []).map((r: Record<string, unknown>) => ({
+    id: r.id as string, businessName: r.business_name as string, roleKey: r.role_key as string, roleName: r.role_name as string,
+  }));
+
   return (
     <HomeView
-      lang={lang} theme={theme} businesses={businesses}
+      lang={lang} theme={theme} businesses={businesses} requests={requests}
       fullName={(user?.user_metadata?.full_name as string | undefined) ?? ""} email={user?.email ?? ""}
     />
   );

@@ -1,0 +1,63 @@
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { createClient } from "@/lib/supabase/server";
+import { AppHeader } from "../../app-header";
+import { HOME_STRINGS } from "../../home-strings";
+import { InviteButtons } from "../../invite-requests";
+import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../../login/strings";
+import { JOIN_STRINGS } from "./join-strings";
+
+// The page an invite link opens. Signed-out visitors are sent to sign in first (see the middleware).
+export default async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
+  const jar = await cookies();
+  const lang = parseLang(jar.get(LANG_COOKIE)?.value);
+  const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
+  const t = JOIN_STRINGS[lang];
+  const home = HOME_STRINGS[lang];
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data } = /^[a-f0-9]{64}$/.test(token) ? await supabase.rpc("preview_invite_link", { p_token: token }) : { data: null };
+  const inv = Array.isArray(data) ? data[0] : null;
+  const roleName = inv ? (home.roleNames[inv.role_key as string] ?? (inv.role_name as string)) : "";
+  const fmt = (iso: string) => new Date(iso).toLocaleDateString(lang === "km" ? "km-KH" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
+  const rows: [string, string][] = inv
+    ? ([[t.business, inv.business_name], [t.role, roleName], [t.position, inv.job_title], [t.department, inv.department], [t.expires, fmt(inv.expires_at)]] as [string, string][]).filter(([, v]) => v)
+    : [];
+
+  return (
+    <main data-theme={theme} lang={lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
+      <AppHeader lang={lang} theme={theme} fullName={(user?.user_metadata?.full_name as string | undefined) ?? ""} email={user?.email ?? ""} />
+      <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col gap-5 px-4 pb-12 pt-8 md:px-6">
+        {inv ? (
+          <section aria-labelledby="join-h" className="flex flex-col gap-5 rounded-[20px] bg-(--k-card) p-5 shadow-[0_1px_2px_rgba(15,42,68,0.06)] md:p-6">
+            <div className="flex flex-col gap-1">
+              <h1 id="join-h" className="text-[24px] font-bold leading-8">{t.title(inv.business_name as string)}</h1>
+              <p className="text-[15px] leading-[22px] text-(--k-muted)">{inv.already_member ? t.alreadySub : t.sub(roleName)}</p>
+            </div>
+            <dl className="flex flex-col overflow-hidden rounded-xl border border-(--k-line2)">
+              {rows.map(([k, v], i) => (
+                <div key={k} className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-4 py-3 ${i > 0 ? "border-t border-(--k-line2)" : ""}`}>
+                  <dt className="text-sm text-(--k-muted)">{k}</dt>
+                  <dd className="text-[15px] font-semibold">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {inv.already_member ? (
+              <Link href="/" className="flex h-12 items-center justify-center rounded-xl bg-(--k-btn) px-5 text-base font-semibold text-(--k-btn-text)">{t.goHome}</Link>
+            ) : (
+              <InviteButtons token={token} canDecline={false} labels={{ accept: home.accept, decline: home.decline, failed: home.failed }} />
+            )}
+          </section>
+        ) : (
+          <section aria-labelledby="bad-h" className="flex flex-col gap-3 rounded-[20px] bg-(--k-card) p-5 shadow-[0_1px_2px_rgba(15,42,68,0.06)] md:p-6">
+            <h1 id="bad-h" className="text-[24px] font-bold leading-8">{t.badTitle}</h1>
+            <p className="text-[15px] leading-[22px] text-(--k-muted)">{t.badSub}</p>
+            <Link href="/" className="flex h-12 items-center justify-center rounded-xl border border-(--k-line) px-5 text-base font-semibold text-(--k-text)">{t.goHome}</Link>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
