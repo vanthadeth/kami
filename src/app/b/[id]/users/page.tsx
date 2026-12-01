@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { loadBusiness } from "../context";
+import { USERS_STRINGS } from "./users-strings";
 import { UsersView, type MemberRow, type InviteRow } from "./users-view";
 
 // Users & roles: the owner's list of people and pending invitations.
@@ -11,12 +12,15 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const [{ data: members }, { data: invites }] = await Promise.all([
+  const [{ data: members }, { data: invites }, { data: roles }] = await Promise.all([
     supabase.rpc("list_business_members", { p_business_id: id }),
     supabase.from("business_invitations")
       .select("id, kind, kami_id, invitee_name, position, department, role_key, expires_at")
       .eq("business_id", id).eq("state", "pending").order("created_at", { ascending: false }),
+    supabase.from("business_roles").select("key, name, builtin").eq("business_id", id).neq("key", "owner").order("builtin", { ascending: false }).order("created_at"),
   ]);
+  const t = USERS_STRINGS[c.lang];
+  const roleOptions = (roles ?? []).map((r) => ({ key: r.key as string, label: t.roles[r.key as string] ?? (r.name as string) }));
 
   const memberRows: MemberRow[] = (members ?? []).map((m: Record<string, unknown>) => ({
     userId: m.user_id as string, name: (m.display_name as string) || "", jobTitle: (m.job_title as string) || "",
@@ -30,5 +34,5 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
     role: i.role_key as string, expiresAt: (i.expires_at as string | null) ?? null,
   }));
 
-  return <UsersView lang={c.lang} theme={c.theme} header={c.header} businessId={id} members={memberRows} invites={inviteRows} />;
+  return <UsersView lang={c.lang} theme={c.theme} header={c.header} businessId={id} members={memberRows} invites={inviteRows} roleOptions={roleOptions} />;
 }
