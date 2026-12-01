@@ -22,6 +22,11 @@ export const HOME_STRINGS = {
     moreLanguages: "More languages",
     signOut: "Sign out",
     there: "there",
+    kamiId: "Your KAMI ID", copy: "Copy", copied: "Copied",
+    inviteTitle: "Invitations for you", inviteSub: "A business asked you to join.",
+    inviteText: (biz: string, role: string) => `${biz} invited you to join as ${role}.`,
+    accept: "Accept and join", decline: "Decline", failed: "Something went wrong. Try again.",
+    roleNames: { owner: "Owner", manager: "Manager", staff: "Staff" } as Record<string, string>,
   },
   km: {
     chooseTitle: "ជ្រើសអាជីវកម្ម",
@@ -43,6 +48,11 @@ export const HOME_STRINGS = {
     moreLanguages: "ភាសាផ្សេងទៀត",
     signOut: "ចាកចេញ",
     there: "អ្នក",
+    kamiId: "KAMI ID របស់អ្នក", copy: "ចម្លង", copied: "បានចម្លង",
+    inviteTitle: "ការអញ្ជើញសម្រាប់អ្នក", inviteSub: "អាជីវកម្មមួយបានអញ្ជើញអ្នកចូលរួម។",
+    inviteText: (biz: string, role: string) => `${biz} បានអញ្ជើញអ្នកចូលរួមជា ${role}។`,
+    accept: "ព្រមទទួល និងចូលរួម", decline: "បដិសេធ", failed: "មានបញ្ហា។ សូមព្យាយាមម្តងទៀត។",
+    roleNames: { owner: "ម្ចាស់", manager: "អ្នកគ្រប់គ្រង", staff: "បុគ្គលិក" } as Record<string, string>,
   },
 } satisfies Record<LangId, unknown>;
 

@@ -13,15 +13,16 @@ const saveCookie = (name: string, value: string) => {
 // The avatar button at the top right. Its list holds who you are, light/dark, language and sign out.
 export type MenuText = {
   account: string; lightMode: string; darkMode: string; toLight: string; toDark: string;
-  language: string; moreLanguages: string; signOut: string;
+  language: string; moreLanguages: string; signOut: string; kamiId: string; copy: string; copied: string;
 };
 
 export function AccountMenu({
-  lang, theme, t, name, email, initials,
-}: { lang: LangId; theme: "light" | "dark"; t: MenuText; name: string; email: string; initials: string }) {
+  lang, theme, t, name, email, initials, kamiId,
+}: { lang: LangId; theme: "light" | "dark"; t: MenuText; name: string; email: string; initials: string; kamiId: string }) {
   const router = useRouter();
   const [dark, setDark] = useState(theme === "dark");
   const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,6 +44,9 @@ export function AccountMenu({
     setDark(!dark);
     saveCookie(THEME_COOKIE, next);
     e.currentTarget.closest("[data-theme]")?.setAttribute("data-theme", next);
+  }
+  async function copyId() {
+    try { await navigator.clipboard.writeText(kamiId); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { setCopied(false); }
   }
   function pickLang(id: LangId) {
     setOpen(false);
@@ -71,6 +75,15 @@ export function AccountMenu({
               <span className="truncate text-[13px] text-(--k-muted)">{email}</span>
             </div>
           </div>
+          {kamiId && (
+            <div className="flex min-h-12 items-center gap-2 px-3 py-1">
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="text-xs font-semibold uppercase tracking-[0.4px] text-(--k-muted)">{t.kamiId}</span>
+                <span className="font-mono text-[15px] font-semibold tracking-widest text-(--k-text)">{kamiId}</span>
+              </div>
+              <button type="button" onClick={copyId} className={`flex h-11 items-center rounded-lg px-3 text-sm font-semibold text-(--k-link) hover:bg-(--k-hover) ${focus}`}>{copied ? t.copied : t.copy}</button>
+            </div>
+          )}
           <div className="flex min-h-12 items-center gap-3 px-3 py-1">
             <span className="flex-1 text-[15px] font-medium text-(--k-text)">{dark ? t.darkMode : t.lightMode}</span>
             <button type="button" role="switch" aria-checked={dark} aria-label={dark ? t.toLight : t.toDark} onClick={toggleTheme}
