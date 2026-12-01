@@ -1,19 +1,25 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { appsFor } from "@/lib/apps";
+import { loadBusiness } from "./context";
+import { LauncherView } from "./launcher-view";
 
-// Placeholder: the app launcher for a business comes in a later chunk.
+// The business home: the apps this person's role can open.
 export default async function BusinessHome({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await createClient();
-  const { data: biz } = await supabase.from("businesses").select("name").eq("id", id).maybeSingle();
-  if (!biz) notFound();
+  const c = await loadBusiness(id);
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Phnom_Penh" }).format(new Date()));
+
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-4 px-4">
-      <h1 className="text-2xl font-bold">{biz.name}</h1>
-      <p className="text-base text-[#4A5D70]">Your apps will show up here soon.</p>
-      <Link href={`/b/${id}/subscription`} className="text-sm font-semibold text-[#0069A8] underline">Subscription</Link>
-      <Link href="/" className="text-sm font-semibold text-[#0069A8] underline">All businesses</Link>
+    <main data-theme={c.theme} lang={c.lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
+      {c.header}
+      <div className="mx-auto w-full max-w-[960px] flex-1 px-4 pb-12 pt-6 md:px-10">
+        <LauncherView
+          lang={c.lang}
+          data={{
+            businessId: id, greetingIndex: hour < 12 ? 0 : hour < 18 ? 1 : 2, firstName: c.firstName,
+            role: c.role, isOwner: c.role === "owner", phase: c.sub.phase, daysLeft: c.sub.daysLeft, apps: appsFor(c.role),
+          }}
+        />
+      </div>
     </main>
   );
 }
