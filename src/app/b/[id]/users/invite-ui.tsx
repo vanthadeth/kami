@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
+import { Select } from "@/components/select";
 import type { LangId } from "../../../login/strings";
 import { createKamiIdInvite, createLinkInvite, renewLink, revokeInvite } from "./actions";
 import { USERS_STRINGS } from "./users-strings";
@@ -17,7 +18,7 @@ export function Sheet({ title, close, closeLabel, children }: { title: string; c
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
-    ref.current?.querySelector<HTMLElement>("input, select, button")?.focus();
+    ref.current?.querySelector<HTMLElement>("input, button")?.focus();
     return () => prev?.focus();
   }, []);
   return (
@@ -120,10 +121,7 @@ export function AddUserButton({ lang, businessId, roles }: { lang: LangId; busin
                     <input value={pos} onChange={(e) => setPos(e.target.value)} placeholder={t.phPos} maxLength={80} className={`${field} font-normal`} />
                   </label>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblDept}
-                    <select value={dept} onChange={(e) => setDept(e.target.value)} className={`${field} font-normal`}>
-                      <option value="">{t.noDept}</option>
-                      {t.depts.map((d) => <option key={d} value={d}>{d}</option>)}
-                    </select>
+                    <Select value={dept} onChange={setDept} options={[{ value: "", label: t.noDept }, ...t.depts.map((d) => ({ value: d, label: d }))]} />
                   </label>
                 </>
               ) : (
@@ -134,9 +132,7 @@ export function AddUserButton({ lang, businessId, roles }: { lang: LangId; busin
                 </label>
               )}
               <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblRole}
-                <select value={role} onChange={(e) => setRole(e.target.value)} className={`${field} font-normal`}>
-                  {roles.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
-                </select>
+                <Select value={role} onChange={setRole} options={roles.map((r) => ({ value: r.key, label: r.label }))} />
               </label>
               {method === "link" && <p className="text-[13px] leading-5 text-(--k-muted)">{t.linkNote}</p>}
               {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}

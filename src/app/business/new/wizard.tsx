@@ -4,6 +4,7 @@ import { PendingLink } from "@/components/pending-link";
 import { useEffect, useRef, useState } from "react";
 import { BUSINESS_TYPES, CURRENCIES, TIME_ZONES } from "@/lib/business-options";
 import { ProgressBar, LiveStatus, Spinner } from "@/components/ui";
+import { Select } from "@/components/select";
 import type { LangId } from "../../login/strings";
 import { createBusiness } from "../actions";
 import { TYPE_ICONS, WIZARD_STRINGS } from "./wizard-strings";
@@ -137,9 +138,7 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="biztz" className="text-sm font-semibold">{t.tzLabel}</label>
-              <select id="biztz" value={tz} onChange={(e) => setTz(e.target.value)} className={`${field} ${focus}`}>
-                {TIME_ZONES.map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
-              </select>
+              <Select id="biztz" value={tz} onChange={setTz} options={TIME_ZONES.map((z) => ({ value: z.id, label: z.label }))} />
             </div>
           </div>
         )}
