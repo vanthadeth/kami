@@ -3,13 +3,14 @@ import type { ReactNode } from "react";
 import { initials, logoColor } from "../../../home-strings";
 import type { LangId } from "../../../login/strings";
 import { AddUserButton, InviteActions, type RoleOption } from "./invite-ui";
-import { RolesPanel, type RoleData } from "./roles-panel";
+import { ManageButton } from "./manage-member";
+import { RolesPanel, type RoleData, type Row } from "./roles-panel";
 import { UsersTabs } from "./users-tabs";
 import { USERS_STRINGS } from "./users-strings";
 
 export type MemberRow = {
   userId: string; name: string; jobTitle: string; department: string; role: string; status: string;
-  lastSignIn: string | null; overrides: number; isYou: boolean;
+  lastSignIn: string | null; overrides: number; isYou: boolean; reason: string; ov: Record<string, Row>;
 };
 export type InviteRow = {
   id: string; kind: "link" | "kami_id"; kamiId: string; name: string; jobTitle: string; department: string;
@@ -74,6 +75,10 @@ export function UsersView({
                   <span className={`${pill} ${statusPill[m.status] ?? ""}`}>{t.status[m.status] ?? m.status}</span>
                   {m.overrides > 0 && <span className={`${pill} bg-(--k-grace-bg) text-(--k-grace-text)`}>{t.overrides(m.overrides)}</span>}
                 </div>
+                {!m.isYou && (
+                  <ManageButton lang={lang} businessId={businessId} member={m} roles={roleOptions}
+                    basePerms={rolesData.find((r) => r.key === m.role)?.perms ?? {}} />
+                )}
               </li>
             ))}
           </ul>
