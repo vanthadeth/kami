@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { useOutsideDismiss } from "@/components/use-outside-dismiss";
+import { PendingLink } from "@/components/pending-link";
 import { Flag } from "./login/provider-logos";
 import { LANGUAGES, LANG_COOKIE, MAX_LANGUAGES_SHOWN, THEME_COOKIE, type LangId } from "./login/strings";
 
@@ -15,7 +16,7 @@ const saveCookie = (name: string, value: string) => {
 // The avatar button at the top right. Its list holds who you are, light/dark, language and sign out.
 export type MenuText = {
   account: string; lightMode: string; darkMode: string; toLight: string; toDark: string;
-  language: string; moreLanguages: string; signOut: string; kamiId: string; copy: string; copied: string; working: string;
+  language: string; moreLanguages: string; signOut: string; profile: string; opening: string; kamiId: string; copy: string; copied: string; working: string;
 };
 
 export function AccountMenu({
@@ -76,6 +77,10 @@ export function AccountMenu({
               <span className="truncate text-[13px] text-(--k-muted)">{email}</span>
             </div>
           </div>
+          <PendingLink href="/profile" status={t.opening}
+            className={`flex h-11 items-center gap-2.5 rounded-lg px-3 text-[15px] font-medium text-(--k-text) hover:bg-(--k-hover) ${focus}`}>
+            <span className="flex-1 text-left">{t.profile}</span>
+          </PendingLink>
           {kamiId && (
             <div className="flex min-h-12 items-center gap-2 px-3 py-1">
               <div className="flex min-w-0 flex-1 flex-col">

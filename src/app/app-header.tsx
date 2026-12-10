@@ -7,9 +7,9 @@ import type { LangId } from "./login/strings";
 // Top bar for signed-in pages: logo, and the account menu (KAMI ID, light/dark, language, sign out).
 export async function AppHeader({ lang, theme, fullName, email, center }: { lang: LangId; theme: "light" | "dark"; fullName: string; email: string; center?: React.ReactNode }) {
   const t = HOME_STRINGS[lang];
-  const displayName = fullName || email || t.there;
   const supabase = await createClient();
-  const { data: profile } = await supabase.from("user_profiles").select("kami_id").maybeSingle();   // RLS: only your own row
+  const { data: profile } = await supabase.from("user_profiles").select("kami_id, display_name").maybeSingle();   // RLS: only your own row
+  const displayName = (profile?.display_name as string | null)?.trim() || fullName || email || t.there;
   return (
     <header className="flex h-16 items-center gap-3 border-b border-(--k-line2) bg-(--k-card) px-4 md:px-10">
       <Image src="/icons/icon.svg" alt="KAMI" width={32} height={32} priority />
@@ -17,7 +17,7 @@ export async function AppHeader({ lang, theme, fullName, email, center }: { lang
       <AccountMenu
         lang={lang} theme={theme} name={displayName} email={email} initials={initials(displayName) || "K"}
         kamiId={(profile?.kami_id as string | undefined) ?? ""}
-        t={{ account: t.account, lightMode: t.lightMode, darkMode: t.darkMode, toLight: t.toLight, toDark: t.toDark, language: t.language, moreLanguages: t.moreLanguages, signOut: t.signOut, kamiId: t.kamiId, copy: t.copy, copied: t.copied, working: t.working }}
+        t={{ account: t.account, lightMode: t.lightMode, darkMode: t.darkMode, toLight: t.toLight, toDark: t.toDark, language: t.language, moreLanguages: t.moreLanguages, signOut: t.signOut, profile: t.myProfile, opening: t.opening, kamiId: t.kamiId, copy: t.copy, copied: t.copied, working: t.working }}
       />
     </header>
   );
