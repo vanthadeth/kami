@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { PendingLink } from "@/components/pending-link";
 import { useEffect, useRef, useState } from "react";
 import { BUSINESS_TYPES, CURRENCIES, TIME_ZONES } from "@/lib/business-options";
-import { ProgressBar, LiveStatus } from "@/components/ui";
+import { ProgressBar, LiveStatus, Spinner } from "@/components/ui";
 import type { LangId } from "../../login/strings";
 import { createBusiness } from "../actions";
 import { TYPE_ICONS, WIZARD_STRINGS } from "./wizard-strings";
@@ -64,8 +64,8 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
         <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold leading-8 outline-none">{t.doneTitle(name.trim())}</h1>
         <p className="text-[15px] text-(--k-muted)">{t.trialRange(trialStart, trialEnd)}</p>
         <div className="mt-2 flex w-full max-w-sm flex-col gap-3">
-          <Link href={`/b/${doneId}`} className={`flex h-[52px] items-center justify-center rounded-2xl bg-(--k-btn) text-base font-semibold text-(--k-btn-text) ${focus}`}>{t.goBiz}</Link>
-          <Link href="/" className={`flex h-[52px] items-center justify-center rounded-2xl border border-(--k-field) text-base font-semibold ${focus}`}>{t.seeAll}</Link>
+          <PendingLink href={`/b/${doneId}`} status={t.opening} iconAt="end" className={`flex h-[52px] items-center justify-center gap-2 rounded-2xl bg-(--k-btn) text-base font-semibold text-(--k-btn-text) ${focus}`}><span>{t.goBiz}</span></PendingLink>
+          <PendingLink href="/" status={t.opening} iconAt="end" className={`flex h-[52px] items-center justify-center gap-2 rounded-2xl border border-(--k-field) text-base font-semibold ${focus}`}><span>{t.seeAll}</span></PendingLink>
         </div>
       </div>
     );
@@ -222,7 +222,7 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
 
         <div className="flex gap-3">
           {step === 1 ? (
-            <Link href="/" className={`flex h-14 items-center justify-center rounded-2xl border border-(--k-field) px-5 text-base font-semibold ${focus}`}>{t.cancel}</Link>
+            <PendingLink href="/" status={t.opening} iconAt="end" className={`flex h-14 items-center justify-center gap-2 rounded-2xl border border-(--k-field) px-5 text-base font-semibold ${focus}`}><span>{t.cancel}</span></PendingLink>
           ) : (
             <button type="button" onClick={() => goStep(step - 1)} disabled={busy} className={`flex h-14 items-center justify-center gap-1.5 rounded-2xl border border-(--k-field) px-5 text-base font-semibold disabled:opacity-50 ${focus}`}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
@@ -230,7 +230,8 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
             </button>
           )}
           <button type="button" onClick={next} disabled={cantNext}
-            className={`flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-(--k-btn) text-base font-semibold text-(--k-btn-text) disabled:opacity-50 ${focus}`}>
+            className={`flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-(--k-btn) text-base font-semibold text-(--k-btn-text) ${busy ? "cursor-progress opacity-85" : "disabled:opacity-50"} ${focus}`} aria-busy={busy}>
+            {busy && <Spinner />}
             <span>{step === 4 ? (busy ? t.creating : t.startTrial) : t.next}</span>
             {step < 4 && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>}
           </button>

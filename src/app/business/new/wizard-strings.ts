@@ -3,7 +3,7 @@ import type { LangId } from "../../login/strings";
 
 export const WIZARD_STRINGS = {
   en: {
-    back: "Back", cancel: "Cancel", next: "Next", startTrial: "Start free trial", creating: "Creating…",
+    back: "Back", cancel: "Cancel", next: "Next", startTrial: "Start free trial", creating: "Creating…", opening: "Opening, please wait.",
     newTitle: "Create your business",
     stepOf: (n: number, l: string) => `Step ${n} of 4 · ${l}`, progress: "Progress",
     stepShort: ["Type", "Details", "Currency", "Review"],
@@ -22,7 +22,7 @@ export const WIZARD_STRINGS = {
     doneTitle: (n: string) => `${n} is ready`, goBiz: "Go to business", seeAll: "See all businesses",
   },
   km: {
-    back: "ត្រឡប់", cancel: "បោះបង់", next: "បន្ទាប់", startTrial: "ចាប់ផ្តើមសាកល្បងឥតគិតថ្លៃ", creating: "កំពុងបង្កើត…",
+    back: "ត្រឡប់", cancel: "បោះបង់", next: "បន្ទាប់", startTrial: "ចាប់ផ្តើមសាកល្បងឥតគិតថ្លៃ", creating: "កំពុងបង្កើត…", opening: "កំពុងបើក សូមរង់ចាំ។",
     newTitle: "បង្កើតអាជីវកម្មរបស់អ្នក",
     stepOf: (n: number, l: string) => `ជំហានទី ${n} នៃ ៤ · ${l}`, progress: "វឌ្ឍនភាព",
     stepShort: ["ប្រភេទ", "ព័ត៌មាន", "រូបិយប័ណ្ណ", "ពិនិត្យ"],
