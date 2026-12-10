@@ -15,7 +15,7 @@ export async function AppHeader({ lang, theme, fullName, email, center }: { lang
       <Image src="/icons/icon.svg" alt="KAMI" width={32} height={32} priority />
       {center ?? <span className="flex-1 text-[17px] font-bold tracking-[4px]">KAMI</span>}
       <AccountMenu
-        name={displayName} email={email} initials={initials(displayName) || "K"}
+        name={displayName} initials={initials(displayName) || "K"}
         kamiId={(profile?.kami_id as string | undefined) ?? ""}
         t={{ account: t.account, signOut: t.signOut, profile: t.myProfile, preferences: t.preferences, opening: t.opening, kamiId: t.kamiId, copy: t.copy, copied: t.copied, working: t.working }}
       />
