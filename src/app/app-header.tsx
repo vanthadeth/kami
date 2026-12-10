@@ -17,7 +17,7 @@ export async function AppHeader({ lang, theme, fullName, email, center }: { lang
       <AccountMenu
         name={displayName} initials={initials(displayName) || "K"}
         kamiId={(profile?.kami_id as string | undefined) ?? ""}
-        t={{ account: t.account, signOut: t.signOut, profile: t.myProfile, preferences: t.preferences, opening: t.opening, kamiId: t.kamiId, copy: t.copy, copied: t.copied, working: t.working }}
+        t={{ account: t.account, signOut: t.signOut, profile: t.myProfile, security: t.security, preferences: t.preferences, opening: t.opening, kamiId: t.kamiId, copy: t.copy, copied: t.copied, working: t.working }}
       />
     </header>
   );
