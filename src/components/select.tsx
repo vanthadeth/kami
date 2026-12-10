@@ -91,7 +91,7 @@ export function Select({
         <ul
           ref={list} id={listId} role="listbox" tabIndex={-1} aria-label={ariaLabel}
           aria-activedescendant={`${listId}-${active}`} onKeyDown={onListKey}
-          className="kami-fade absolute left-0 right-0 top-[calc(100%+6px)] z-40 flex max-h-64 min-w-[160px] flex-col gap-0.5 overflow-y-auto rounded-[14px] border border-(--k-line) bg-(--k-card) p-1.5 shadow-[0_8px_24px_rgba(15,42,68,0.16)] outline-none"
+          className="kami-drop origin-top absolute left-0 right-0 top-[calc(100%+6px)] z-40 flex max-h-64 min-w-[160px] flex-col gap-0.5 overflow-y-auto rounded-[14px] border border-(--k-line) bg-(--k-card) p-1.5 shadow-[0_8px_24px_rgba(15,42,68,0.16)] outline-none"
         >
           {options.map((o, i) => {
             const selected = o.value === value;
