@@ -1,6 +1,6 @@
 import { PendingLink } from "@/components/pending-link";
 import { notFound } from "next/navigation";
-import { APPS } from "@/lib/apps";
+import { APPS, canOpen } from "@/lib/apps";
 import { loadBusiness } from "../context";
 import { LAUNCH_STRINGS } from "../launcher-strings";
 
@@ -9,7 +9,7 @@ export default async function AppPlaceholder({ params }: { params: Promise<{ id:
   const { id, app } = await params;
   const c = await loadBusiness(id);
   const def = APPS.find((a) => a.key === app);
-  if (!def || !def.roles.includes(c.role)) notFound();   // unknown app, or not allowed for this role
+  if (!def || !canOpen(c.access, def.key)) notFound();   // unknown app, or this person has no access to it
   const t = LAUNCH_STRINGS[c.lang];
   const [name, desc] = c.lang === "km" ? def.km : def.en;
   const viewOnly = c.sub.phase === "readonly" || c.sub.phase === "paused";

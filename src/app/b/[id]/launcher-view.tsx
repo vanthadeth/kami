@@ -24,7 +24,7 @@ function Icon({ d, size = 24 }: { d: string; size?: number }) {
 const iconBox = (p: number) => ({ background: `var(--k-app${p}-bg)`, color: `var(--k-app${p}-fg)` });
 
 export type LauncherData = {
-  businessId: string; greetingIndex: 0 | 1 | 2; firstName: string; role: string; isOwner: boolean;
+  businessId: string; greetingIndex: 0 | 1 | 2; firstName: string; roleText: string; isOwner: boolean;
   phase: SubPhase; daysLeft: number; apps: AppDef[];
 };
 
@@ -49,7 +49,7 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <h1 className="text-2xl font-bold leading-8">{greeting}</h1>
-          <p className="text-[15px] text-(--k-muted)">{t.roles[data.role] ?? data.role}</p>
+          <p className="text-[15px] text-(--k-muted)">{data.roleText}</p>
         </div>
         <PendingLink href={`/b/${data.businessId}/subscription`} status={t.opening} iconAt="end" icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>}
           style={{ background: tone[0], color: tone[1] }} className={`flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-semibold ${focus}`}>
@@ -73,8 +73,8 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
 
       {shown.length === 0 && (
         <div role="status" className="flex flex-col items-center gap-1 py-8 text-center">
-          <span className="text-base font-bold">{t.noResults(q.trim())}</span>
-          <span className="text-sm text-(--k-muted)">{t.noResultsSub}</span>
+          <span className="text-base font-bold">{data.apps.length === 0 ? t.noApps : t.noResults(q.trim())}</span>
+          <span className="text-sm text-(--k-muted)">{data.apps.length === 0 ? t.noAppsSub : t.noResultsSub}</span>
         </div>
       )}
 

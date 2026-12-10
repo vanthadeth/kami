@@ -1,4 +1,4 @@
-import { appsFor } from "@/lib/apps";
+import { APPS, canOpen } from "@/lib/apps";
 import { loadBusiness } from "./context";
 import { LauncherView } from "./launcher-view";
 
@@ -16,7 +16,7 @@ export default async function BusinessHome({ params }: { params: Promise<{ id: s
           lang={c.lang}
           data={{
             businessId: id, greetingIndex: hour < 12 ? 0 : hour < 18 ? 1 : 2, firstName: c.firstName,
-            role: c.role, isOwner: c.role === "owner", phase: c.sub.phase, daysLeft: c.sub.daysLeft, apps: appsFor(c.role),
+            roleText: c.roleText, isOwner: c.isOwner, phase: c.sub.phase, daysLeft: c.sub.daysLeft, apps: APPS.filter((a) => canOpen(c.access, a.key)),
           }}
         />
       </div>

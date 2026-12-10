@@ -14,12 +14,16 @@ export default async function SubscriptionPage({ params }: { params: Promise<{ i
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const [{ data: biz }, { data: sub }, { data: member }] = await Promise.all([
+  const [{ data: biz }, { data: sub }, { data: member }, { data: acc }] = await Promise.all([
     supabase.from("businesses").select("name").eq("id", id).maybeSingle(),
     supabase.from("subscriptions").select("status, created_at, trial_ends_at, grace_days").eq("business_id", id).maybeSingle(),
     supabase.from("business_members").select("role").eq("business_id", id).eq("user_id", user?.id ?? "").maybeSingle(),
+    supabase.rpc("my_access", { p_business_id: id }),
   ]);
   if (!biz || !sub) notFound();
+  // Only people whose access includes the Subscription app can open this page.
+  const mayOpen = (acc ?? []).some((a: Record<string, string>) => a.app_key === "subscription" && a.can_view !== "none");
+  if (!mayOpen) notFound();
 
   const v = subscriptionView(sub as SubRow);
   const fmt = (d: Date) => d.toLocaleDateString(lang === "km" ? "km-KH" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
