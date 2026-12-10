@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { HomeView } from "./home-view";
-import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "./login/strings";
+import { HomeView } from "../home-view";
+import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../login/strings";
 
 // Home: pick the business to go into, or create the first one.
 export default async function Home() {

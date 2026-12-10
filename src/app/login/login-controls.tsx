@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { LiveStatus, ProgressBar } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { Flag } from "./provider-logos";
 import { LANGUAGES, LANG_COOKIE, MAX_LANGUAGES_SHOWN, THEME_COOKIE, type LangId, type Strings } from "./strings";
@@ -19,6 +20,8 @@ export function LoginControls({ lang, theme, t }: { lang: LangId; theme: "light"
   const router = useRouter();
   const [dark, setDark] = useState(theme === "dark");
   const [open, setOpen] = useState(false);
+  // Switching language reloads the page text from the server: show the top bar until it arrives.
+  const [switching, startSwitch] = useTransition();
   const wrap = useRef<HTMLDivElement>(null);
 
   // Close the list when you tap elsewhere or press Escape.
@@ -50,7 +53,7 @@ export function LoginControls({ lang, theme, t }: { lang: LangId; theme: "light"
     setOpen(false);
     if (id === lang) return;
     saveCookie(LANG_COOKIE, id);
-    router.refresh();
+    startSwitch(() => router.refresh());
   }
 
   const shown = LANGUAGES.length > MAX_LANGUAGES_SHOWN ? LANGUAGES.slice(0, MAX_LANGUAGES_SHOWN) : LANGUAGES;
@@ -58,6 +61,8 @@ export function LoginControls({ lang, theme, t }: { lang: LangId; theme: "light"
 
   return (
     <div className="flex items-center gap-2">
+      {switching && <ProgressBar />}
+      <LiveStatus>{switching ? t.working : ""}</LiveStatus>
       <button type="button" onClick={toggleTheme} aria-pressed={dark} aria-label={dark ? t.toLight : t.toDark} className={iconBtn}>
         {dark ? (
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -72,7 +77,7 @@ export function LoginControls({ lang, theme, t }: { lang: LangId; theme: "light"
       </button>
 
       <div ref={wrap} className="relative">
-        <button type="button" onClick={() => setOpen(!open)} aria-label={t.language} aria-haspopup="true" aria-expanded={open} className={iconBtn}>
+        <button type="button" onClick={() => setOpen(!open)} disabled={switching} aria-busy={switching} aria-label={t.language} aria-haspopup="true" aria-expanded={open} className={`${iconBtn} disabled:cursor-progress disabled:opacity-60`}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <path d="M3 12h18" />

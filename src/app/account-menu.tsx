@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { Flag } from "./login/provider-logos";
 import { LANGUAGES, LANG_COOKIE, MAX_LANGUAGES_SHOWN, THEME_COOKIE, type LangId } from "./login/strings";
@@ -13,7 +14,7 @@ const saveCookie = (name: string, value: string) => {
 // The avatar button at the top right. Its list holds who you are, light/dark, language and sign out.
 export type MenuText = {
   account: string; lightMode: string; darkMode: string; toLight: string; toDark: string;
-  language: string; moreLanguages: string; signOut: string; kamiId: string; copy: string; copied: string;
+  language: string; moreLanguages: string; signOut: string; kamiId: string; copy: string; copied: string; working: string;
 };
 
 export function AccountMenu({
@@ -22,7 +23,10 @@ export function AccountMenu({
   const router = useRouter();
   const [dark, setDark] = useState(theme === "dark");
   const [open, setOpen] = useState(false);
+  // Switching language reloads the page text from the server: show the top bar until it arrives.
+  const [switching, startSwitch] = useTransition();
   const [copied, setCopied] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -52,7 +56,7 @@ export function AccountMenu({
     setOpen(false);
     if (id === lang) return;
     saveCookie(LANG_COOKIE, id);
-    router.refresh();
+    startSwitch(() => router.refresh());
   }
 
   const shown = LANGUAGES.slice(0, MAX_LANGUAGES_SHOWN);
@@ -61,7 +65,9 @@ export function AccountMenu({
 
   return (
     <div ref={wrap} className="relative">
-      <button type="button" onClick={() => setOpen(!open)} aria-label={t.account} aria-haspopup="true" aria-expanded={open}
+      {(switching || signingOut) && <ProgressBar />}
+      <LiveStatus>{switching || signingOut ? t.working : ""}</LiveStatus>
+      <button type="button" onClick={() => setOpen(!open)} disabled={switching} aria-busy={switching} aria-label={t.account} aria-haspopup="true" aria-expanded={open}
         className={`flex h-11 w-11 items-center justify-center rounded-full bg-[#22C55E] text-sm font-bold text-[#0F2A44] ${focus}`}>
         {initials}
       </button>
@@ -102,7 +108,7 @@ export function AccountMenu({
           {shown.map((l) => {
             const selected = l.id === lang;
             return (
-              <button key={l.id} type="button" onClick={() => pickLang(l.id)} aria-pressed={selected}
+              <button key={l.id} type="button" onClick={() => pickLang(l.id)} disabled={switching} aria-pressed={selected}
                 className={`flex h-11 items-center gap-2.5 rounded-lg px-3 text-[15px] text-(--k-text) ${selected ? "bg-(--k-tint) font-semibold" : "font-medium hover:bg-(--k-hover)"} ${focus}`}>
                 <Flag id={l.id} />
                 <span className="flex-1 text-left">{l.label}</span>
@@ -118,8 +124,12 @@ export function AccountMenu({
             </button>
           )}
           <div className="my-1 h-px bg-(--k-line2)" />
-          <form action="/auth/signout" method="post">
-            <button type="submit" className={`flex h-11 w-full items-center rounded-lg px-3 text-[15px] font-medium text-(--k-text) hover:bg-(--k-hover) ${focus}`}>{t.signOut}</button>
+          <form action="/auth/signout" method="post" onSubmit={(e) => { if (signingOut) e.preventDefault(); else setSigningOut(true); }}>
+            <button type="submit" disabled={signingOut} aria-busy={signingOut}
+              className={`flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-[15px] font-medium text-(--k-text) enabled:hover:bg-(--k-hover) disabled:cursor-progress ${focus}`}>
+              <span className="flex-1 text-left">{t.signOut}</span>
+              {signingOut && <Spinner className="text-(--k-link)" />}
+            </button>
           </form>
         </div>
       )}

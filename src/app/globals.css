@@ -49,6 +49,8 @@ body {
 .kami-progress { position: fixed; inset: 0 0 auto 0; height: 3px; overflow: hidden; z-index: 50; background: rgba(0, 168, 255, 0.18); }
 .kami-progress::after { content: ""; position: absolute; inset: 0; width: 40%; background: var(--kami-blue); animation: kami-bar 1.1s ease-in-out infinite; }
 .kami-pulse { animation: kami-pulse 1.4s ease-in-out infinite; }
+/* A link or button that was tapped and is now waiting for the next page: locked and calm. */
+.kami-pending { cursor: progress; opacity: 0.85; transform: none !important; }
 
 button { transition: background-color 150ms, opacity 150ms, transform 120ms, box-shadow 150ms; }
 button:not(:disabled):active { transform: scale(0.98); }
