@@ -46,5 +46,5 @@ export async function loadBusiness(id: string) {
       center={<BusinessSwitcher currentId={id} businesses={list.map((b) => ({ id: b.id, name: b.name, roleText: roleText(b) }))} labels={{ switchBiz: t.switchBiz, yourBiz: t.yourBiz, allBiz: t.allBiz, opening: t.opening }} />}
     />
   );
-  return { lang, theme, role: current.role, roleText: roleText(current), isOwner: current.role === "owner", access, businessName: current.name, firstName: fullName.split(/\s+/)[0] || email.split("@")[0] || "", sub: subscriptionView(sub as SubRow), header };
+  return { lang, theme, fullName, email, role: current.role, roleText: roleText(current), isOwner: current.role === "owner", access, businessName: current.name, firstName: fullName.split(/\s+/)[0] || email.split("@")[0] || "", sub: subscriptionView(sub as SubRow), header };
 }

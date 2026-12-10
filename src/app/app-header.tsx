@@ -4,6 +4,21 @@ import { AccountMenu } from "./account-menu";
 import { HOME_STRINGS, initials } from "./home-strings";
 import type { LangId } from "./login/strings";
 
+// The account menu on its own (floating avatar on pages without a top bar).
+export async function AccountMenuFor({ lang, theme, fullName, email }: { lang: LangId; theme: "light" | "dark"; fullName: string; email: string }) {
+  const t = HOME_STRINGS[lang];
+  const supabase = await createClient();
+  const { data: profile } = await supabase.from("user_profiles").select("kami_id, display_name").maybeSingle();
+  const displayName = (profile?.display_name as string | null)?.trim() || fullName || email || t.there;
+  return (
+    <AccountMenu
+      lang={lang} theme={theme} name={displayName} initials={initials(displayName) || "K"}
+      kamiId={(profile?.kami_id as string | undefined) ?? ""}
+      t={{ account: t.account, openProfile: t.myProfile, preferences: t.preferences, lightMode: t.lightMode, darkMode: t.darkMode, toLight: t.toLight, toDark: t.toDark, language: t.language, security: t.security, signOut: t.signOut, kamiId: t.kamiId, copy: t.copy, copied: t.copied, opening: t.opening, working: t.working }}
+    />
+  );
+}
+
 // Top bar for signed-in pages: logo, and the account menu (KAMI ID, light/dark, language, sign out).
 export async function AppHeader({ lang, theme, fullName, email, center }: { lang: LangId; theme: "light" | "dark"; fullName: string; email: string; center?: React.ReactNode }) {
   const t = HOME_STRINGS[lang];
