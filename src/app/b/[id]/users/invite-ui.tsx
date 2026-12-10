@@ -14,21 +14,41 @@ export const focus = "focus-visible:outline focus-visible:outline-[3px] focus-vi
 export const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3 text-base text-(--k-text) ${focus}`;
 export const btn = `flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold disabled:opacity-60 ${focus}`;
 
+// A bottom sheet: slides up from the bottom on phones (pops in centred on wider screens) and
+// slides back down when closed with its X button, the backdrop or Escape.
 export function Sheet({ title, close, closeLabel, children, wide = false }: { title: string; close: () => void; closeLabel: string; children: React.ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [closing, setClosing] = useState(false);
+  const finished = useRef(false);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.querySelector<HTMLElement>("input, button")?.focus();
     return () => prev?.focus();
   }, []);
+
+  const finish = () => { if (!finished.current) { finished.current = true; close(); } };
+  const dismiss = () => {
+    if (closing) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
+    setClosing(true);
+  };
+  // Safety net: if the animation event never arrives, still close.
+  useEffect(() => {
+    if (!closing) return;
+    const id = setTimeout(finish, 400);
+    return () => clearTimeout(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [closing]);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center md:p-6" onClick={close}
-      onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
+    <div className="kami-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center md:p-6" onClick={dismiss}
+      data-closing={closing || undefined} onKeyDown={(e) => { if (e.key === "Escape") dismiss(); }}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
-        className={`flex max-h-[92dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-[24px] bg-(--k-card) p-5 text-(--k-text) shadow-xl ${wide ? "md:max-w-[560px]" : "md:max-w-[480px]"} md:rounded-[24px]`}>
+        data-closing={closing || undefined} onAnimationEnd={(e) => { if (closing && e.target === e.currentTarget) finish(); }}
+        className={`kami-sheet flex max-h-[92dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-[24px] bg-(--k-card) p-5 text-(--k-text) shadow-xl ${wide ? "md:max-w-[560px]" : "md:max-w-[480px]"} md:rounded-[24px]`}>
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-bold">{title}</h2>
-          <button type="button" onClick={close} aria-label={closeLabel} className={`flex h-11 w-11 items-center justify-center rounded-full text-(--k-muted) hover:bg-(--k-hover) ${focus}`}>
+          <button type="button" onClick={dismiss} aria-label={closeLabel} className={`flex h-11 w-11 items-center justify-center rounded-full text-(--k-muted) hover:bg-(--k-hover) ${focus}`}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
