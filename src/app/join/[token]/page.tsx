@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/pending-link";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "../../app-header";
@@ -45,7 +45,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
               ))}
             </dl>
             {inv.already_member ? (
-              <Link href="/" className="flex h-12 items-center justify-center rounded-xl bg-(--k-btn) px-5 text-base font-semibold text-(--k-btn-text)">{t.goHome}</Link>
+              <PendingLink href="/" status={home.opening} iconAt="end" className="flex h-12 items-center justify-center gap-2 rounded-xl bg-(--k-btn) px-5 text-base font-semibold text-(--k-btn-text) focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]"><span>{t.goHome}</span></PendingLink>
             ) : (
               <InviteButtons token={token} canDecline={false} labels={{ accept: home.accept, decline: home.decline, failed: home.failed }} />
             )}
@@ -54,7 +54,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
           <section aria-labelledby="bad-h" className="flex flex-col gap-3 rounded-[20px] bg-(--k-card) p-5 shadow-[0_1px_2px_rgba(15,42,68,0.06)] md:p-6">
             <h1 id="bad-h" className="text-[24px] font-bold leading-8">{t.badTitle}</h1>
             <p className="text-[15px] leading-[22px] text-(--k-muted)">{t.badSub}</p>
-            <Link href="/" className="flex h-12 items-center justify-center rounded-xl border border-(--k-line) px-5 text-base font-semibold text-(--k-text)">{t.goHome}</Link>
+            <PendingLink href="/" status={home.opening} iconAt="end" className="flex h-12 items-center justify-center gap-2 rounded-xl border border-(--k-line) px-5 text-base font-semibold text-(--k-text) focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]"><span>{t.goHome}</span></PendingLink>
           </section>
         )}
       </div>
