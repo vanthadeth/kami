@@ -15,8 +15,9 @@ export const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-c
 export const btn = `flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold disabled:opacity-60 ${focus}`;
 
 // A bottom sheet: slides up from the bottom on phones (pops in centred on wider screens) and
-// slides back down when closed with its X button, the backdrop or Escape.
-export function Sheet({ title, close, closeLabel, children, wide = false }: { title: string; close: () => void; closeLabel: string; children: React.ReactNode; wide?: boolean }) {
+// slides back down when closed with its X button or Escape. The backdrop is dark; a tap on it only
+// closes information-only sheets (`info`). Forms and decisions ignore it so nothing is lost by accident.
+export function Sheet({ title, close, closeLabel, children, wide = false, info = false }: { title: string; close: () => void; closeLabel: string; children: React.ReactNode; wide?: boolean; info?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [closing, setClosing] = useState(false);
   const finished = useRef(false);
@@ -41,7 +42,7 @@ export function Sheet({ title, close, closeLabel, children, wide = false }: { ti
   }, [closing]);
 
   return (
-    <div className="kami-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center md:p-6" onClick={dismiss}
+    <div className="kami-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center md:p-6" onClick={info ? dismiss : undefined}
       data-closing={closing || undefined} onKeyDown={(e) => { if (e.key === "Escape") dismiss(); }}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
         data-closing={closing || undefined} onAnimationEnd={(e) => { if (closing && e.target === e.currentTarget) finish(); }}
@@ -124,7 +125,7 @@ export function AddUserButton({ lang, businessId, roles, departments, positions 
         <span>{t.addUser}</span>
       </button>
       {open && (
-        <Sheet title={token ? t.linkReady : sent ? t.reqSent : t.addTitle} close={reset} closeLabel={t.close}>
+        <Sheet title={token ? t.linkReady : sent ? t.reqSent : t.addTitle} close={reset} closeLabel={t.close} info={Boolean(token || sent)}>
           {token ? <LinkReady lang={lang} token={token} done={reset} />
           : sent ? (
             <>
@@ -199,7 +200,7 @@ export function InviteActions({ lang, businessId, invitationId, kind }: { lang: 
       </div>
       {err && <p role="alert" className="basis-full text-sm font-semibold text-(--k-warn-text)">{err}</p>}
       {token && (
-        <Sheet title={t.linkReady} close={() => { setToken(""); router.refresh(); }} closeLabel={t.close}>
+        <Sheet title={t.linkReady} close={() => { setToken(""); router.refresh(); }} closeLabel={t.close} info>
           <LinkReady lang={lang} token={token} done={() => { setToken(""); router.refresh(); }} />
         </Sheet>
       )}
