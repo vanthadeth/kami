@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ProgressBar, Spinner } from "@/components/ui";
+import { Select } from "@/components/select";
 import { useRouter } from "next/navigation";
 import type { LangId } from "../../../login/strings";
 import { createRole, deleteRole, setRolePermission, updateRole } from "./actions";
@@ -71,10 +72,8 @@ export function RolesPanel({ lang, businessId, roles }: { lang: LangId; business
             {isOwner ? (
               <span className="flex h-11 items-center rounded-[10px] bg-(--k-ok-bg) px-3 text-sm font-semibold text-(--k-ok-text)">{t.lv.all}</span>
             ) : (
-              <select aria-label={`${t.appNames[app]} · ${t.act[a]}`} value={row[a]} onChange={(e) => change(app, a, e.target.value)}
-                className={`h-11 w-full rounded-[10px] border border-(--k-field) bg-(--k-card) px-2 text-sm font-semibold text-(--k-text) ${focus}`}>
-                {options.map((o) => <option key={o} value={o}>{t.lv[o]}</option>)}
-              </select>
+              <Select size="sm" ariaLabel={`${t.appNames[app]} · ${t.act[a]}`} value={row[a]} onChange={(v) => change(app, a, v)}
+                options={options.map((o) => ({ value: o, label: t.lv[o] }))} />
             )}
           </label>
         ))}
@@ -111,8 +110,8 @@ export function RolesPanel({ lang, businessId, roles }: { lang: LangId; business
         {desc(role) && <p className="text-[15px] leading-[22px]">{desc(role)}</p>}
         <p className="text-[13px] leading-[18px] text-(--k-muted)">{isOwner ? t.ownerRoleNote : role.builtin ? t.builtinNote : ""}</p>
 
-        <div role="table" aria-label={t.apps} className="overflow-hidden rounded-[14px] border border-(--k-line2)">
-          <div role="row" className="hidden grid-cols-[minmax(150px,1.4fr)_repeat(4,minmax(90px,1fr))] gap-3 bg-(--k-bg) px-4 py-2.5 text-[13px] font-semibold text-(--k-muted) md:grid">
+        <div role="table" aria-label={t.apps} className="rounded-[14px] border border-(--k-line2)">
+          <div role="row" className="hidden grid-cols-[minmax(150px,1.4fr)_repeat(4,minmax(90px,1fr))] gap-3 rounded-t-[13px] bg-(--k-bg) px-4 py-2.5 text-[13px] font-semibold text-(--k-muted) md:grid">
             <span role="columnheader">{t.apps}</span>
             {ACTIONS.map((a) => <span key={a} role="columnheader">{t.act[a]}</span>)}
           </div>
@@ -173,9 +172,7 @@ function RoleDialog({ lang, businessId, mode, role, roles, close, done }: {
         </label>
         {mode === "create" && (
           <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.startFrom}
-            <select value={from} onChange={(e) => setFrom(e.target.value)} className={`${field} font-normal`}>
-              {roles.filter((r) => r.key !== "owner").map((r) => <option key={r.key} value={r.key}>{label(r)}</option>)}
-            </select>
+            <Select value={from} onChange={setFrom} options={roles.filter((r) => r.key !== "owner").map((r) => ({ value: r.key, label: label(r) }))} />
           </label>
         )}
         {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
