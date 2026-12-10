@@ -34,7 +34,6 @@ export const USERS_STRINGS = {
     addUser: "Add user", addTitle: "Add user", close: "Close", cancel: "Cancel", done: "Done",
     mLink: "Invite link", mId: "KAMI ID", lblName: "Name", lblPos: "Position", lblDept: "Department", lblRole: "Role", lblId: "Their KAMI ID",
     phName: "e.g. Sreyneang Kim", phPos: "e.g. Barista", noDept: "No department",
-    depts: ["Front of house", "Kitchen", "Back office", "Management"],
     idHint: "They find it in their account menu. They get a request and accept it in the app.",
     linkNote: "You get a single-use link to share. It works for 7 days. They open it and join as the role above.",
     createLink: "Create invite link", sendReq: "Send request",
@@ -52,6 +51,18 @@ export const USERS_STRINGS = {
     accessIntro: "Role defaults come from the role. An override changes one app for this person only.",
     override: "Override", useRole: "Use role default", resetOv: "Reset all overrides", capNote: "You can’t give more access than you have.",
     overridesN: (n: number) => `${n} ${n === 1 ? "override" : "overrides"}`,
+    tabDepartments: "Departments",
+    lists: {
+      department: {
+        title: "Departments", intro: "The departments people can belong to. Add user and Manage user pick from this list.",
+        add: "Add department", addTitle: "Add department", renameTitle: "Rename department", rename: "Rename", saveName: "Save name", del: "Delete",
+        nameL: "Department name", namePh: "e.g. Delivery", errName: "Enter a name.", empty: "No departments yet.",
+        renameNote: "Everyone in this department moves to the new name.",
+        count: (n: number) => `${n} ${n === 1 ? "person" : "people"}`,
+        delQ: (n: string) => `Delete ${n}?`, delYes: "Yes, delete", delSub: "Nobody is in this department, so it can be deleted.",
+        delBlocked: (n: number) => `${n} ${n === 1 ? "person is" : "people are"} in this department. Move them to another department first.`,
+      },
+    },
   },
   km: {
     opening: "កំពុងបើក សូមរង់ចាំ។",
@@ -85,7 +96,6 @@ export const USERS_STRINGS = {
     addUser: "បន្ថែមអ្នកប្រើ", addTitle: "បន្ថែមអ្នកប្រើ", close: "បិទ", cancel: "បោះបង់", done: "រួចរាល់",
     mLink: "តំណអញ្ជើញ", mId: "KAMI ID", lblName: "ឈ្មោះ", lblPos: "មុខតំណែង", lblDept: "នាយកដ្ឋាន", lblRole: "តួនាទី", lblId: "KAMI ID របស់ពួកគេ",
     phName: "ឧ. គីម ស្រីនាង", phPos: "ឧ. បារីស្តា", noDept: "គ្មាននាយកដ្ឋាន",
-    depts: ["ផ្នែកខាងមុខ", "ផ្ទះបាយ", "ការិយាល័យ", "ការគ្រប់គ្រង"],
     idHint: "ពួកគេរកឃើញវាក្នុងម៉ឺនុយគណនី។ ពួកគេទទួលសំណើ ហើយព្រមទទួលក្នុងកម្មវិធី។",
     linkNote: "អ្នកទទួលបានតំណប្រើបានម្តង ដើម្បីចែករំលែក។ ប្រើបាន 7 ថ្ងៃ។ ពួកគេបើកវា ហើយចូលរួមតាមតួនាទីខាងលើ។",
     createLink: "បង្កើតតំណអញ្ជើញ", sendReq: "ផ្ញើសំណើ",
@@ -103,5 +113,17 @@ export const USERS_STRINGS = {
     accessIntro: "សិទ្ធិលំនាំដើមមកពីតួនាទី។ ការជំនួសផ្លាស់ប្តូរកម្មវិធីមួយ សម្រាប់មនុស្សនេះតែម្នាក់។",
     override: "ជំនួស", useRole: "ប្រើលំនាំដើមតួនាទី", resetOv: "កំណត់ការជំនួសឡើងវិញទាំងអស់", capNote: "អ្នកមិនអាចផ្តល់សិទ្ធិលើសពីអ្វីដែលអ្នកមានទេ។",
     overridesN: (n: number) => `ការជំនួស ${n}`,
+    tabDepartments: "នាយកដ្ឋាន",
+    lists: {
+      department: {
+        title: "នាយកដ្ឋាន", intro: "នាយកដ្ឋានដែលមនុស្សអាចស្ថិតនៅ។ បន្ថែមអ្នកប្រើ និងគ្រប់គ្រងអ្នកប្រើ ជ្រើសពីបញ្ជីនេះ។",
+        add: "បន្ថែមនាយកដ្ឋាន", addTitle: "បន្ថែមនាយកដ្ឋាន", renameTitle: "ប្តូរឈ្មោះនាយកដ្ឋាន", rename: "ប្តូរឈ្មោះ", saveName: "រក្សាទុកឈ្មោះ", del: "លុប",
+        nameL: "ឈ្មោះនាយកដ្ឋាន", namePh: "ឧ. ដឹកជញ្ជូន", errName: "បញ្ចូលឈ្មោះ។", empty: "មិនទាន់មាននាយកដ្ឋានទេ។",
+        renameNote: "អ្នកទាំងអស់ក្នុងនាយកដ្ឋាននេះប្តូរទៅឈ្មោះថ្មី។",
+        count: (n: number) => `${n} នាក់`,
+        delQ: (n: string) => `លុប ${n}?`, delYes: "បាទ/ចាស លុប", delSub: "គ្មាននរណាក្នុងនាយកដ្ឋាននេះទេ ដូច្នេះអាចលុបបាន។",
+        delBlocked: (n: number) => `មាន ${n} នាក់ក្នុងនាយកដ្ឋាននេះ។ សូមផ្លាស់ទីពួកគេទៅនាយកដ្ឋានផ្សេងជាមុនសិន។`,
+      },
+    },
   },
 } satisfies Record<LangId, unknown>;
