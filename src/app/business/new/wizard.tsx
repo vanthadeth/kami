@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { BUSINESS_TYPES, CURRENCIES, TIME_ZONES } from "@/lib/business-options";
 import { ProgressBar, LiveStatus, Spinner } from "@/components/ui";
 import { Select } from "@/components/select";
+import { useOutsideDismiss } from "@/components/use-outside-dismiss";
 import type { LangId } from "../../login/strings";
 import { createBusiness } from "../actions";
 import { TYPE_ICONS, WIZARD_STRINGS } from "./wizard-strings";
@@ -31,6 +32,8 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
   const [error, setError] = useState<string | null>(null);
   const [doneId, setDoneId] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const curBox = useRef<HTMLDivElement>(null);
+  useOutsideDismiss(curOpen, curBox, () => { setCurOpen(false); setQuery(""); });
   const first = useRef(true);
 
   // Move focus to the new step's title so screen readers announce it.
@@ -151,7 +154,7 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
             </div>
             <div className="flex flex-col gap-1.5">
               <span id="curlabel" className="text-sm font-semibold">{t.curLabel}</span>
-              <div className="relative">
+              <div ref={curBox} className="relative" onKeyDown={(e) => { if (e.key === "Escape" && curOpen) { e.stopPropagation(); setCurOpen(false); } }}>
                 <button type="button" onClick={() => setCurOpen(!curOpen)} aria-labelledby="curlabel" aria-haspopup="listbox" aria-expanded={curOpen}
                   className={`${field} flex items-center gap-3 text-left ${focus}`}>
                   <span className="font-bold">{cur[0]}</span>

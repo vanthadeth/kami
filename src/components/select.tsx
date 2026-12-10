@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useOutsideDismiss } from "./use-outside-dismiss";
 
 export type SelectOption = { value: string; label: string };
 
@@ -30,13 +31,8 @@ export function Select({
   const list = useRef<HTMLUListElement>(null);
   const current = options.find((o) => o.value === value) ?? options[0];
 
-  // Close when you tap elsewhere.
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => { if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
+  // Close when you tap elsewhere (that tap does nothing else).
+  useOutsideDismiss(open, wrap, () => setOpen(false));
 
   // Keep the highlighted option in view and focus the list when it opens.
   useEffect(() => {
