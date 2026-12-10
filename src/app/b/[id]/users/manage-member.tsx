@@ -7,7 +7,7 @@ import { Select } from "@/components/select";
 import { initials, logoColor } from "../../../home-strings";
 import type { LangId } from "../../../login/strings";
 import { resetMemberPermissions, setMemberPermission, setMemberStatus, updateMember } from "./actions";
-import { Sheet, btn, field, focus, type RoleOption } from "./invite-ui";
+import { Sheet, btn, field, focus, type PosOpt, type RoleOption } from "./invite-ui";
 import { ACTIONS, ADMIN, NONE, RANK, WORK, type Row } from "./roles-panel";
 import { USERS_STRINGS } from "./users-strings";
 import type { MemberRow } from "./users-view";
@@ -18,7 +18,7 @@ const statusPill: Record<string, string> = {
 const quiet = `flex h-11 items-center justify-center gap-2 rounded-xl border border-(--k-line) bg-(--k-card) px-4 text-sm font-semibold text-(--k-text) disabled:opacity-60 ${focus}`;
 
 export function ManageButton({ lang, businessId, member, roles, departments, positions, basePerms }: {
-  lang: LangId; businessId: string; member: MemberRow; roles: RoleOption[]; departments: string[]; positions: string[]; basePerms: Record<string, Row>;
+  lang: LangId; businessId: string; member: MemberRow; roles: RoleOption[]; departments: string[]; positions: PosOpt[]; basePerms: Record<string, Row>;
 }) {
   const t = USERS_STRINGS[lang];
   const [open, setOpen] = useState(false);
@@ -32,7 +32,7 @@ export function ManageButton({ lang, businessId, member, roles, departments, pos
 }
 
 function ManageDialog({ lang, businessId, member, roles, departments, positions, basePerms, close }: {
-  lang: LangId; businessId: string; member: MemberRow; roles: RoleOption[]; departments: string[]; positions: string[]; basePerms: Record<string, Row>; close: () => void;
+  lang: LangId; businessId: string; member: MemberRow; roles: RoleOption[]; departments: string[]; positions: PosOpt[]; basePerms: Record<string, Row>; close: () => void;
 }) {
   const t = USERS_STRINGS[lang];
   const router = useRouter();
@@ -62,8 +62,9 @@ function ManageDialog({ lang, businessId, member, roles, departments, positions,
   const roleLabel = (key: string) => roles.find((r) => r.key === key)?.label ?? key;
   const deptOptions = [{ value: "", label: t.noDept }, ...departments.map((d) => ({ value: d, label: d })),
     ...(dept && !departments.includes(dept) ? [{ value: dept, label: dept }] : [])];
-  const posOptions = [{ value: "", label: t.noPosition }, ...positions.map((p) => ({ value: p, label: p })),
-    ...(pos && !positions.includes(pos) ? [{ value: pos, label: pos }] : [])];
+  const inDept = positions.filter((p) => p.department === dept).map((p) => p.name);
+  const posOptions = [{ value: "", label: t.noPosition }, ...inDept.map((p) => ({ value: p, label: p })),
+    ...(pos && !inDept.includes(pos) ? [{ value: pos, label: pos }] : [])];
   const roleOptions = roles.some((r) => r.key === role) ? roles : [...roles, { key: role, label: roleLabel(role) }];
 
   const saveDetails = (e: React.FormEvent) => {
@@ -184,11 +185,11 @@ function ManageDialog({ lang, businessId, member, roles, departments, positions,
             <div className="flex flex-col gap-4">
               <form onSubmit={saveDetails} className="flex flex-col gap-4" noValidate>
                 <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblDept}
+                    <Select value={dept} onChange={(v) => { setDept(v); setPos(""); }} options={deptOptions} />
+                  </label>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblPos}
                     <Select value={pos} onChange={setPos} options={posOptions} />
-                  </label>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblDept}
-                    <Select value={dept} onChange={setDept} options={deptOptions} />
                   </label>
                 </div>
                 <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblRole}

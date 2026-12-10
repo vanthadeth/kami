@@ -78,7 +78,9 @@ function LinkReady({ lang, token, done }: { lang: LangId; token: string; done: (
   );
 }
 
-export function AddUserButton({ lang, businessId, roles, departments, positions }: { lang: LangId; businessId: string; roles: RoleOption[]; departments: string[]; positions: string[] }) {
+export type PosOpt = { name: string; department: string };
+
+export function AddUserButton({ lang, businessId, roles, departments, positions }: { lang: LangId; businessId: string; roles: RoleOption[]; departments: string[]; positions: PosOpt[] }) {
   const t = USERS_STRINGS[lang];
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -90,11 +92,14 @@ export function AddUserButton({ lang, businessId, roles, departments, positions 
 
   const reset = () => { setOpen(false); setToken(""); setSent(false); setErr(""); setName(""); setPos(""); setDept(""); setKamiId(""); setMethod("link"); router.refresh(); };
 
+  const deptPositions = positions.filter((p) => p.department === dept).map((p) => p.name);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setErr("");
     if (method === "link") {
       if (!name.trim()) return setErr(t.errName);
+      if (departments.length > 0 && !dept) return setErr(t.errDept);
       if (!pos.trim()) return setErr(t.errPos);
       start(async () => {
         const r = await createLinkInvite(businessId, { name, position: pos, department: dept, role });
@@ -137,12 +142,12 @@ export function AddUserButton({ lang, businessId, roles, departments, positions 
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblName}
                     <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.phName} maxLength={80} className={`${field} font-normal`} />
                   </label>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblPos}
-                    <Select value={pos} onChange={(v) => { setPos(v); setErr(""); }} options={[{ value: "", label: t.choosePos }, ...positions.map((p) => ({ value: p, label: p }))]} />
-                    {positions.length === 0 && <span className="text-[13px] font-normal leading-[18px] text-(--k-muted)">{t.noPositionsHint}</span>}
-                  </label>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblDept}
-                    <Select value={dept} onChange={setDept} options={[{ value: "", label: t.noDept }, ...departments.map((d) => ({ value: d, label: d }))]} />
+                    <Select value={dept} onChange={(v) => { setDept(v); setPos(""); setErr(""); }} options={[{ value: "", label: departments.length > 0 ? t.chooseDept : t.noDept }, ...departments.map((d) => ({ value: d, label: d }))]} />
+                  </label>
+                  <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblPos}
+                    <Select value={pos} onChange={(v) => { setPos(v); setErr(""); }} options={[{ value: "", label: t.choosePos }, ...deptPositions.map((p) => ({ value: p, label: p }))]} />
+                    {(dept || departments.length === 0) && deptPositions.length === 0 && <span className="text-[13px] font-normal leading-[18px] text-(--k-muted)">{t.noPositionsHint}</span>}
                   </label>
                 </>
               ) : (

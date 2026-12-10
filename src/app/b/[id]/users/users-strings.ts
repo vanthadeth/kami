@@ -52,7 +52,7 @@ export const USERS_STRINGS = {
     override: "Override", useRole: "Use role default", resetOv: "Reset all overrides", capNote: "You can’t give more access than you have.",
     overridesN: (n: number) => `${n} ${n === 1 ? "override" : "overrides"}`,
     tabDepartments: "Departments", tabPositions: "Positions",
-    choosePos: "Choose a position", noPosition: "No position", noPositionsHint: "No positions yet. Add one in the Positions tab first.",
+    choosePos: "Choose a position", chooseDept: "Choose a department", errDept: "Choose a department first.", noPosition: "No position", noPositionsHint: "No positions yet. Add one in the Positions tab first.",
     tree: {
       intro: "Positions sit under departments. Each has a level, from L6 at the top to L1. Add user and Manage user pick from this list.",
       levels: { 6: "CEO", 5: "Top Management", 4: "Middle Management", 3: "Supervisor", 2: "Senior Officer", 1: "Officer" } as Record<number, string>,
@@ -137,7 +137,7 @@ export const USERS_STRINGS = {
     override: "ជំនួស", useRole: "ប្រើលំនាំដើមតួនាទី", resetOv: "កំណត់ការជំនួសឡើងវិញទាំងអស់", capNote: "អ្នកមិនអាចផ្តល់សិទ្ធិលើសពីអ្វីដែលអ្នកមានទេ។",
     overridesN: (n: number) => `ការជំនួស ${n}`,
     tabDepartments: "នាយកដ្ឋាន", tabPositions: "មុខតំណែង",
-    choosePos: "ជ្រើសមុខតំណែង", noPosition: "គ្មានមុខតំណែង", noPositionsHint: "មិនទាន់មានមុខតំណែងទេ។ សូមបន្ថែមមួយក្នុងផ្ទាំងមុខតំណែងជាមុនសិន។",
+    choosePos: "ជ្រើសមុខតំណែង", chooseDept: "ជ្រើសនាយកដ្ឋាន", errDept: "សូមជ្រើសនាយកដ្ឋានជាមុនសិន។", noPosition: "គ្មានមុខតំណែង", noPositionsHint: "មិនទាន់មានមុខតំណែងទេ។ សូមបន្ថែមមួយក្នុងផ្ទាំងមុខតំណែងជាមុនសិន។",
     tree: {
       intro: "មុខតំណែងស្ថិតនៅក្រោមនាយកដ្ឋាន។ មួយៗមានកម្រិត ពី L6 នៅលើបំផុត ដល់ L1។ បន្ថែមអ្នកប្រើ និងគ្រប់គ្រងអ្នកប្រើ ជ្រើសពីបញ្ជីនេះ។",
       levels: { 6: "នាយកប្រតិបត្តិ", 5: "អ្នកគ្រប់គ្រងជាន់ខ្ពស់", 4: "អ្នកគ្រប់គ្រងកម្រិតកណ្តាល", 3: "អ្នកត្រួតពិនិត្យ", 2: "មន្ត្រីជាន់ខ្ពស់", 1: "មន្ត្រី" } as Record<number, string>,
