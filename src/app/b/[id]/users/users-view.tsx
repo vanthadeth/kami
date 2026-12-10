@@ -27,8 +27,8 @@ const statusPill: Record<string, string> = {
 };
 
 export function UsersView({
-  lang, theme, header, businessId, members, invites, roleOptions, rolesData, departments,
-}: { lang: LangId; theme: "light" | "dark"; header: ReactNode; businessId: string; members: MemberRow[]; invites: InviteRow[]; roleOptions: RoleOption[]; rolesData: RoleData[]; departments: ListItem[] }) {
+  lang, theme, header, businessId, members, invites, roleOptions, rolesData, departments, positions,
+}: { lang: LangId; theme: "light" | "dark"; header: ReactNode; businessId: string; members: MemberRow[]; invites: InviteRow[]; roleOptions: RoleOption[]; rolesData: RoleData[]; departments: ListItem[]; positions: ListItem[] }) {
   const t = USERS_STRINGS[lang];
   const now = Date.now();
   const fmt = (iso: string) => new Date(iso).toLocaleDateString(lang === "km" ? "km-KH" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
@@ -48,7 +48,7 @@ export function UsersView({
             <h1 className="text-2xl font-bold leading-8">{t.title}</h1>
             <p className="text-[15px] leading-[22px] text-(--k-muted)">{t.count(members.length, invites.length)}</p>
           </div>
-          <AddUserButton lang={lang} businessId={businessId} roles={roleOptions} departments={departments.map((d) => d.name)} />
+          <AddUserButton lang={lang} businessId={businessId} roles={roleOptions} departments={departments.map((d) => d.name)} positions={positions.map((d) => d.name)} />
         </div>
         <p className="rounded-xl bg-(--k-tint) px-4 py-3 text-sm leading-5 text-(--k-text)">{t.viewOnlyNote}</p>
 
@@ -75,7 +75,7 @@ export function UsersView({
                   {m.overrides > 0 && <span className={`${pill} bg-(--k-grace-bg) text-(--k-grace-text)`}>{t.overrides(m.overrides)}</span>}
                 </div>
                 {!m.isYou && (
-                  <ManageButton lang={lang} businessId={businessId} member={m} roles={roleOptions} departments={departments.map((d) => d.name)}
+                  <ManageButton lang={lang} businessId={businessId} member={m} roles={roleOptions} departments={departments.map((d) => d.name)} positions={positions.map((d) => d.name)}
                     basePerms={rolesData.find((r) => r.key === m.role)?.perms ?? {}} />
                 )}
               </li>
@@ -114,6 +114,7 @@ export function UsersView({
           </> },
           { key: "roles", label: t.tabRoles, content: <RolesPanel lang={lang} businessId={businessId} roles={rolesData} /> },
           { key: "departments", label: t.tabDepartments, content: <NamedListPanel lang={lang} businessId={businessId} kind="department" items={departments} /> },
+          { key: "positions", label: t.tabPositions, content: <NamedListPanel lang={lang} businessId={businessId} kind="position" items={positions} /> },
         ]} />
         <p className="text-xs text-(--k-muted)">{t.ownerNote}</p>
       </div>

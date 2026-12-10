@@ -58,7 +58,7 @@ function LinkReady({ lang, token, done }: { lang: LangId; token: string; done: (
   );
 }
 
-export function AddUserButton({ lang, businessId, roles, departments }: { lang: LangId; businessId: string; roles: RoleOption[]; departments: string[] }) {
+export function AddUserButton({ lang, businessId, roles, departments, positions }: { lang: LangId; businessId: string; roles: RoleOption[]; departments: string[]; positions: string[] }) {
   const t = USERS_STRINGS[lang];
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -118,7 +118,8 @@ export function AddUserButton({ lang, businessId, roles, departments }: { lang: 
                     <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.phName} maxLength={80} className={`${field} font-normal`} />
                   </label>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblPos}
-                    <input value={pos} onChange={(e) => setPos(e.target.value)} placeholder={t.phPos} maxLength={80} className={`${field} font-normal`} />
+                    <Select value={pos} onChange={(v) => { setPos(v); setErr(""); }} options={[{ value: "", label: t.choosePos }, ...positions.map((p) => ({ value: p, label: p }))]} />
+                    {positions.length === 0 && <span className="text-[13px] font-normal leading-[18px] text-(--k-muted)">{t.noPositionsHint}</span>}
                   </label>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblDept}
                     <Select value={dept} onChange={setDept} options={[{ value: "", label: t.noDept }, ...departments.map((d) => ({ value: d, label: d }))]} />

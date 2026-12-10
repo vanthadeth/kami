@@ -14,7 +14,7 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const [{ data: members }, { data: invites }, { data: roles }, { data: ovRows }, { data: reasonRows }, { data: deptRows }] = await Promise.all([
+  const [{ data: members }, { data: invites }, { data: roles }, { data: ovRows }, { data: reasonRows }, { data: deptRows }, { data: posRows }] = await Promise.all([
     supabase.rpc("list_business_members", { p_business_id: id }),
     supabase.from("business_invitations")
       .select("id, kind, kami_id, invitee_name, position, department, role_key, expires_at")
@@ -23,6 +23,7 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
     supabase.from("member_permissions").select("user_id, app_key, can_view, can_create, can_edit, can_delete").eq("business_id", id),
     supabase.from("business_members").select("user_id, status_reason").eq("business_id", id),   // (an error here just means no reasons yet)
     supabase.from("business_departments").select("id, name").eq("business_id", id).order("name"),
+    supabase.from("business_positions").select("id, name").eq("business_id", id).order("name"),
   ]);
   const overrides = new Map<string, Record<string, Row>>();
   (ovRows ?? []).forEach((o) => {
@@ -42,6 +43,9 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
   const deptCount = new Map<string, number>();
   memberRows.forEach((m) => { const k = m.department.toLowerCase(); if (k) deptCount.set(k, (deptCount.get(k) ?? 0) + 1); });
   const departments: ListItem[] = (deptRows ?? []).map((d) => ({ id: d.id as string, name: d.name as string, count: deptCount.get((d.name as string).toLowerCase()) ?? 0 }));
+  const posCount = new Map<string, number>();
+  memberRows.forEach((m) => { const k = m.jobTitle.toLowerCase(); if (k) posCount.set(k, (posCount.get(k) ?? 0) + 1); });
+  const positions: ListItem[] = (posRows ?? []).map((d) => ({ id: d.id as string, name: d.name as string, count: posCount.get((d.name as string).toLowerCase()) ?? 0 }));
   const counts = new Map<string, number>();
   memberRows.forEach((m) => counts.set(m.role, (counts.get(m.role) ?? 0) + 1));
   const order = ["owner", "manager", "staff"];
@@ -57,5 +61,5 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
     role: i.role_key as string, expiresAt: (i.expires_at as string | null) ?? null,
   }));
 
-  return <UsersView lang={c.lang} theme={c.theme} header={c.header} businessId={id} members={memberRows} invites={inviteRows} roleOptions={roleOptions} rolesData={rolesData} departments={departments} />;
+  return <UsersView lang={c.lang} theme={c.theme} header={c.header} businessId={id} members={memberRows} invites={inviteRows} roleOptions={roleOptions} rolesData={rolesData} departments={departments} positions={positions} />;
 }

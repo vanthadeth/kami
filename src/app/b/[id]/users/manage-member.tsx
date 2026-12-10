@@ -17,8 +17,8 @@ const statusPill: Record<string, string> = {
 };
 const quiet = `flex h-11 items-center justify-center gap-2 rounded-xl border border-(--k-line) bg-(--k-card) px-4 text-sm font-semibold text-(--k-text) disabled:opacity-60 ${focus}`;
 
-export function ManageButton({ lang, businessId, member, roles, departments, basePerms }: {
-  lang: LangId; businessId: string; member: MemberRow; roles: RoleOption[]; departments: string[]; basePerms: Record<string, Row>;
+export function ManageButton({ lang, businessId, member, roles, departments, positions, basePerms }: {
+  lang: LangId; businessId: string; member: MemberRow; roles: RoleOption[]; departments: string[]; positions: string[]; basePerms: Record<string, Row>;
 }) {
   const t = USERS_STRINGS[lang];
   const [open, setOpen] = useState(false);
@@ -26,13 +26,13 @@ export function ManageButton({ lang, businessId, member, roles, departments, bas
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={`${t.manage} ${member.name}`}
         className={`h-10 rounded-xl border border-(--k-line) bg-(--k-card) px-3.5 text-sm font-semibold text-(--k-text) ${focus}`}>{t.manage}</button>
-      {open && <ManageDialog lang={lang} businessId={businessId} member={member} roles={roles} departments={departments} basePerms={basePerms} close={() => setOpen(false)} />}
+      {open && <ManageDialog lang={lang} businessId={businessId} member={member} roles={roles} departments={departments} positions={positions} basePerms={basePerms} close={() => setOpen(false)} />}
     </>
   );
 }
 
-function ManageDialog({ lang, businessId, member, roles, departments, basePerms, close }: {
-  lang: LangId; businessId: string; member: MemberRow; roles: RoleOption[]; departments: string[]; basePerms: Record<string, Row>; close: () => void;
+function ManageDialog({ lang, businessId, member, roles, departments, positions, basePerms, close }: {
+  lang: LangId; businessId: string; member: MemberRow; roles: RoleOption[]; departments: string[]; positions: string[]; basePerms: Record<string, Row>; close: () => void;
 }) {
   const t = USERS_STRINGS[lang];
   const router = useRouter();
@@ -62,6 +62,8 @@ function ManageDialog({ lang, businessId, member, roles, departments, basePerms,
   const roleLabel = (key: string) => roles.find((r) => r.key === key)?.label ?? key;
   const deptOptions = [{ value: "", label: t.noDept }, ...departments.map((d) => ({ value: d, label: d })),
     ...(dept && !departments.includes(dept) ? [{ value: dept, label: dept }] : [])];
+  const posOptions = [{ value: "", label: t.noPosition }, ...positions.map((p) => ({ value: p, label: p })),
+    ...(pos && !positions.includes(pos) ? [{ value: pos, label: pos }] : [])];
   const roleOptions = roles.some((r) => r.key === role) ? roles : [...roles, { key: role, label: roleLabel(role) }];
 
   const saveDetails = (e: React.FormEvent) => {
@@ -183,7 +185,7 @@ function ManageDialog({ lang, businessId, member, roles, departments, basePerms,
               <form onSubmit={saveDetails} className="flex flex-col gap-4" noValidate>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblPos}
-                    <input value={pos} onChange={(e) => setPos(e.target.value)} maxLength={80} autoComplete="off" placeholder={t.phPos} className={`${field} font-normal`} />
+                    <Select value={pos} onChange={setPos} options={posOptions} />
                   </label>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblDept}
                     <Select value={dept} onChange={setDept} options={deptOptions} />

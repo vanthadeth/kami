@@ -16,6 +16,7 @@ update public.user_profiles set kami_id = 'ABCDEFGH23' where user_id = '00000000
 select pg_temp.login('00000000-0000-0000-0000-000000000001');
 set local role authenticated;
 select public.create_business('Test Bakery');
+select public.create_position((select id from public.businesses), 'Baker');
 insert into t select 'tok', public.create_invite_link((select id from public.businesses), 'Lina Meas', 'Baker', 'Kitchen', 'staff');
 select public.create_kami_id_invite((select id from public.businesses), 'ABCDEFGH23', 'manager');
 reset role;
