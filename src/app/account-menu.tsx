@@ -73,7 +73,7 @@ export function AccountMenu({
       </button>
       {open && (
         <div role="group" aria-label={t.account}
-          className="kami-fade absolute right-0 top-[52px] z-30 flex w-60 flex-col gap-0.5 rounded-[14px] border border-(--k-line) bg-(--k-card) p-1.5 shadow-[0_8px_24px_rgba(15,42,68,0.16)]">
+          className="kami-drop origin-top-right absolute right-0 top-[52px] z-30 flex w-60 flex-col gap-0.5 rounded-[14px] border border-(--k-line) bg-(--k-card) p-1.5 shadow-[0_8px_24px_rgba(15,42,68,0.16)]">
           <div className="mb-1 flex items-center gap-3 border-b border-(--k-line2) px-3 pb-3 pt-2.5">
             <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#22C55E] text-[15px] font-bold text-[#0F2A44]">{initials}</span>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">

@@ -85,7 +85,7 @@ export function LoginControls({ lang, theme, t }: { lang: LangId; theme: "light"
           </svg>
         </button>
         {open && (
-          <div role="group" aria-label={t.chooseLanguage} className="kami-fade absolute right-0 top-[52px] z-10 flex w-[220px] flex-col gap-0.5 rounded-[14px] border border-(--k-line) bg-(--k-card) p-1.5 shadow-[0_8px_24px_rgba(15,42,68,0.16)]">
+          <div role="group" aria-label={t.chooseLanguage} className="kami-drop origin-top-right absolute right-0 top-[52px] z-10 flex w-[220px] flex-col gap-0.5 rounded-[14px] border border-(--k-line) bg-(--k-card) p-1.5 shadow-[0_8px_24px_rgba(15,42,68,0.16)]">
             {shown.map((l) => {
               const selected = l.id === lang;
               return (

@@ -38,7 +38,7 @@ export function BusinessSwitcher({
       </button>
       {open && (
         <div role="group" aria-label={labels.yourBiz}
-          className="kami-fade absolute left-0 top-[50px] z-30 flex w-[min(300px,calc(100vw-32px))] flex-col gap-0.5 rounded-[14px] border border-(--k-line) bg-(--k-card) p-1.5 shadow-[0_8px_24px_rgba(15,42,68,0.16)]">
+          className="kami-drop origin-top-left absolute left-0 top-[50px] z-30 flex w-[min(300px,calc(100vw-32px))] flex-col gap-0.5 rounded-[14px] border border-(--k-line) bg-(--k-card) p-1.5 shadow-[0_8px_24px_rgba(15,42,68,0.16)]">
           {businesses.map((b) => {
             const selected = b.id === currentId;
             return (
