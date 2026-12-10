@@ -44,6 +44,21 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
   const chipText = t.chips[phase](data.daysLeft);
   const greeting = `${t.hello[data.greetingIndex]}${data.firstName ? `, ${data.firstName}` : ""}`;
 
+  const tile = (a: AppDef, showViewOnly: boolean) => (
+    <li key={a.key} className="flex">
+      <PendingLink href={`/b/${data.businessId}/${a.key}`} status={t.opening}
+        icon={<span aria-hidden="true" style={iconBox(a.palette)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]"><Icon d={a.icon} /></span>}
+        pendingIcon={<span aria-hidden="true" style={iconBox(a.palette)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]"><Spinner /></span>}
+        className={`kami-card flex min-h-[132px] flex-1 flex-col items-start gap-2.5 rounded-[18px] border border-(--k-line2) bg-(--k-card) p-3.5 text-left ${focus}`}>
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-base font-bold">{nameOf(a)[0]}</span>
+          <span className="text-[13px] leading-[18px] text-(--k-muted)">{nameOf(a)[1]}</span>
+        </span>
+        {showViewOnly && <span className="rounded-full bg-(--k-ro-bg) px-2 py-0.5 text-xs font-semibold text-(--k-ro-text)">{t.viewOnly}</span>}
+      </PendingLink>
+    </li>
+  );
+
   return (
     <div className="kami-enter flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
@@ -82,20 +97,7 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
         <section aria-labelledby="apps-h" className="flex flex-col gap-3">
           <h2 id="apps-h" className="text-lg font-bold">{t.yourApps}</h2>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
-            {work.map((a) => (
-              <li key={a.key} className="flex">
-                <PendingLink href={`/b/${data.businessId}/${a.key}`} status={t.opening}
-                  icon={<span aria-hidden="true" style={iconBox(a.palette)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]"><Icon d={a.icon} /></span>}
-                  pendingIcon={<span aria-hidden="true" style={iconBox(a.palette)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]"><Spinner /></span>}
-                  className={`kami-card flex min-h-[132px] flex-1 flex-col items-start gap-2.5 rounded-[18px] border border-(--k-line2) bg-(--k-card) p-3.5 text-left ${focus}`}>
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="text-base font-bold">{nameOf(a)[0]}</span>
-                    <span className="text-[13px] leading-[18px] text-(--k-muted)">{nameOf(a)[1]}</span>
-                  </span>
-                  {viewOnly && <span className="rounded-full bg-(--k-ro-bg) px-2 py-0.5 text-xs font-semibold text-(--k-ro-text)">{t.viewOnly}</span>}
-                </PendingLink>
-              </li>
-            ))}
+            {work.map((a) => tile(a, viewOnly))}
           </ul>
         </section>
       )}
@@ -103,20 +105,8 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
       {admin.length > 0 && (
         <section aria-labelledby="admin-h" className="flex flex-col gap-3">
           <h2 id="admin-h" className="text-lg font-bold">{t.manage}</h2>
-          <ul className="flex flex-col rounded-[18px] border border-(--k-line2) bg-(--k-card) px-3.5 sm:max-w-xl">
-            {admin.map((a, i) => (
-              <li key={a.key} className={i > 0 ? "border-t border-(--k-line2)" : ""}>
-                <PendingLink href={`/b/${data.businessId}/${a.key}`} status={t.opening} iconAt="end"
-                  icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-(--k-muted)"><path d="M9 6l6 6-6 6" /></svg>}
-                  className={`flex min-h-[68px] items-center gap-3 rounded-lg text-left ${focus}`}>
-                  <span aria-hidden="true" style={iconBox(a.palette)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]"><Icon d={a.icon} /></span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-base font-bold">{nameOf(a)[0]}</span>
-                    <span className="text-[13px] leading-[18px] text-(--k-muted)">{nameOf(a)[1]}</span>
-                  </span>
-                </PendingLink>
-              </li>
-            ))}
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
+            {admin.map((a) => tile(a, false))}
           </ul>
         </section>
       )}
