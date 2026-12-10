@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { PendingLink } from "@/components/pending-link";
 import { useEffect, useRef, useState } from "react";
+import { useOutsideDismiss } from "@/components/use-outside-dismiss";
 import { initials } from "./home-strings";
 
 export type SwitcherBusiness = { id: string; name: string; roleText: string };
@@ -20,13 +21,12 @@ export function BusinessSwitcher({
   // The list stays open while the next business loads (its row shows a spinner), then closes.
   useEffect(() => setOpen(false), [pathname]);
 
+  useOutsideDismiss(open, wrap, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => { if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false); };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
   return (

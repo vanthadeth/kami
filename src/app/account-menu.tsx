@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import { useRouter } from "next/navigation";
+import { useOutsideDismiss } from "@/components/use-outside-dismiss";
 import { Flag } from "./login/provider-logos";
 import { LANGUAGES, LANG_COOKIE, MAX_LANGUAGES_SHOWN, THEME_COOKIE, type LangId } from "./login/strings";
 
@@ -29,18 +30,12 @@ export function AccountMenu({
   const [signingOut, setSigningOut] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
 
+  useOutsideDismiss(open, wrap, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false);
-    };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
   function toggleTheme(e: React.MouseEvent<HTMLButtonElement>) {
