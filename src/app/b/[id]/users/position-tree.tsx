@@ -7,87 +7,106 @@ import { ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../../../login/strings";
 import { createPosition, updatePosition } from "./actions";
 import { Sheet, btn, field, focus } from "./invite-ui";
-import { DeleteDialog, type ListItem } from "./named-list-panel";
+import { DeleteDialog, NameDialog, type ListItem } from "./named-list-panel";
 import { USERS_STRINGS } from "./users-strings";
 
 export type PositionItem = { id: string; name: string; count: number; departmentId: string; level: number };
-type Dept = { id: string; name: string };
+type Dept = ListItem;
 
 const LEVELS = [6, 5, 4, 3, 2, 1];
 
-// Positions as a tree: department, then its positions from the highest level (L6) down to L1.
-export function PositionTree({ lang, businessId, departments, positions }: { lang: LangId; businessId: string; departments: Dept[]; positions: PositionItem[] }) {
+// Departments and their positions as one tree: each department is a container (positions from L6 down to L1),
+// every container ends with "Add position", and the list ends with an "Add department" card.
+export function OrgTree({ lang, businessId, departments, positions }: { lang: LangId; businessId: string; departments: Dept[]; positions: PositionItem[] }) {
   const t = USERS_STRINGS[lang].tree;
-  const [dialog, setDialog] = useState<null | { mode: "add" } | { mode: "edit" | "delete"; item: PositionItem }>(null);
+  const d = USERS_STRINGS[lang].lists.department;
+  type Dlg = null | { k: "addPos"; deptId: string } | { k: "editPos" | "delPos"; item: PositionItem } | { k: "addDept" } | { k: "renDept" | "delDept"; item: Dept };
+  const [dialog, setDialog] = useState<Dlg>(null);
 
   const sorted = (list: PositionItem[]) => [...list].sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
-  const unplaced = sorted(positions.filter((p) => !departments.some((d) => d.id === p.departmentId)));
-  const groups = departments.map((d) => ({ id: d.id, name: d.name, items: sorted(positions.filter((p) => p.departmentId === d.id)), warn: false }));
+  const unplaced = sorted(positions.filter((p) => !departments.some((x) => x.id === p.departmentId)));
+  const groups: { id: string; dept?: Dept; name: string; items: PositionItem[]; warn: boolean }[] = departments.map((x) => ({ id: x.id, dept: x, name: x.name, items: sorted(positions.filter((p) => p.departmentId === x.id)), warn: false }));
   if (unplaced.length > 0) groups.unshift({ id: "none", name: t.noDeptGroup, items: unplaced, warn: true });
 
   const rowBtn = `h-10 rounded-xl border border-(--k-line) bg-(--k-card) px-3.5 text-sm font-semibold ${focus}`;
+  const plus = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>;
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="min-w-40 flex-1 text-lg font-bold">{USERS_STRINGS[lang].lists.position.title}</h2>
-        <button type="button" onClick={() => setDialog({ mode: "add" })} className={`flex min-h-11 items-center gap-2 rounded-xl border border-(--k-line) bg-(--k-card) px-3.5 text-sm font-semibold ${focus}`}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          <span>{t.add}</span>
-        </button>
-      </div>
+      <h2 className="text-lg font-bold">{USERS_STRINGS[lang].tabOrg}</h2>
       <p className="text-sm leading-5 text-(--k-muted)">{t.intro}</p>
-
-      {positions.length === 0 && <p className="rounded-[18px] border border-dashed border-(--k-field) px-4 py-6 text-center text-sm text-(--k-muted)">{t.empty}</p>}
 
       <div className="flex flex-col gap-4">
         {groups.map((g) => (
           <section key={g.id} aria-label={g.name} className="overflow-hidden rounded-[18px] bg-(--k-card) shadow-[0_1px_2px_rgba(15,42,68,0.06)]">
-            <header className={`flex items-center gap-2 border-b border-(--k-line2) px-4 py-2.5 ${g.warn ? "bg-(--k-warn-bg) text-(--k-warn-text)" : "bg-(--k-hover)"}`}>
-              <span className="flex-1 text-[15px] font-bold">{g.name}</span>
-              <span className="text-[13px] font-medium opacity-80">{t.positionsIn(g.items.length)}</span>
+            <header className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-(--k-line2) px-4 py-2.5 ${g.warn ? "bg-(--k-warn-bg) text-(--k-warn-text)" : "bg-(--k-hover)"}`}>
+              <span className="flex min-w-[8rem] flex-1 flex-col">
+                <span className="break-words text-[15px] font-bold">{g.name}</span>
+                <span className="text-[13px] font-medium opacity-80">{[t.positionsIn(g.items.length), g.dept ? d.count(g.dept.count) : ""].filter(Boolean).join(" · ")}</span>
+              </span>
+              {g.dept && (
+                <span className="flex gap-2">
+                  <button type="button" onClick={() => setDialog({ k: "renDept", item: g.dept as Dept })} aria-label={`${d.rename}: ${g.name}`} className={rowBtn}>{d.rename}</button>
+                  <button type="button" onClick={() => setDialog({ k: "delDept", item: g.dept as Dept })} aria-label={`${d.del}: ${g.name}`} className={`${rowBtn} text-(--k-warn-text)`}>{d.del}</button>
+                </span>
+              )}
             </header>
             {g.warn && <p className="px-4 pt-2 text-[13px] text-(--k-muted)">{t.noDeptHint}</p>}
-            {g.items.length === 0 ? (
-              <p className="px-4 py-3 text-sm text-(--k-muted)">{t.emptyDept}</p>
-            ) : (
-              <ul className="ml-4 border-l-2 border-(--k-line2) py-1">
-                {g.items.map((it) => (
-                  <li key={it.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 pl-4 pr-4">
-                    <span className="flex h-7 min-w-9 shrink-0 items-center justify-center rounded-lg bg-(--k-tint) px-2 text-[13px] font-bold text-(--k-link)" title={t.levels[it.level]}>L{it.level}</span>
-                    <span className="flex min-w-[9rem] flex-1 flex-col">
-                      <span className="break-words text-base font-semibold leading-6">{it.name}</span>
-                      <span className="text-[13px] leading-[18px] text-(--k-muted)">{t.levels[it.level]} · {t.count(it.count)}</span>
-                    </span>
-                    <span className="flex gap-2">
-                      <button type="button" onClick={() => setDialog({ mode: "edit", item: it })} aria-label={`${t.edit}: ${it.name}`} className={rowBtn}>{t.edit}</button>
-                      <button type="button" onClick={() => setDialog({ mode: "delete", item: it })} aria-label={`${t.del}: ${it.name}`} className={`${rowBtn} text-(--k-warn-text)`}>{t.del}</button>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ul className="ml-4 border-l-2 border-(--k-line2) py-1">
+              {g.items.map((it) => (
+                <li key={it.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 pl-4 pr-4">
+                  <span className="flex h-7 min-w-9 shrink-0 items-center justify-center rounded-lg bg-(--k-tint) px-2 text-[13px] font-bold text-(--k-link)" title={t.levels[it.level]}>L{it.level}</span>
+                  <span className="flex min-w-[9rem] flex-1 flex-col">
+                    <span className="break-words text-base font-semibold leading-6">{it.name}</span>
+                    <span className="text-[13px] leading-[18px] text-(--k-muted)">{t.levels[it.level]} · {t.count(it.count)}</span>
+                  </span>
+                  <span className="flex gap-2">
+                    <button type="button" onClick={() => setDialog({ k: "editPos", item: it })} aria-label={`${t.edit}: ${it.name}`} className={rowBtn}>{t.edit}</button>
+                    <button type="button" onClick={() => setDialog({ k: "delPos", item: it })} aria-label={`${t.del}: ${it.name}`} className={`${rowBtn} text-(--k-warn-text)`}>{t.del}</button>
+                  </span>
+                </li>
+              ))}
+              {g.dept && g.items.length === 0 && <li className="py-2 pl-4 pr-4 text-sm text-(--k-muted)">{t.emptyDept}</li>}
+              {g.dept && (
+                <li className="py-2 pl-4 pr-4">
+                  <button type="button" onClick={() => setDialog({ k: "addPos", deptId: g.id })} className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-(--k-field) px-3.5 text-sm font-semibold text-(--k-link) sm:w-auto ${focus}`}>
+                    {plus}<span>{t.add}</span>
+                  </button>
+                </li>
+              )}
+            </ul>
           </section>
         ))}
+
+        <button type="button" onClick={() => setDialog({ k: "addDept" })} className={`flex flex-col items-center gap-1 rounded-[18px] border border-dashed border-(--k-field) px-4 py-6 text-center ${focus}`}>
+          <span className="flex items-center gap-2 text-base font-bold text-(--k-link)">{plus}<span>{t.addDeptCard}</span></span>
+          <span className="text-sm text-(--k-muted)">{t.addDeptSub}</span>
+        </button>
       </div>
 
-      {dialog?.mode === "delete" ? (
-        <DeleteDialog key={`d${dialog.item.id}`} lang={lang} businessId={businessId} kind="position" item={dialog.item satisfies ListItem} close={() => setDialog(null)} />
+      {dialog?.k === "delPos" ? (
+        <DeleteDialog key={`dp${dialog.item.id}`} lang={lang} businessId={businessId} kind="position" item={dialog.item satisfies ListItem} close={() => setDialog(null)} />
+      ) : dialog?.k === "delDept" ? (
+        <DeleteDialog key={`dd${dialog.item.id}`} lang={lang} businessId={businessId} kind="department" item={dialog.item} close={() => setDialog(null)} />
+      ) : dialog?.k === "renDept" ? (
+        <NameDialog key={`rd${dialog.item.id}`} lang={lang} businessId={businessId} kind="department" item={dialog.item} close={() => setDialog(null)} />
+      ) : dialog?.k === "addDept" ? (
+        <NameDialog key="ad" lang={lang} businessId={businessId} kind="department" close={() => setDialog(null)} />
       ) : dialog ? (
-        <PositionDialog key={dialog.mode === "edit" ? `e${dialog.item.id}` : "add"} lang={lang} businessId={businessId} departments={departments}
-          item={dialog.mode === "edit" ? dialog.item : undefined} close={() => setDialog(null)} />
+        <PositionDialog key={dialog.k === "editPos" ? `e${dialog.item.id}` : "add"} lang={lang} businessId={businessId} departments={departments}
+          item={dialog.k === "editPos" ? dialog.item : undefined} defaultDept={dialog.k === "addPos" ? dialog.deptId : undefined} close={() => setDialog(null)} />
       ) : null}
     </div>
   );
 }
 
-function PositionDialog({ lang, businessId, departments, item, close }: { lang: LangId; businessId: string; departments: Dept[]; item?: PositionItem; close: () => void }) {
+function PositionDialog({ lang, businessId, departments, item, defaultDept, close }: { lang: LangId; businessId: string; departments: Dept[]; item?: PositionItem; defaultDept?: string; close: () => void }) {
   const t = USERS_STRINGS[lang].tree;
   const c = USERS_STRINGS[lang];
   const router = useRouter();
   const unplaced = !!item && !departments.some((d) => d.id === item.departmentId);
   const [name, setName] = useState(item?.name ?? "");
-  const [dept, setDept] = useState(item?.departmentId && !unplaced ? item.departmentId : unplaced ? "" : (departments[0]?.id ?? ""));
+  const [dept, setDept] = useState(item?.departmentId && !unplaced ? item.departmentId : unplaced ? "" : (defaultDept && defaultDept !== "none" ? defaultDept : departments[0]?.id ?? ""));
   const [level, setLevel] = useState(String(item?.level ?? 1));
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();

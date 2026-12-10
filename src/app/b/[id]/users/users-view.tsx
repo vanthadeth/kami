@@ -5,8 +5,8 @@ import type { LangId } from "../../../login/strings";
 import { AddUserButton, InviteActions, type RoleOption } from "./invite-ui";
 import { ManageButton } from "./manage-member";
 import { RolesPanel, type RoleData, type Row } from "./roles-panel";
-import { NamedListPanel, type ListItem } from "./named-list-panel";
-import { PositionTree, type PositionItem } from "./position-tree";
+import type { ListItem } from "./named-list-panel";
+import { OrgTree, type PositionItem } from "./position-tree";
 import { UsersTabs } from "./users-tabs";
 import { USERS_STRINGS } from "./users-strings";
 
@@ -118,8 +118,7 @@ export function UsersView({
         </section>
           </> },
           { key: "roles", label: t.tabRoles, content: <RolesPanel lang={lang} businessId={businessId} roles={rolesData} /> },
-          { key: "departments", label: t.tabDepartments, content: <NamedListPanel lang={lang} businessId={businessId} kind="department" items={departments} /> },
-          { key: "positions", label: t.tabPositions, content: <PositionTree lang={lang} businessId={businessId} departments={departments} positions={positions} /> },
+          { key: "org", label: t.tabOrg, content: <OrgTree lang={lang} businessId={businessId} departments={departments} positions={positions} /> },
         ]} />
         <p className="text-xs text-(--k-muted)">{t.ownerNote}</p>
       </div>
