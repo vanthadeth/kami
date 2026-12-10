@@ -7,7 +7,7 @@ import { useOutsideDismiss } from "@/components/use-outside-dismiss";
 
 // The avatar button at the top right. Its list holds who you are, My profile, Preferences and sign out.
 export type MenuText = {
-  account: string; signOut: string; profile: string; preferences: string; opening: string;
+  account: string; signOut: string; profile: string; preferences: string; security: string; opening: string;
   kamiId: string; copy: string; copied: string; working: string;
 };
 
@@ -66,6 +66,7 @@ export function AccountMenu({
             </div>
           </div>
           <PendingLink href="/profile" status={t.opening} className={item}><span className="flex-1 text-left">{t.profile}</span></PendingLink>
+          <PendingLink href="/security" status={t.opening} className={item}><span className="flex-1 text-left">{t.security}</span></PendingLink>
           <PendingLink href="/preferences" status={t.opening} className={item}><span className="flex-1 text-left">{t.preferences}</span></PendingLink>
           <div className="my-1 h-px bg-(--k-line2)" />
           <form action="/auth/signout" method="post" onSubmit={(e) => { if (signingOut) e.preventDefault(); else setSigningOut(true); }}>
