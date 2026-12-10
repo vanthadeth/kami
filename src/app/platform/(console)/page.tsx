@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/pending-link";
+import { SignOutButton } from "@/components/signout-button";
 import { requirePlatformStaff } from "@/lib/platform";
 
 export default async function PlatformHome() {
@@ -38,14 +39,10 @@ export default async function PlatformHome() {
 
       <nav aria-label="Console sections" className="mt-6 flex flex-wrap gap-2">
         {[["/platform/businesses", "Businesses"], ["/platform/plans", "Plans"], ["/platform/log", "Platform log"]].map(([href, label]) => (
-          <Link key={href} href={href} className="rounded-xl bg-[#0F2A44] px-5 py-3 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]">{label}</Link>
+          <PendingLink key={href} href={href} status="Opening, please wait." iconAt="end" className="inline-flex items-center gap-2 rounded-xl bg-[#0F2A44] px-5 py-3 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]"><span>{label}</span></PendingLink>
         ))}
       </nav>
-      <form action="/auth/signout" method="post" className="mt-6">
-        <button type="submit" className="h-11 rounded-xl border border-[#B8C6D3] bg-white px-5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]">
-          Sign out
-        </button>
-      </form>
+      <SignOutButton formClassName="mt-6" className="h-11 rounded-xl border border-[#B8C6D3] bg-white px-5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]" />
     </main>
   );
 }
