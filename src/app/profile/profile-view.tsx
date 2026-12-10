@@ -14,7 +14,7 @@ const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px
 
 export type ProfileData = {
   name: string; gender: string; dob: string; dobVisible: boolean;
-  e1Name: string; e1Rel: string; e2Name: string; e2Rel: string;
+  e1Name: string; e1Rel: string; e1Phone: string; e2Name: string; e2Rel: string; e2Phone: string;
 };
 
 export function ProfileView({ lang, data }: { lang: LangId; data: ProfileData }) {
@@ -27,7 +27,7 @@ export function ProfileView({ lang, data }: { lang: LangId; data: ProfileData })
   const [m, setM] = useState(data.dob ? String(Number(data.dob.slice(5, 7))) : "");
   const [d, setD] = useState(data.dob ? String(Number(data.dob.slice(8, 10))) : "");
   const [dobVisible, setDobVisible] = useState(data.dobVisible);
-  const [c, setC] = useState([{ name: data.e1Name, rel: data.e1Rel }, { name: data.e2Name, rel: data.e2Rel }]);
+  const [c, setC] = useState([{ name: data.e1Name, rel: data.e1Rel, phone: data.e1Phone }, { name: data.e2Name, rel: data.e2Rel, phone: data.e2Phone }]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const thisYear = new Date().getFullYear();
@@ -36,7 +36,7 @@ export function ProfileView({ lang, data }: { lang: LangId; data: ProfileData })
   const days = [{ value: "", label: t.day }, ...Array.from({ length: 31 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))];
   const relOptions = [{ value: "", label: t.relPh }, ...Object.entries(t.rels).map(([value, label]) => ({ value, label }))];
   const genderOptions = [{ value: "", label: t.genderPh }, ...Object.entries(t.genders).map(([value, label]) => ({ value, label }))];
-  const setContact = (i: number, patch: Partial<{ name: string; rel: string }>) => setC((cur) => cur.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const setContact = (i: number, patch: Partial<{ name: string; rel: string; phone: string }>) => setC((cur) => cur.map((x, j) => (j === i ? { ...x, ...patch } : x)));
 
   function save() {
     if (saving) return;
@@ -50,9 +50,10 @@ export function ProfileView({ lang, data }: { lang: LangId; data: ProfileData })
       if (!real) return setMsg({ ok: false, text: t.badDob });
       dob = `${y}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
     }
-    if (c.some((x) => !!x.name.trim() !== !!x.rel)) return setMsg({ ok: false, text: t.needBoth });
+    if (c.some((x) => new Set([!!x.name.trim(), !!x.rel, !!x.phone.trim()]).size > 1)) return setMsg({ ok: false, text: t.needBoth });
+    if (c.some((x) => x.phone.trim() && !/^\+?[0-9][0-9 ()-]{5,19}$/.test(x.phone.trim()))) return setMsg({ ok: false, text: t.badPhone });
     startSave(async () => {
-      const r = await saveProfile({ name, gender, dob, dobVisible, e1Name: c[0].name, e1Rel: c[0].rel, e2Name: c[1].name, e2Rel: c[1].rel });
+      const r = await saveProfile({ name, gender, dob, dobVisible, e1Name: c[0].name, e1Rel: c[0].rel, e1Phone: c[0].phone, e2Name: c[1].name, e2Rel: c[1].rel, e2Phone: c[1].phone });
       if ("error" in r) { setMsg({ ok: false, text: r.error }); return; }
       setMsg({ ok: true, text: t.saved });
       router.refresh();
@@ -117,6 +118,9 @@ export function ProfileView({ lang, data }: { lang: LangId; data: ProfileData })
               <span className="text-sm font-bold text-(--k-muted)">{t.contact(i + 1)}</span>
               <label className={label}>{t.cName}
                 <input value={x.name} onChange={(e) => setContact(i, { name: e.target.value })} maxLength={80} placeholder={t.cNamePh} autoComplete="off" className={`${field} font-normal`} />
+              </label>
+              <label className={label}>{t.cPhone}
+                <input type="tel" inputMode="tel" value={x.phone} onChange={(e) => setContact(i, { phone: e.target.value })} maxLength={20} placeholder={t.cPhonePh} autoComplete="off" className={`${field} font-normal`} />
               </label>
               <div className={label}>{t.cRel}
                 <Select ariaLabel={`${t.contact(i + 1)} · ${t.cRel}`} value={x.rel} onChange={(v) => setContact(i, { rel: v })} options={relOptions} />
