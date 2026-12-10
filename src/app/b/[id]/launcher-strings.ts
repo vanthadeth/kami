@@ -5,7 +5,7 @@ export const LAUNCH_STRINGS = {
   en: {
     roles: { owner: "Owner", manager: "Manager", staff: "Staff" } as Record<string, string>,
     hello: ["Good morning", "Good afternoon", "Good evening"],
-    allBiz: "All businesses", switchBiz: "Switch business", yourBiz: "Your businesses", search: "Search apps",
+    allBiz: "All businesses", switchBiz: "Switch business", yourBiz: "Your businesses", search: "Search apps", opening: "Opening, please wait.",
     yourApps: "Your apps", manage: "Manage business", viewOnly: "View only",
     noResults: (q: string) => `No apps match “${q}”`, noResultsSub: "Check the spelling, or ask the owner to turn the app on.",
     chips: {
@@ -22,7 +22,7 @@ export const LAUNCH_STRINGS = {
   km: {
     roles: { owner: "ម្ចាស់", manager: "អ្នកគ្រប់គ្រង", staff: "បុគ្គលិក" } as Record<string, string>,
     hello: ["អរុណសួស្តី", "ទិវាសួស្តី", "សាយ័ណ្ហសួស្តី"],
-    allBiz: "អាជីវកម្មទាំងអស់", switchBiz: "ប្តូរអាជីវកម្ម", yourBiz: "អាជីវកម្មរបស់អ្នក", search: "ស្វែងរកកម្មវិធី",
+    allBiz: "អាជីវកម្មទាំងអស់", switchBiz: "ប្តូរអាជីវកម្ម", yourBiz: "អាជីវកម្មរបស់អ្នក", search: "ស្វែងរកកម្មវិធី", opening: "កំពុងបើក សូមរង់ចាំ។",
     yourApps: "កម្មវិធីរបស់អ្នក", manage: "គ្រប់គ្រងអាជីវកម្ម", viewOnly: "មើលតែប៉ុណ្ណោះ",
     noResults: (q: string) => `គ្មានកម្មវិធីត្រូវនឹង “${q}”`, noResultsSub: "ពិនិត្យអក្ខរាវិរុទ្ធ ឬសុំម្ចាស់ឱ្យបើកកម្មវិធីនោះ។",
     chips: {

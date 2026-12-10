@@ -36,7 +36,7 @@ export async function loadBusiness(id: string) {
   const header = (
     <AppHeader
       lang={lang} theme={theme} fullName={fullName} email={email}
-      center={<BusinessSwitcher currentId={id} businesses={list.map((b) => ({ id: b.id, name: b.name, roleText: t.roles[appRole(b.role)] }))} labels={{ switchBiz: t.switchBiz, yourBiz: t.yourBiz, allBiz: t.allBiz }} />}
+      center={<BusinessSwitcher currentId={id} businesses={list.map((b) => ({ id: b.id, name: b.name, roleText: t.roles[appRole(b.role)] }))} labels={{ switchBiz: t.switchBiz, yourBiz: t.yourBiz, allBiz: t.allBiz, opening: t.opening }} />}
     />
   );
   return { lang, theme, role, businessName: current.name, firstName: fullName.split(/\s+/)[0] || email.split("@")[0] || "", sub: subscriptionView(sub as SubRow), header };

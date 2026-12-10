@@ -10,13 +10,15 @@ type Props = Omit<React.ComponentProps<typeof Link>, "children"> & {
   /** Icon inside the link. While the next page loads it turns into a spinner. */
   icon?: React.ReactNode;
   iconAt?: "start" | "end";
+  /** What to show instead of the icon while loading. Defaults to a plain spinner. */
+  pendingIcon?: React.ReactNode;
   /** Read out by screen readers while the next page loads, e.g. "Opening, please wait." */
   status: string;
 };
 
 // A link that locks itself after one click: it shows a spinner, ignores more clicks,
 // and the top progress bar runs until the next page is on screen.
-export function PendingLink({ children, icon, iconAt = "start", status, onClick, className = "", ...rest }: Props) {
+export function PendingLink({ children, icon, iconAt = "start", pendingIcon, status, onClick, className = "", ...rest }: Props) {
   const pathname = usePathname();
   const [pending, setPending] = useState(false);
 
@@ -34,10 +36,13 @@ export function PendingLink({ children, icon, iconAt = "start", status, onClick,
     onClick?.(e);
     // Ctrl/Cmd-click opens a new tab: this page stays as it is.
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    // Already on that page: nothing will load, so don't lock.
+    const to = new URL(e.currentTarget.href, location.href);
+    if (to.pathname === location.pathname && to.search === location.search) return;
     setPending(true);
   }
 
-  const shown = pending ? <Spinner /> : icon;
+  const shown = pending ? (pendingIcon ?? <Spinner />) : icon;
   return (
     <Link
       {...rest}

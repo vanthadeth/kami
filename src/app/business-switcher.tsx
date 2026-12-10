@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { PendingLink } from "@/components/pending-link";
 import { useEffect, useRef, useState } from "react";
 import { initials } from "./home-strings";
 
@@ -11,10 +12,13 @@ const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:o
 // The business name in the top bar. Tap it to jump to another business or back to the full list.
 export function BusinessSwitcher({
   businesses, currentId, labels,
-}: { businesses: SwitcherBusiness[]; currentId: string; labels: { switchBiz: string; yourBiz: string; allBiz: string } }) {
+}: { businesses: SwitcherBusiness[]; currentId: string; labels: { switchBiz: string; yourBiz: string; allBiz: string; opening: string } }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const current = businesses.find((b) => b.id === currentId);
+  const pathname = usePathname();
+  // The list stays open while the next business loads (its row shows a spinner), then closes.
+  useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -38,22 +42,23 @@ export function BusinessSwitcher({
           {businesses.map((b) => {
             const selected = b.id === currentId;
             return (
-              <Link key={b.id} href={`/b/${b.id}`} onClick={() => setOpen(false)} aria-current={selected ? "page" : undefined}
+              <PendingLink key={b.id} href={`/b/${b.id}`} status={labels.opening} iconAt="end" aria-current={selected ? "page" : undefined}
+                onClick={() => { if (selected && pathname === `/b/${b.id}`) setOpen(false); }}
+                icon={selected ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-(--k-link)"><path d="M20 6L9 17l-5-5" /></svg> : undefined}
                 className={`flex min-h-[52px] items-center gap-2.5 rounded-lg px-2.5 py-1.5 ${selected ? "bg-(--k-tint)" : "hover:bg-(--k-hover)"} ${focus}`}>
                 <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-(--k-app0-bg) text-[13px] font-bold text-(--k-app0-fg)">{initials(b.name)}</span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[15px] font-semibold">{b.name}</span>
                   <span className="text-xs text-(--k-muted)">{b.roleText}</span>
                 </span>
-                {selected && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-(--k-link)"><path d="M20 6L9 17l-5-5" /></svg>}
-              </Link>
+              </PendingLink>
             );
           })}
           <div className="my-1 h-px bg-(--k-line2)" />
-          <Link href="/" onClick={() => setOpen(false)} className={`flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-[15px] font-semibold text-(--k-link) hover:bg-(--k-hover) ${focus}`}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+          <PendingLink href="/" status={labels.opening} className={`flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-[15px] font-semibold text-(--k-link) hover:bg-(--k-hover) ${focus}`}
+            icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>}>
             <span>{labels.allBiz}</span>
-          </Link>
+          </PendingLink>
         </div>
       )}
     </div>
