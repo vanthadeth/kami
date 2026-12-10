@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { customRoleNames } from "@/lib/roles";
 import { HomeView } from "../home-view";
 import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../login/strings";
 
@@ -19,9 +20,14 @@ export default async function Home() {
     .order("created_at");
 
   const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+  const mine = (rows ?? []).flatMap((r) => {
+    const b = Array.isArray(r.businesses) ? r.businesses[0] : r.businesses;
+    return b ? [{ id: b.id as string, role: r.role as string }] : [];
+  });
+  const roleNames = await customRoleNames(supabase, mine);   // custom roles show their own name
   const businesses = (rows ?? []).flatMap((r) => {
     const b = Array.isArray(r.businesses) ? r.businesses[0] : r.businesses;
-    return b ? [{ id: b.id as string, name: b.name as string, role: r.role as string, isNew: new Date(b.created_at as string).getTime() > dayAgo }] : [];
+    return b ? [{ id: b.id as string, name: b.name as string, role: roleNames.get(`${b.id}/${r.role}`) ?? (r.role as string), isNew: new Date(b.created_at as string).getTime() > dayAgo }] : [];
   });
 
   const { data: reqs } = await supabase.rpc("my_invitations");   // requests sent to my KAMI ID

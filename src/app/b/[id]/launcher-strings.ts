@@ -7,6 +7,7 @@ export const LAUNCH_STRINGS = {
     hello: ["Good morning", "Good afternoon", "Good evening"],
     allBiz: "All businesses", switchBiz: "Switch business", yourBiz: "Your businesses", search: "Search apps", opening: "Opening, please wait.",
     yourApps: "Your apps", manage: "Manage business", viewOnly: "View only",
+    noApps: "No apps yet", noAppsSub: "Ask the owner to give you access to an app.",
     noResults: (q: string) => `No apps match “${q}”`, noResultsSub: "Check the spelling, or ask the owner to turn the app on.",
     chips: {
       trial: (n: number) => `Free trial · ${n} days left`, ending: (n: number) => `Trial ends in ${n} days`,
@@ -24,6 +25,7 @@ export const LAUNCH_STRINGS = {
     hello: ["អរុណសួស្តី", "ទិវាសួស្តី", "សាយ័ណ្ហសួស្តី"],
     allBiz: "អាជីវកម្មទាំងអស់", switchBiz: "ប្តូរអាជីវកម្ម", yourBiz: "អាជីវកម្មរបស់អ្នក", search: "ស្វែងរកកម្មវិធី", opening: "កំពុងបើក សូមរង់ចាំ។",
     yourApps: "កម្មវិធីរបស់អ្នក", manage: "គ្រប់គ្រងអាជីវកម្ម", viewOnly: "មើលតែប៉ុណ្ណោះ",
+    noApps: "មិនទាន់មានកម្មវិធីទេ", noAppsSub: "សុំម្ចាស់ឱ្យផ្តល់សិទ្ធិចូលប្រើកម្មវិធី។",
     noResults: (q: string) => `គ្មានកម្មវិធីត្រូវនឹង “${q}”`, noResultsSub: "ពិនិត្យអក្ខរាវិរុទ្ធ ឬសុំម្ចាស់ឱ្យបើកកម្មវិធីនោះ។",
     chips: {
       trial: (n: number) => `សាកល្បងឥតគិតថ្លៃ · នៅសល់ ${n} ថ្ងៃ`, ending: (n: number) => `សាកល្បងបញ្ចប់ក្នុង ${n} ថ្ងៃ`,
