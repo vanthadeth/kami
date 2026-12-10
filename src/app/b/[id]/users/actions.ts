@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 export type InviteResult = { token: string } | { ok: true } | { error: string };
 
 // The database raises short, plain messages for the things a person can fix; anything else is generic.
-const FRIENDLY = /None or All|They already|Enter a|already exists|can't be|owner role|owner only|further than View|Move the people|Cancel the pending|10 letters|one owner|does not exist|No one has|already|Only the owner|Only a pending|No pending|No such/i;
+const FRIENDLY = /Choose a level|positions in this department|None or All|They already|Enter a|already exists|can't be|owner role|owner only|further than View|Move the people|Cancel the pending|10 letters|one owner|does not exist|No one has|already|Only the owner|Only a pending|No pending|No such/i;
 const fail = (message: string | undefined): { error: string } => ({ error: message && FRIENDLY.test(message) ? message : "Something went wrong. Try again." });
 
 export async function createLinkInvite(businessId: string, input: { name: string; position: string; department: string; role: string }): Promise<InviteResult> {
@@ -97,17 +97,19 @@ export async function deleteDepartment(businessId: string, id: string): Promise<
 
 // Positions -----------------------------------------------------------------------------------
 
-export async function createPosition(businessId: string, name: string): Promise<RoleResult> {
+export type PositionInput = { name: string; departmentId: string; level: number };
+
+export async function createPosition(businessId: string, input: PositionInput): Promise<RoleResult> {
   const supabase = await createClient();
-  const { error } = await supabase.rpc("create_position", { p_business_id: businessId, p_name: name });
+  const { error } = await supabase.rpc("create_position", { p_business_id: businessId, p_name: input.name, p_department_id: input.departmentId || null, p_level: input.level });
   if (error) return fail(error.message);
   revalidatePath(`/b/${businessId}/users`);
   return { ok: true };
 }
 
-export async function renamePosition(businessId: string, id: string, name: string): Promise<RoleResult> {
+export async function updatePosition(businessId: string, id: string, input: PositionInput): Promise<RoleResult> {
   const supabase = await createClient();
-  const { error } = await supabase.rpc("rename_position", { p_business_id: businessId, p_id: id, p_name: name });
+  const { error } = await supabase.rpc("update_position", { p_business_id: businessId, p_id: id, p_name: input.name, p_department_id: input.departmentId || null, p_level: input.level });
   if (error) return fail(error.message);
   revalidatePath(`/b/${businessId}/users`);
   return { ok: true };

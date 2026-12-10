@@ -53,6 +53,19 @@ export const USERS_STRINGS = {
     overridesN: (n: number) => `${n} ${n === 1 ? "override" : "overrides"}`,
     tabDepartments: "Departments", tabPositions: "Positions",
     choosePos: "Choose a position", noPosition: "No position", noPositionsHint: "No positions yet. Add one in the Positions tab first.",
+    tree: {
+      intro: "Positions sit under departments. Each has a level, from L6 at the top to L1. Add user and Manage user pick from this list.",
+      levels: { 6: "CEO", 5: "Top Management", 4: "Middle Management", 3: "Supervisor", 2: "Senior Officer", 1: "Officer" } as Record<number, string>,
+      add: "Add position", addTitle: "Add position", editTitle: "Edit position", edit: "Edit", del: "Delete", save: "Save",
+      nameL: "Position name", namePh: "e.g. Head chef", deptL: "Department", levelL: "Level", noDept: "No department",
+      noDeptGroup: "Not in a department", noDeptHint: "Edit these positions to place them in a department.",
+      errName: "Enter a name.", errDept: "Choose a department.", empty: "No positions yet. Add one before you invite someone.",
+      emptyDept: "No positions in this department yet.", moveNote: "To change the department, first move the people who have this position.",
+      renameNote: "A new name reaches everyone who has this position.",
+      count: (n: number) => `${n} ${n === 1 ? "person" : "people"}`, positionsIn: (n: number) => `${n} ${n === 1 ? "position" : "positions"}`,
+      delQ: (n: string) => `Delete ${n}?`, delYes: "Yes, delete", delSub: "Nobody has this position, so it can be deleted.",
+      delBlocked: (n: number) => `${n} ${n === 1 ? "person has" : "people have"} this position. Move them to another position first.`,
+    },
     lists: {
       department: {
         title: "Departments", intro: "The departments people can belong to. Add user and Manage user pick from this list.",
@@ -125,6 +138,19 @@ export const USERS_STRINGS = {
     overridesN: (n: number) => `ការជំនួស ${n}`,
     tabDepartments: "នាយកដ្ឋាន", tabPositions: "មុខតំណែង",
     choosePos: "ជ្រើសមុខតំណែង", noPosition: "គ្មានមុខតំណែង", noPositionsHint: "មិនទាន់មានមុខតំណែងទេ។ សូមបន្ថែមមួយក្នុងផ្ទាំងមុខតំណែងជាមុនសិន។",
+    tree: {
+      intro: "មុខតំណែងស្ថិតនៅក្រោមនាយកដ្ឋាន។ មួយៗមានកម្រិត ពី L6 នៅលើបំផុត ដល់ L1។ បន្ថែមអ្នកប្រើ និងគ្រប់គ្រងអ្នកប្រើ ជ្រើសពីបញ្ជីនេះ។",
+      levels: { 6: "នាយកប្រតិបត្តិ", 5: "អ្នកគ្រប់គ្រងជាន់ខ្ពស់", 4: "អ្នកគ្រប់គ្រងកម្រិតកណ្តាល", 3: "អ្នកត្រួតពិនិត្យ", 2: "មន្ត្រីជាន់ខ្ពស់", 1: "មន្ត្រី" } as Record<number, string>,
+      add: "បន្ថែមមុខតំណែង", addTitle: "បន្ថែមមុខតំណែង", editTitle: "កែមុខតំណែង", edit: "កែ", del: "លុប", save: "រក្សាទុក",
+      nameL: "ឈ្មោះមុខតំណែង", namePh: "ឧ. មេចុងភៅ", deptL: "នាយកដ្ឋាន", levelL: "កម្រិត", noDept: "គ្មាននាយកដ្ឋាន",
+      noDeptGroup: "មិនទាន់ស្ថិតក្នុងនាយកដ្ឋាន", noDeptHint: "កែមុខតំណែងទាំងនេះ ដើម្បីដាក់ក្នុងនាយកដ្ឋាន។",
+      errName: "បញ្ចូលឈ្មោះ។", errDept: "ជ្រើសរើសនាយកដ្ឋាន។", empty: "មិនទាន់មានមុខតំណែងទេ។ សូមបន្ថែមមួយមុនពេលអញ្ជើញនរណាម្នាក់។",
+      emptyDept: "មិនទាន់មានមុខតំណែងក្នុងនាយកដ្ឋាននេះទេ។", moveNote: "ដើម្បីប្តូរនាយកដ្ឋាន សូមផ្លាស់ទីអ្នកដែលមានមុខតំណែងនេះជាមុនសិន។",
+      renameNote: "ឈ្មោះថ្មីដល់អ្នកទាំងអស់ដែលមានមុខតំណែងនេះ។",
+      count: (n: number) => `${n} នាក់`, positionsIn: (n: number) => `${n} មុខតំណែង`,
+      delQ: (n: string) => `លុប ${n}?`, delYes: "បាទ/ចាស លុប", delSub: "គ្មាននរណាមានមុខតំណែងនេះទេ ដូច្នេះអាចលុបបាន។",
+      delBlocked: (n: number) => `មាន ${n} នាក់មានមុខតំណែងនេះ។ សូមផ្លាស់ទីពួកគេទៅមុខតំណែងផ្សេងជាមុនសិន។`,
+    },
     lists: {
       department: {
         title: "នាយកដ្ឋាន", intro: "នាយកដ្ឋានដែលមនុស្សអាចស្ថិតនៅ។ បន្ថែមអ្នកប្រើ និងគ្រប់គ្រងអ្នកប្រើ ជ្រើសពីបញ្ជីនេះ។",

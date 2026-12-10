@@ -4,21 +4,18 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../../../login/strings";
-import { createDepartment, createPosition, deleteDepartment, deletePosition, renameDepartment, renamePosition } from "./actions";
+import { createDepartment, deleteDepartment, deletePosition, renameDepartment } from "./actions";
 import { Sheet, btn, field, focus } from "./invite-ui";
 import { USERS_STRINGS } from "./users-strings";
 
 export type ListKind = "department" | "position";
 export type ListItem = { id: string; name: string; count: number };
 
-const ACTIONS = {
-  department: { create: createDepartment, rename: renameDepartment, remove: deleteDepartment },
-  position: { create: createPosition, rename: renamePosition, remove: deletePosition },
-};
+const REMOVE = { department: deleteDepartment, position: deletePosition };
 
 // A simple list the owner keeps: add, rename, delete, with how many people use each one.
-// Used for departments and positions.
-export function NamedListPanel({ lang, businessId, kind, items }: { lang: LangId; businessId: string; kind: ListKind; items: ListItem[] }) {
+// Used for departments. (Positions have their own tree.)
+export function NamedListPanel({ lang, businessId, kind, items }: { lang: LangId; businessId: string; kind: "department"; items: ListItem[] }) {
   const t = USERS_STRINGS[lang].lists[kind];
   const [dialog, setDialog] = useState<null | { mode: "add" } | { mode: "rename" | "delete"; item: ListItem }>(null);
 
@@ -62,7 +59,7 @@ export function NamedListPanel({ lang, businessId, kind, items }: { lang: LangId
   );
 }
 
-function NameDialog({ lang, businessId, kind, item, close }: { lang: LangId; businessId: string; kind: ListKind; item?: ListItem; close: () => void }) {
+function NameDialog({ lang, businessId, kind, item, close }: { lang: LangId; businessId: string; kind: "department"; item?: ListItem; close: () => void }) {
   const t = USERS_STRINGS[lang].lists[kind];
   const c = USERS_STRINGS[lang];
   const router = useRouter();
@@ -75,7 +72,7 @@ function NameDialog({ lang, businessId, kind, item, close }: { lang: LangId; bus
     if (!name.trim()) return setErr(t.errName);
     setErr("");
     start(async () => {
-      const r = item ? await ACTIONS[kind].rename(businessId, item.id, name) : await ACTIONS[kind].create(businessId, name);
+      const r = item ? await renameDepartment(businessId, item.id, name) : await createDepartment(businessId, name);
       if ("error" in r) setErr(r.error); else { router.refresh(); close(); }
     });
   };
@@ -98,7 +95,7 @@ function NameDialog({ lang, businessId, kind, item, close }: { lang: LangId; bus
   );
 }
 
-function DeleteDialog({ lang, businessId, kind, item, close }: { lang: LangId; businessId: string; kind: ListKind; item: ListItem; close: () => void }) {
+export function DeleteDialog({ lang, businessId, kind, item, close }: { lang: LangId; businessId: string; kind: ListKind; item: ListItem; close: () => void }) {
   const t = USERS_STRINGS[lang].lists[kind];
   const c = USERS_STRINGS[lang];
   const router = useRouter();
@@ -109,7 +106,7 @@ function DeleteDialog({ lang, businessId, kind, item, close }: { lang: LangId; b
   const remove = () => {
     setErr("");
     start(async () => {
-      const r = await ACTIONS[kind].remove(businessId, item.id);
+      const r = await REMOVE[kind](businessId, item.id);
       if ("error" in r) setErr(r.error); else { router.refresh(); close(); }
     });
   };
