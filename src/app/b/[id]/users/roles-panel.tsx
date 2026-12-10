@@ -91,12 +91,9 @@ export function RolesPanel({ lang, businessId, roles }: { lang: LangId; business
         </button>
       </div>
 
-      <div role="group" aria-label={t.rolesHead} className="flex flex-wrap gap-1 rounded-xl bg-(--k-line2) p-1">
-        {roles.map((r) => (
-          <button key={r.key} type="button" aria-pressed={r.key === role.key} onClick={() => { setSel(r.key); setErr(""); setStatus(""); }}
-            className={`min-h-11 flex-1 rounded-[10px] px-3.5 text-sm font-semibold ${focus} ${r.key === role.key ? "bg-(--k-card) text-(--k-text) shadow-sm" : "text-(--k-muted)"}`}>{name(r)}</button>
-        ))}
-      </div>
+      <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.rolesHead}
+        <Select value={role.key} onChange={(v) => { setSel(v); setErr(""); setStatus(""); }} options={roles.map((r) => ({ value: r.key, label: `${name(r)} · ${t.memberCount(r.count)}` }))} />
+      </label>
 
       <section aria-labelledby="rp-h" className="flex flex-col gap-3.5 rounded-[18px] bg-(--k-card) p-4 shadow-[0_1px_2px_rgba(15,42,68,0.06)]">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
