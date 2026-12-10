@@ -32,6 +32,7 @@ export function UsersView({
 }: { lang: LangId; theme: "light" | "dark"; header: ReactNode; businessId: string; members: MemberRow[]; invites: InviteRow[]; roleOptions: RoleOption[]; rolesData: RoleData[]; departments: ListItem[]; positions: PositionItem[] }) {
   const t = USERS_STRINGS[lang];
   const posOpts = positions.map((p) => ({ name: p.name, department: departments.find((d) => d.id === p.departmentId)?.name ?? "" }));
+  const levelOf = (title: string) => positions.find((p) => p.name.toLowerCase() === title.toLowerCase())?.level;
   const now = Date.now();
   const fmt = (iso: string) => new Date(iso).toLocaleDateString(lang === "km" ? "km-KH" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
   const roleName = (r: string) => t.roles[r] ?? r.charAt(0).toUpperCase() + r.slice(1).replace(/_/g, " ");
@@ -68,7 +69,12 @@ export function UsersView({
                     <span className="break-words">{m.name || "—"}</span>
                     {m.isYou && <span className={`${pill} bg-(--k-line2) text-(--k-muted)`}>{t.you}</span>}
                   </span>
-                  {sub(m.jobTitle, m.department) && <span className="text-sm leading-5 text-(--k-muted)">{sub(m.jobTitle, m.department)}</span>}
+                  {sub(m.jobTitle, m.department) && (
+                    <span className="flex flex-wrap items-center gap-2 text-sm leading-5 text-(--k-muted)">
+                      {levelOf(m.jobTitle) !== undefined && <span className={`${pill} bg-(--k-line2) text-(--k-text)`}>{`L${levelOf(m.jobTitle)} · ${t.tree.levels[levelOf(m.jobTitle) as number]}`}</span>}
+                      <span>{sub(m.jobTitle, m.department)}</span>
+                    </span>
+                  )}
                   <span className="text-xs leading-5 text-(--k-muted)">{m.lastSignIn ? t.signedIn(fmt(m.lastSignIn)) : t.never}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
