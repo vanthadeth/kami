@@ -58,7 +58,7 @@ function LinkReady({ lang, token, done }: { lang: LangId; token: string; done: (
   );
 }
 
-export function AddUserButton({ lang, businessId, roles }: { lang: LangId; businessId: string; roles: RoleOption[] }) {
+export function AddUserButton({ lang, businessId, roles, departments }: { lang: LangId; businessId: string; roles: RoleOption[]; departments: string[] }) {
   const t = USERS_STRINGS[lang];
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -121,7 +121,7 @@ export function AddUserButton({ lang, businessId, roles }: { lang: LangId; busin
                     <input value={pos} onChange={(e) => setPos(e.target.value)} placeholder={t.phPos} maxLength={80} className={`${field} font-normal`} />
                   </label>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblDept}
-                    <Select value={dept} onChange={setDept} options={[{ value: "", label: t.noDept }, ...t.depts.map((d) => ({ value: d, label: d }))]} />
+                    <Select value={dept} onChange={setDept} options={[{ value: "", label: t.noDept }, ...departments.map((d) => ({ value: d, label: d }))]} />
                   </label>
                 </>
               ) : (

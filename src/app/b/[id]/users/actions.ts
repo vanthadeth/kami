@@ -69,6 +69,32 @@ export async function deleteRole(businessId: string, key: string): Promise<RoleR
   return { ok: true };
 }
 
+// Departments ---------------------------------------------------------------------------------
+
+export async function createDepartment(businessId: string, name: string): Promise<RoleResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_department", { p_business_id: businessId, p_name: name });
+  if (error) return fail(error.message);
+  revalidatePath(`/b/${businessId}/users`);
+  return { ok: true };
+}
+
+export async function renameDepartment(businessId: string, id: string, name: string): Promise<RoleResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("rename_department", { p_business_id: businessId, p_id: id, p_name: name });
+  if (error) return fail(error.message);
+  revalidatePath(`/b/${businessId}/users`);
+  return { ok: true };
+}
+
+export async function deleteDepartment(businessId: string, id: string): Promise<RoleResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_department", { p_business_id: businessId, p_id: id });
+  if (error) return fail(error.message);
+  revalidatePath(`/b/${businessId}/users`);
+  return { ok: true };
+}
+
 // Managing one person ------------------------------------------------------------------------
 
 export async function updateMember(businessId: string, userId: string, input: { position: string; department: string; role: string }): Promise<RoleResult> {

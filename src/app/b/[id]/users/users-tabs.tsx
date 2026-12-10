@@ -4,18 +4,24 @@ import { useState, type ReactNode } from "react";
 
 const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
-// Members | Roles & permissions. Both panels are drawn by the server; this only switches which one shows.
-export function UsersTabs({ labels, members, roles }: { labels: { members: string; roles: string }; members: ReactNode; roles: ReactNode }) {
-  const [tab, setTab] = useState<"members" | "roles">("members");
-  const style = (on: boolean) => `h-11 flex-1 rounded-[10px] text-[15px] font-semibold ${focus} ${on ? "bg-(--k-card) text-(--k-text) shadow-sm" : "text-(--k-muted)"}`;
+export type TabDef = { key: string; label: string; content: ReactNode };
+
+// Members | Roles & permissions | Departments ... All panels are drawn by the server; this only switches which one shows.
+export function UsersTabs({ tabs }: { tabs: TabDef[] }) {
+  const [tab, setTab] = useState(tabs[0]?.key ?? "");
+  const style = (on: boolean) => `h-11 min-w-0 flex-1 rounded-[10px] px-2 text-[15px] font-semibold ${focus} ${on ? "bg-(--k-card) text-(--k-text) shadow-sm" : "text-(--k-muted)"}`;
   return (
     <div className="flex flex-col gap-5">
       <div role="group" className="flex gap-1 rounded-xl bg-(--k-line2) p-1">
-        <button type="button" aria-pressed={tab === "members"} onClick={() => setTab("members")} className={style(tab === "members")}>{labels.members}</button>
-        <button type="button" aria-pressed={tab === "roles"} onClick={() => setTab("roles")} className={style(tab === "roles")}>{labels.roles}</button>
+        {tabs.map((x) => (
+          <button key={x.key} type="button" aria-pressed={tab === x.key} onClick={() => setTab(x.key)} className={style(tab === x.key)}>
+            <span className="block truncate">{x.label}</span>
+          </button>
+        ))}
       </div>
-      <div hidden={tab !== "members"} className="flex flex-col gap-5">{members}</div>
-      <div hidden={tab !== "roles"}>{roles}</div>
+      {tabs.map((x) => (
+        <div key={x.key} hidden={tab !== x.key} className="flex flex-col gap-5">{x.content}</div>
+      ))}
     </div>
   );
 }

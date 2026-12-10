@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { loadBusiness } from "../context";
 import { USERS_STRINGS } from "./users-strings";
 import type { RoleData, Row } from "./roles-panel";
+import type { ListItem } from "./named-list-panel";
 import { UsersView, type MemberRow, type InviteRow } from "./users-view";
 
 // Users & roles: the owner's list of people and pending invitations.
@@ -13,7 +14,7 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const [{ data: members }, { data: invites }, { data: roles }, { data: ovRows }, { data: reasonRows }] = await Promise.all([
+  const [{ data: members }, { data: invites }, { data: roles }, { data: ovRows }, { data: reasonRows }, { data: deptRows }] = await Promise.all([
     supabase.rpc("list_business_members", { p_business_id: id }),
     supabase.from("business_invitations")
       .select("id, kind, kami_id, invitee_name, position, department, role_key, expires_at")
@@ -21,6 +22,7 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
     supabase.from("business_roles").select("key, name, description, builtin, created_at, role_permissions(app_key, can_view, can_create, can_edit, can_delete)").eq("business_id", id).order("builtin", { ascending: false }).order("created_at"),
     supabase.from("member_permissions").select("user_id, app_key, can_view, can_create, can_edit, can_delete").eq("business_id", id),
     supabase.from("business_members").select("user_id, status_reason").eq("business_id", id),   // (an error here just means no reasons yet)
+    supabase.from("business_departments").select("id, name").eq("business_id", id).order("name"),
   ]);
   const overrides = new Map<string, Record<string, Row>>();
   (ovRows ?? []).forEach((o) => {
@@ -37,6 +39,9 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
     lastSignIn: (m.last_sign_in_at as string | null) ?? null, overrides: (m.override_count as number) ?? 0,
     isYou: m.user_id === user?.id, reason: reasons.get(m.user_id as string) ?? "", ov: overrides.get(m.user_id as string) ?? {},
   }));
+  const deptCount = new Map<string, number>();
+  memberRows.forEach((m) => { const k = m.department.toLowerCase(); if (k) deptCount.set(k, (deptCount.get(k) ?? 0) + 1); });
+  const departments: ListItem[] = (deptRows ?? []).map((d) => ({ id: d.id as string, name: d.name as string, count: deptCount.get((d.name as string).toLowerCase()) ?? 0 }));
   const counts = new Map<string, number>();
   memberRows.forEach((m) => counts.set(m.role, (counts.get(m.role) ?? 0) + 1));
   const order = ["owner", "manager", "staff"];
@@ -52,5 +57,5 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
     role: i.role_key as string, expiresAt: (i.expires_at as string | null) ?? null,
   }));
 
-  return <UsersView lang={c.lang} theme={c.theme} header={c.header} businessId={id} members={memberRows} invites={inviteRows} roleOptions={roleOptions} rolesData={rolesData} />;
+  return <UsersView lang={c.lang} theme={c.theme} header={c.header} businessId={id} members={memberRows} invites={inviteRows} roleOptions={roleOptions} rolesData={rolesData} departments={departments} />;
 }
