@@ -13,53 +13,7 @@ export type ListItem = { id: string; name: string; count: number };
 
 const REMOVE = { department: deleteDepartment, position: deletePosition };
 
-// A simple list the owner keeps: add, rename, delete, with how many people use each one.
-// Used for departments. (Positions have their own tree.)
-export function NamedListPanel({ lang, businessId, kind, items }: { lang: LangId; businessId: string; kind: "department"; items: ListItem[] }) {
-  const t = USERS_STRINGS[lang].lists[kind];
-  const [dialog, setDialog] = useState<null | { mode: "add" } | { mode: "rename" | "delete"; item: ListItem }>(null);
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="min-w-40 flex-1 text-lg font-bold">{t.title}</h2>
-        <button type="button" onClick={() => setDialog({ mode: "add" })} className={`flex min-h-11 items-center gap-2 rounded-xl border border-(--k-line) bg-(--k-card) px-3.5 text-sm font-semibold ${focus}`}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          <span>{t.add}</span>
-        </button>
-      </div>
-      <p className="text-sm leading-5 text-(--k-muted)">{t.intro}</p>
-
-      {items.length === 0 ? (
-        <p className="rounded-[18px] border border-dashed border-(--k-field) px-4 py-6 text-center text-sm text-(--k-muted)">{t.empty}</p>
-      ) : (
-        <ul className="overflow-hidden rounded-[18px] bg-(--k-card) shadow-[0_1px_2px_rgba(15,42,68,0.06)]">
-          {items.map((it, i) => (
-            <li key={it.id} className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 ${i > 0 ? "border-t border-(--k-line2)" : ""}`}>
-              <span className="flex min-w-[10rem] flex-1 flex-col">
-                <span className="break-words text-base font-semibold leading-6">{it.name}</span>
-                <span className="text-[13px] leading-[18px] text-(--k-muted)">{t.count(it.count)}</span>
-              </span>
-              <span className="flex gap-2">
-                <button type="button" onClick={() => setDialog({ mode: "rename", item: it })} aria-label={`${t.rename}: ${it.name}`} className={`h-10 rounded-xl border border-(--k-line) bg-(--k-card) px-3.5 text-sm font-semibold ${focus}`}>{t.rename}</button>
-                <button type="button" onClick={() => setDialog({ mode: "delete", item: it })} aria-label={`${t.del}: ${it.name}`} className={`h-10 rounded-xl border border-(--k-line) bg-(--k-card) px-3.5 text-sm font-semibold text-(--k-warn-text) ${focus}`}>{t.del}</button>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {dialog?.mode === "delete" ? (
-        <DeleteDialog key={`d${dialog.item.id}`} lang={lang} businessId={businessId} kind={kind} item={dialog.item} close={() => setDialog(null)} />
-      ) : dialog ? (
-        <NameDialog key={dialog.mode === "rename" ? `r${dialog.item.id}` : "add"} lang={lang} businessId={businessId} kind={kind}
-          item={dialog.mode === "rename" ? dialog.item : undefined} close={() => setDialog(null)} />
-      ) : null}
-    </div>
-  );
-}
-
-function NameDialog({ lang, businessId, kind, item, close }: { lang: LangId; businessId: string; kind: "department"; item?: ListItem; close: () => void }) {
+export function NameDialog({ lang, businessId, kind, item, close }: { lang: LangId; businessId: string; kind: "department"; item?: ListItem; close: () => void }) {
   const t = USERS_STRINGS[lang].lists[kind];
   const c = USERS_STRINGS[lang];
   const router = useRouter();
