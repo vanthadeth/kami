@@ -3,6 +3,7 @@ import type { LangId } from "../../../login/strings";
 
 export const SUB_STRINGS = {
   en: {
+    opening: "Opening, please wait.",
     profile: "Business profile", title: "Subscription", owner: "Owner",
     chips: { trial: "Free trial", ending: "Trial ending", grace: "Grace period", readonly: "Read-only", paid: "Active", paused: "Paused" },
     current: "Current plan", freePlan: "Free trial", paidPlan: "Paid plan",
@@ -36,6 +37,7 @@ export const SUB_STRINGS = {
     },
   },
   km: {
+    opening: "កំពុងបើក សូមរង់ចាំ។",
     profile: "ប្រវត្តិរូបអាជីវកម្ម", title: "ការជាវ", owner: "ម្ចាស់",
     chips: { trial: "សាកល្បងឥតគិតថ្លៃ", ending: "ការសាកល្បងជិតផុត", grace: "រយៈពេលអនុគ្រោះ", readonly: "អានតែប៉ុណ្ណោះ", paid: "សកម្ម", paused: "ផ្អាក" },
     current: "គម្រោងបច្ចុប្បន្ន", freePlan: "សាកល្បងឥតគិតថ្លៃ", paidPlan: "គម្រោងបង់ប្រាក់",
