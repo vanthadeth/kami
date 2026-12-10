@@ -53,17 +53,26 @@ export function OrgTree({ lang, businessId, departments, positions }: { lang: La
             </header>
             {g.warn && <p className="px-4 pt-2 text-[13px] text-(--k-muted)">{t.noDeptHint}</p>}
             <ul className="ml-4 border-l-2 border-(--k-line2) py-1">
-              {g.items.map((it) => (
-                <li key={it.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 pl-4 pr-4">
-                  <span className="flex h-7 min-w-9 shrink-0 items-center justify-center rounded-lg bg-(--k-tint) px-2 text-[13px] font-bold text-(--k-link)" title={t.levels[it.level]}>L{it.level}</span>
-                  <span className="flex min-w-[9rem] flex-1 flex-col">
-                    <span className="break-words text-base font-semibold leading-6">{it.name}</span>
-                    <span className="text-[13px] leading-[18px] text-(--k-muted)">{t.levels[it.level]} · {t.count(it.count)}</span>
-                  </span>
-                  <span className="flex gap-2">
-                    <button type="button" onClick={() => setDialog({ k: "editPos", item: it })} aria-label={`${t.edit}: ${it.name}`} className={rowBtn}>{t.edit}</button>
-                    <button type="button" onClick={() => setDialog({ k: "delPos", item: it })} aria-label={`${t.del}: ${it.name}`} className={`${rowBtn} text-(--k-warn-text)`}>{t.del}</button>
-                  </span>
+              {LEVELS.filter((n) => g.items.some((it) => it.level === n)).map((n) => (
+                <li key={n} role="presentation">
+                  <h3 className="flex items-center gap-2 pl-4 pr-4 pt-3 text-[13px] font-bold text-(--k-muted)">
+                    <span className="flex h-6 min-w-8 items-center justify-center rounded-md bg-(--k-tint) px-1.5 text-xs font-bold text-(--k-link)">L{n}</span>
+                    <span>{t.levels[n]}</span>
+                  </h3>
+                  <ul>
+                    {g.items.filter((it) => it.level === n).map((it) => (
+                      <li key={it.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 pl-4 pr-4">
+                        <span className="flex min-w-[9rem] flex-1 flex-col">
+                          <span className="break-words text-base font-semibold leading-6">{it.name}</span>
+                          <span className="text-[13px] leading-[18px] text-(--k-muted)">{t.count(it.count)}</span>
+                        </span>
+                        <span className="flex gap-2">
+                          <button type="button" onClick={() => setDialog({ k: "editPos", item: it })} aria-label={`${t.edit}: ${it.name}`} className={rowBtn}>{t.edit}</button>
+                          <button type="button" onClick={() => setDialog({ k: "delPos", item: it })} aria-label={`${t.del}: ${it.name}`} className={`${rowBtn} text-(--k-warn-text)`}>{t.del}</button>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               ))}
               {g.dept && g.items.length === 0 && <li className="py-2 pl-4 pr-4 text-sm text-(--k-muted)">{t.emptyDept}</li>}
