@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useOutsideDismiss } from "./use-outside-dismiss";
 
-export type SelectOption = { value: string; label: string };
+export type SelectOption = { value: string; label: string; icon?: React.ReactNode };
 
 const focusRing = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
@@ -79,6 +79,7 @@ export function Select({
         onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); show(); } }}
         className={`flex w-full items-center gap-2 border border-(--k-field) bg-(--k-card) text-left text-(--k-text) disabled:cursor-not-allowed disabled:opacity-60 ${sm ? "h-11 rounded-[10px] px-2.5 text-sm font-semibold" : "h-12 rounded-xl px-3.5 text-base font-normal"} ${focusRing}`}
       >
+        {current?.icon}
         <span className="min-w-0 flex-1 truncate">{current?.label ?? ""}</span>
         <svg width={sm ? 16 : 18} height={sm ? 16 : 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
           className={`shrink-0 text-(--k-muted) transition-transform duration-150 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}><path d="M6 9l6 6 6-6" /></svg>
@@ -99,6 +100,7 @@ export function Select({
                 onClick={(e) => { e.preventDefault(); pick(i); }}
                 className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-[15px] text-(--k-text) ${i === active ? "bg-(--k-hover)" : ""} ${selected ? "font-semibold" : "font-normal"}`}
               >
+                {o.icon}
                 <span className="flex-1">{o.label}</span>
                 {selected && (
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-(--k-link)"><path d="M20 6L9 17l-5-5" /></svg>
