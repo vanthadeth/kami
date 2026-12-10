@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 export type InviteResult = { token: string } | { ok: true } | { error: string };
 
 // The database raises short, plain messages for the things a person can fix; anything else is generic.
-const FRIENDLY = /Enter a|already exists|can't be|owner role|owner only|further than View|Move the people|Cancel the pending|10 letters|one owner|does not exist|No one has|already|Only the owner|Only a pending|No pending|No such/i;
+const FRIENDLY = /None or All|They already|Enter a|already exists|can't be|owner role|owner only|further than View|Move the people|Cancel the pending|10 letters|one owner|does not exist|No one has|already|Only the owner|Only a pending|No pending|No such/i;
 const fail = (message: string | undefined): { error: string } => ({ error: message && FRIENDLY.test(message) ? message : "Something went wrong. Try again." });
 
 export async function createLinkInvite(businessId: string, input: { name: string; position: string; department: string; role: string }): Promise<InviteResult> {
@@ -66,6 +66,43 @@ export async function deleteRole(businessId: string, key: string): Promise<RoleR
   const { error } = await supabase.rpc("delete_role", { p_business_id: businessId, p_key: key });
   if (error) return fail(error.message);
   revalidatePath(`/b/${businessId}/users`);
+  return { ok: true };
+}
+
+// Managing one person ------------------------------------------------------------------------
+
+export async function updateMember(businessId: string, userId: string, input: { position: string; department: string; role: string }): Promise<RoleResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_member", {
+    p_business_id: businessId, p_user_id: userId, p_position: input.position, p_department: input.department, p_role_key: input.role,
+  });
+  if (error) return fail(error.message);
+  revalidatePath(`/b/${businessId}/users`);
+  return { ok: true };
+}
+
+export async function setMemberStatus(businessId: string, userId: string, status: "active" | "suspended" | "discharged", reason: string): Promise<RoleResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_member_status", { p_business_id: businessId, p_user_id: userId, p_status: status, p_reason: reason });
+  if (error) return fail(error.message);
+  revalidatePath(`/b/${businessId}/users`);
+  return { ok: true };
+}
+
+// An override for one app. Pass null to go back to the role's default (one app, or every app when app is null).
+export async function setMemberPermission(businessId: string, userId: string, app: string, row: { view: string; create: string; edit: string; del: string } | null): Promise<RoleResult> {
+  const supabase = await createClient();
+  const { error } = row
+    ? await supabase.rpc("set_member_permission", { p_business_id: businessId, p_user_id: userId, p_app: app, p_view: row.view, p_create: row.create, p_edit: row.edit, p_delete: row.del })
+    : await supabase.rpc("clear_member_permission", { p_business_id: businessId, p_user_id: userId, p_app: app });
+  if (error) return fail(error.message);
+  return { ok: true };   // the dialog already shows the new value; the list refreshes when it closes
+}
+
+export async function resetMemberPermissions(businessId: string, userId: string): Promise<RoleResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("clear_member_permission", { p_business_id: businessId, p_user_id: userId, p_app: null });
+  if (error) return fail(error.message);
   return { ok: true };
 }
 

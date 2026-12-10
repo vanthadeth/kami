@@ -15,6 +15,7 @@ export default async function Home() {
     .from("business_members")
     .select("role, businesses(id, name, created_at)")
     .eq("user_id", user?.id ?? "")   // owners can also read their team's rows: keep only their own
+    .eq("status", "active")          // suspended or discharged people don't see the business
     .order("created_at");
 
   const dayAgo = Date.now() - 24 * 60 * 60 * 1000;

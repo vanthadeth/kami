@@ -14,7 +14,7 @@ export const focus = "focus-visible:outline focus-visible:outline-[3px] focus-vi
 export const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3 text-base text-(--k-text) ${focus}`;
 export const btn = `flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold disabled:opacity-60 ${focus}`;
 
-export function Sheet({ title, close, closeLabel, children }: { title: string; close: () => void; closeLabel: string; children: React.ReactNode }) {
+export function Sheet({ title, close, closeLabel, children, wide = false }: { title: string; close: () => void; closeLabel: string; children: React.ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -25,7 +25,7 @@ export function Sheet({ title, close, closeLabel, children }: { title: string; c
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center md:p-6" onClick={close}
       onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-[24px] bg-(--k-card) p-5 text-(--k-text) shadow-xl md:max-w-[480px] md:rounded-[24px]">
+        className={`flex max-h-[92dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-[24px] bg-(--k-card) p-5 text-(--k-text) shadow-xl ${wide ? "md:max-w-[560px]" : "md:max-w-[480px]"} md:rounded-[24px]`}>
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-bold">{title}</h2>
           <button type="button" onClick={close} aria-label={closeLabel} className={`flex h-11 w-11 items-center justify-center rounded-full text-(--k-muted) hover:bg-(--k-hover) ${focus}`}>

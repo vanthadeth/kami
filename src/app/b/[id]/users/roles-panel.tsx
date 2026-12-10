@@ -12,12 +12,12 @@ import { USERS_STRINGS } from "./users-strings";
 export type Row = { view: string; create: string; edit: string; del: string };
 export type RoleData = { key: string; name: string; description: string; builtin: boolean; count: number; perms: Record<string, Row> };
 
-const WORK = ["contacts", "sales", "inventory", "employees", "reports"];
-const ADMIN = ["users", "settings", "subscription"];
-const ACTIONS = ["view", "create", "edit", "del"] as const;
-const RANK: Record<string, number> = { none: 0, own: 1, team: 2, all: 3 };
-const NONE: Row = { view: "none", create: "none", edit: "none", del: "none" };
-const ALL: Row = { view: "all", create: "all", edit: "all", del: "all" };
+export const WORK = ["contacts", "sales", "inventory", "employees", "reports"];
+export const ADMIN = ["users", "settings", "subscription"];
+export const ACTIONS = ["view", "create", "edit", "del"] as const;
+export const RANK: Record<string, number> = { none: 0, own: 1, team: 2, all: 3 };
+export const NONE: Row = { view: "none", create: "none", edit: "none", del: "none" };
+export const ALL: Row = { view: "all", create: "all", edit: "all", del: "all" };
 
 export function RolesPanel({ lang, businessId, roles }: { lang: LangId; businessId: string; roles: RoleData[] }) {
   const t = USERS_STRINGS[lang];
