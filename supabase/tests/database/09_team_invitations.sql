@@ -15,6 +15,7 @@ grant all on t to authenticated;
 select pg_temp.login('00000000-0000-0000-0000-000000000001');
 set local role authenticated;
 select public.create_business('Test Bakery');
+select public.create_position((select id from public.businesses), 'Baker');
 reset role;
 insert into public.business_members (business_id, user_id, role)
 select id, '00000000-0000-0000-0000-000000000002', 'staff' from public.businesses;

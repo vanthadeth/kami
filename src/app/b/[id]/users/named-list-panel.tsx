@@ -4,19 +4,20 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../../../login/strings";
-import { createDepartment, deleteDepartment, renameDepartment } from "./actions";
+import { createDepartment, createPosition, deleteDepartment, deletePosition, renameDepartment, renamePosition } from "./actions";
 import { Sheet, btn, field, focus } from "./invite-ui";
 import { USERS_STRINGS } from "./users-strings";
 
-export type ListKind = "department";
+export type ListKind = "department" | "position";
 export type ListItem = { id: string; name: string; count: number };
 
 const ACTIONS = {
   department: { create: createDepartment, rename: renameDepartment, remove: deleteDepartment },
+  position: { create: createPosition, rename: renamePosition, remove: deletePosition },
 };
 
 // A simple list the owner keeps: add, rename, delete, with how many people use each one.
-// Used for departments (positions use the same panel next).
+// Used for departments and positions.
 export function NamedListPanel({ lang, businessId, kind, items }: { lang: LangId; businessId: string; kind: ListKind; items: ListItem[] }) {
   const t = USERS_STRINGS[lang].lists[kind];
   const [dialog, setDialog] = useState<null | { mode: "add" } | { mode: "rename" | "delete"; item: ListItem }>(null);

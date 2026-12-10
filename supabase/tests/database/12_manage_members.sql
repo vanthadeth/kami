@@ -12,6 +12,7 @@ grant execute on function pg_temp.login(text) to authenticated;
 select pg_temp.login('00000000-0000-0000-0000-000000000001');
 set local role authenticated;
 select public.create_business('Test Bakery');
+select public.create_position((select id from public.businesses), 'Head baker');
 reset role;
 insert into public.business_members (business_id, user_id, role, position, department)
   select id, '00000000-0000-0000-0000-000000000002', 'staff', 'Baker', 'Kitchen' from public.businesses;
