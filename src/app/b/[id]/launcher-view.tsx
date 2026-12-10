@@ -38,21 +38,23 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
   const query = q.trim().toLowerCase();
   const shown = data.apps.filter((a) => !query || a.en[0].toLowerCase().includes(query) || nameOf(a)[0].toLowerCase().includes(query));
   const work = shown.filter((a) => a.group === "work");
-  const admin = shown.filter((a) => a.group === "admin");
+  // All business management (users, settings, subscription) sits behind one tile.
+  const manageApp: AppDef = { key: "manage", group: "admin", palette: 2, icon: "M3 7h18v13H3z M8 7V4h8v3 M3 13h18", en: [t.manage, t.manageSub], km: [t.manage, t.manageSub] };
+  const showManage = data.apps.some((a) => a.group === "admin") && (!query || t.manage.toLowerCase().includes(query) || shown.some((a) => a.group === "admin"));
 
   const bannerText = phase === "ending" ? t.bEnding(data.daysLeft) : phase === "grace" ? t.bGrace(data.daysLeft) : phase === "readonly" ? t.bRO : phase === "paused" ? t.bPaused : "";
   const chipText = t.chips[phase](data.daysLeft);
   const greeting = `${t.hello[data.greetingIndex]}${data.firstName ? `, ${data.firstName}` : ""}`;
 
-  const tile = (a: AppDef, showViewOnly: boolean) => (
+  const tile = (a: AppDef, showViewOnly: boolean, href = `/b/${data.businessId}/${a.key}`, label?: [string, string]) => (
     <li key={a.key} className="flex">
-      <PendingLink href={`/b/${data.businessId}/${a.key}`} status={t.opening}
+      <PendingLink href={href} status={t.opening}
         icon={<span aria-hidden="true" style={iconBox(a.palette)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]"><Icon d={a.icon} /></span>}
         pendingIcon={<span aria-hidden="true" style={iconBox(a.palette)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]"><Spinner /></span>}
         className={`kami-card flex min-h-[132px] flex-1 flex-col items-start gap-2.5 rounded-[18px] border border-(--k-line2) bg-(--k-card) p-3.5 text-left ${focus}`}>
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-base font-bold">{nameOf(a)[0]}</span>
-          <span className="text-[13px] leading-[18px] text-(--k-muted)">{nameOf(a)[1]}</span>
+          <span className="text-base font-bold">{(label ?? nameOf(a))[0]}</span>
+          <span className="text-[13px] leading-[18px] text-(--k-muted)">{(label ?? nameOf(a))[1]}</span>
         </span>
         {showViewOnly && <span className="rounded-full bg-(--k-ro-bg) px-2 py-0.5 text-xs font-semibold text-(--k-ro-text)">{t.viewOnly}</span>}
       </PendingLink>
@@ -86,27 +88,19 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} className="h-full min-w-0 flex-1 bg-transparent text-base text-(--k-text) outline-none placeholder:text-(--k-muted)" />
       </label>
 
-      {shown.length === 0 && (
+      {work.length === 0 && !showManage && (
         <div role="status" className="flex flex-col items-center gap-1 py-8 text-center">
           <span className="text-base font-bold">{data.apps.length === 0 ? t.noApps : t.noResults(q.trim())}</span>
           <span className="text-sm text-(--k-muted)">{data.apps.length === 0 ? t.noAppsSub : t.noResultsSub}</span>
         </div>
       )}
 
-      {work.length > 0 && (
+      {(work.length > 0 || showManage) && (
         <section aria-labelledby="apps-h" className="flex flex-col gap-3">
           <h2 id="apps-h" className="text-lg font-bold">{t.yourApps}</h2>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
             {work.map((a) => tile(a, viewOnly))}
-          </ul>
-        </section>
-      )}
-
-      {admin.length > 0 && (
-        <section aria-labelledby="admin-h" className="flex flex-col gap-3">
-          <h2 id="admin-h" className="text-lg font-bold">{t.manage}</h2>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
-            {admin.map((a) => tile(a, false))}
+            {showManage && tile(manageApp, false, `/b/${data.businessId}/manage`, [t.manage, t.manageSub])}
           </ul>
         </section>
       )}
