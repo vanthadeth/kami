@@ -4,6 +4,7 @@ import { loadBusiness } from "../context";
 import { USERS_STRINGS } from "./users-strings";
 import type { RoleData, Row } from "./roles-panel";
 import type { ListItem } from "./named-list-panel";
+import type { PositionItem } from "./position-tree";
 import { UsersView, type MemberRow, type InviteRow } from "./users-view";
 
 // Users & roles: the owner's list of people and pending invitations.
@@ -23,7 +24,7 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
     supabase.from("member_permissions").select("user_id, app_key, can_view, can_create, can_edit, can_delete").eq("business_id", id),
     supabase.from("business_members").select("user_id, status_reason").eq("business_id", id),   // (an error here just means no reasons yet)
     supabase.from("business_departments").select("id, name").eq("business_id", id).order("name"),
-    supabase.from("business_positions").select("id, name").eq("business_id", id).order("name"),
+    supabase.from("business_positions").select("id, name, department_id, level").eq("business_id", id).order("name"),
   ]);
   const overrides = new Map<string, Record<string, Row>>();
   (ovRows ?? []).forEach((o) => {
@@ -45,7 +46,7 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
   const departments: ListItem[] = (deptRows ?? []).map((d) => ({ id: d.id as string, name: d.name as string, count: deptCount.get((d.name as string).toLowerCase()) ?? 0 }));
   const posCount = new Map<string, number>();
   memberRows.forEach((m) => { const k = m.jobTitle.toLowerCase(); if (k) posCount.set(k, (posCount.get(k) ?? 0) + 1); });
-  const positions: ListItem[] = (posRows ?? []).map((d) => ({ id: d.id as string, name: d.name as string, count: posCount.get((d.name as string).toLowerCase()) ?? 0 }));
+  const positions: PositionItem[] = (posRows ?? []).map((d) => ({ id: d.id as string, name: d.name as string, count: posCount.get((d.name as string).toLowerCase()) ?? 0, departmentId: (d.department_id as string | null) ?? "", level: (d.level as number) ?? 1 }));
   const counts = new Map<string, number>();
   memberRows.forEach((m) => counts.set(m.role, (counts.get(m.role) ?? 0) + 1));
   const order = ["owner", "manager", "staff"];

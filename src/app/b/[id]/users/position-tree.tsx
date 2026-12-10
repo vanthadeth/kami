@@ -1,0 +1,132 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Select } from "@/components/select";
+import { ProgressBar, Spinner } from "@/components/ui";
+import type { LangId } from "../../../login/strings";
+import { createPosition, updatePosition } from "./actions";
+import { Sheet, btn, field, focus } from "./invite-ui";
+import { DeleteDialog, type ListItem } from "./named-list-panel";
+import { USERS_STRINGS } from "./users-strings";
+
+export type PositionItem = { id: string; name: string; count: number; departmentId: string; level: number };
+type Dept = { id: string; name: string };
+
+const LEVELS = [6, 5, 4, 3, 2, 1];
+
+// Positions as a tree: department, then its positions from the highest level (L6) down to L1.
+export function PositionTree({ lang, businessId, departments, positions }: { lang: LangId; businessId: string; departments: Dept[]; positions: PositionItem[] }) {
+  const t = USERS_STRINGS[lang].tree;
+  const [dialog, setDialog] = useState<null | { mode: "add" } | { mode: "edit" | "delete"; item: PositionItem }>(null);
+
+  const sorted = (list: PositionItem[]) => [...list].sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
+  const unplaced = sorted(positions.filter((p) => !departments.some((d) => d.id === p.departmentId)));
+  const groups = departments.map((d) => ({ id: d.id, name: d.name, items: sorted(positions.filter((p) => p.departmentId === d.id)), warn: false }));
+  if (unplaced.length > 0) groups.unshift({ id: "none", name: t.noDeptGroup, items: unplaced, warn: true });
+
+  const rowBtn = `h-10 rounded-xl border border-(--k-line) bg-(--k-card) px-3.5 text-sm font-semibold ${focus}`;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="min-w-40 flex-1 text-lg font-bold">{USERS_STRINGS[lang].lists.position.title}</h2>
+        <button type="button" onClick={() => setDialog({ mode: "add" })} className={`flex min-h-11 items-center gap-2 rounded-xl border border-(--k-line) bg-(--k-card) px-3.5 text-sm font-semibold ${focus}`}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          <span>{t.add}</span>
+        </button>
+      </div>
+      <p className="text-sm leading-5 text-(--k-muted)">{t.intro}</p>
+
+      {positions.length === 0 && <p className="rounded-[18px] border border-dashed border-(--k-field) px-4 py-6 text-center text-sm text-(--k-muted)">{t.empty}</p>}
+
+      <div className="flex flex-col gap-4">
+        {groups.map((g) => (
+          <section key={g.id} aria-label={g.name} className="overflow-hidden rounded-[18px] bg-(--k-card) shadow-[0_1px_2px_rgba(15,42,68,0.06)]">
+            <header className={`flex items-center gap-2 border-b border-(--k-line2) px-4 py-2.5 ${g.warn ? "bg-(--k-warn-bg) text-(--k-warn-text)" : "bg-(--k-hover)"}`}>
+              <span className="flex-1 text-[15px] font-bold">{g.name}</span>
+              <span className="text-[13px] font-medium opacity-80">{t.positionsIn(g.items.length)}</span>
+            </header>
+            {g.warn && <p className="px-4 pt-2 text-[13px] text-(--k-muted)">{t.noDeptHint}</p>}
+            {g.items.length === 0 ? (
+              <p className="px-4 py-3 text-sm text-(--k-muted)">{t.emptyDept}</p>
+            ) : (
+              <ul className="ml-4 border-l-2 border-(--k-line2) py-1">
+                {g.items.map((it) => (
+                  <li key={it.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 pl-4 pr-4">
+                    <span className="flex h-7 min-w-9 shrink-0 items-center justify-center rounded-lg bg-(--k-tint) px-2 text-[13px] font-bold text-(--k-link)" title={t.levels[it.level]}>L{it.level}</span>
+                    <span className="flex min-w-[9rem] flex-1 flex-col">
+                      <span className="break-words text-base font-semibold leading-6">{it.name}</span>
+                      <span className="text-[13px] leading-[18px] text-(--k-muted)">{t.levels[it.level]} · {t.count(it.count)}</span>
+                    </span>
+                    <span className="flex gap-2">
+                      <button type="button" onClick={() => setDialog({ mode: "edit", item: it })} aria-label={`${t.edit}: ${it.name}`} className={rowBtn}>{t.edit}</button>
+                      <button type="button" onClick={() => setDialog({ mode: "delete", item: it })} aria-label={`${t.del}: ${it.name}`} className={`${rowBtn} text-(--k-warn-text)`}>{t.del}</button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+      </div>
+
+      {dialog?.mode === "delete" ? (
+        <DeleteDialog key={`d${dialog.item.id}`} lang={lang} businessId={businessId} kind="position" item={dialog.item satisfies ListItem} close={() => setDialog(null)} />
+      ) : dialog ? (
+        <PositionDialog key={dialog.mode === "edit" ? `e${dialog.item.id}` : "add"} lang={lang} businessId={businessId} departments={departments}
+          item={dialog.mode === "edit" ? dialog.item : undefined} close={() => setDialog(null)} />
+      ) : null}
+    </div>
+  );
+}
+
+function PositionDialog({ lang, businessId, departments, item, close }: { lang: LangId; businessId: string; departments: Dept[]; item?: PositionItem; close: () => void }) {
+  const t = USERS_STRINGS[lang].tree;
+  const c = USERS_STRINGS[lang];
+  const router = useRouter();
+  const unplaced = !!item && !departments.some((d) => d.id === item.departmentId);
+  const [name, setName] = useState(item?.name ?? "");
+  const [dept, setDept] = useState(item?.departmentId && !unplaced ? item.departmentId : unplaced ? "" : (departments[0]?.id ?? ""));
+  const [level, setLevel] = useState(String(item?.level ?? 1));
+  const [err, setErr] = useState("");
+  const [pending, start] = useTransition();
+
+  const deptOptions = [...(unplaced || departments.length === 0 ? [{ value: "", label: t.noDept }] : []), ...departments.map((d) => ({ value: d.id, label: d.name }))];
+  const levelOptions = LEVELS.map((n) => ({ value: String(n), label: `L${n} · ${t.levels[n]}` }));
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return setErr(t.errName);
+    if (!dept && departments.length > 0) return setErr(t.errDept);
+    setErr("");
+    start(async () => {
+      const input = { name, departmentId: dept, level: Number(level) };
+      const r = item ? await updatePosition(businessId, item.id, input) : await createPosition(businessId, input);
+      if ("error" in r) setErr(r.error); else { router.refresh(); close(); }
+    });
+  };
+
+  return (
+    <Sheet title={item ? t.editTitle : t.addTitle} close={close} closeLabel={c.close}>
+      {pending && <ProgressBar />}
+      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+        <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.nameL}
+          <input value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} maxLength={80} autoComplete="off" placeholder={t.namePh} className={`${field} font-normal`} />
+        </label>
+        <div className="flex flex-col gap-1.5 text-sm font-semibold">{t.deptL}
+          <Select ariaLabel={t.deptL} value={dept} onChange={(v) => { setDept(v); setErr(""); }} options={deptOptions} />
+        </div>
+        <div className="flex flex-col gap-1.5 text-sm font-semibold">{t.levelL}
+          <Select ariaLabel={t.levelL} value={level} onChange={setLevel} options={levelOptions} />
+        </div>
+        {item && <p className="text-[13px] leading-[18px] text-(--k-muted)">{t.renameNote} {t.moveNote}</p>}
+        {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
+        <div className="flex flex-wrap gap-3">
+          <button type="submit" disabled={pending} aria-busy={pending} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{pending && <Spinner />}{item ? t.save : t.add}</button>
+          <button type="button" onClick={close} disabled={pending} className={`${btn} border border-(--k-line) text-(--k-text)`}>{c.cancel}</button>
+        </div>
+      </form>
+    </Sheet>
+  );
+}
