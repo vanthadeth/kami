@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { ProgressBar, Spinner } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import type { LangId } from "../../../login/strings";
 import { createRole, deleteRole, setRolePermission, updateRole } from "./actions";
@@ -120,6 +121,7 @@ export function RolesPanel({ lang, businessId, roles }: { lang: LangId; business
           {ADMIN.map(appRow)}
         </div>
         <p className="text-[13px] leading-[18px] text-(--k-muted)">{t.permIntro} {t.lvHelp}</p>
+        {pending && <ProgressBar />}
         <div aria-live="polite" className="min-h-5 text-sm font-semibold">
           {err ? <span role="alert" className="text-(--k-warn-text)">{err}</span> : <span className="text-(--k-muted)">{pending ? t.saving : status}</span>}
         </div>
@@ -161,6 +163,7 @@ function RoleDialog({ lang, businessId, mode, role, roles, close, done }: {
 
   return (
     <Sheet title={mode === "create" ? t.createRole : t.editRole} close={close} closeLabel={t.close}>
+      {pending && <ProgressBar />}
       <form onSubmit={save} className="flex flex-col gap-4" noValidate>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.roleNameL}
           <input value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} maxLength={40} className={`${field} font-normal`} />
@@ -177,8 +180,8 @@ function RoleDialog({ lang, businessId, mode, role, roles, close, done }: {
         )}
         {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
         <div className="flex flex-wrap gap-3">
-          <button type="submit" disabled={pending} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{mode === "create" ? t.createRole : t.saveRole}</button>
-          <button type="button" onClick={close} className={`${btn} border border-(--k-line) text-(--k-text)`}>{t.cancel}</button>
+          <button type="submit" disabled={pending} aria-busy={pending && !confirm} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{pending && !confirm && <Spinner />}{mode === "create" ? t.createRole : t.saveRole}</button>
+          <button type="button" onClick={close} disabled={pending} className={`${btn} border border-(--k-line) text-(--k-text)`}>{t.cancel}</button>
         </div>
       </form>
       {mode === "edit" && (
@@ -189,8 +192,8 @@ function RoleDialog({ lang, businessId, mode, role, roles, close, done }: {
             <div className="flex flex-col gap-3 rounded-xl border border-(--k-warn-text) p-3.5">
               <h3 className="text-base font-bold text-(--k-warn-text)">{t.delQ(role.name)}</h3>
               <div className="flex flex-wrap gap-2">
-                <button type="button" disabled={pending} onClick={remove} className={`h-11 rounded-xl bg-[#B42318] px-4 text-sm font-bold text-white ${focus}`}>{t.delYes}</button>
-                <button type="button" onClick={() => setConfirm(false)} className={`h-11 rounded-xl border border-(--k-line) px-4 text-sm font-semibold ${focus}`}>{t.keep}</button>
+                <button type="button" disabled={pending} aria-busy={pending} onClick={remove} className={`flex h-11 items-center gap-2 rounded-xl bg-[#B42318] px-4 text-sm font-bold text-white disabled:cursor-progress ${focus}`}>{pending && <Spinner />}{t.delYes}</button>
+                <button type="button" disabled={pending} onClick={() => setConfirm(false)} className={`h-11 rounded-xl border border-(--k-line) px-4 text-sm font-semibold ${focus}`}>{t.keep}</button>
               </div>
             </div>
           ) : (

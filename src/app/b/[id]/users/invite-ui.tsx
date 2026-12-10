@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../../../login/strings";
 import { createKamiIdInvite, createLinkInvite, renewLink, revokeInvite } from "./actions";
 import { USERS_STRINGS } from "./users-strings";
@@ -10,7 +11,7 @@ export type RoleOption = { key: string; label: string };
 
 export const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 export const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3 text-base text-(--k-text) ${focus}`;
-export const btn = `flex h-12 items-center justify-center rounded-xl px-5 text-base font-semibold disabled:opacity-60 ${focus}`;
+export const btn = `flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold disabled:opacity-60 ${focus}`;
 
 export function Sheet({ title, close, closeLabel, children }: { title: string; close: () => void; closeLabel: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -140,8 +141,9 @@ export function AddUserButton({ lang, businessId, roles }: { lang: LangId; busin
               {method === "link" && <p className="text-[13px] leading-5 text-(--k-muted)">{t.linkNote}</p>}
               {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
               <div className="flex flex-wrap gap-3">
-                <button type="submit" disabled={pending} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{pending ? t.sending : method === "link" ? t.createLink : t.sendReq}</button>
-                <button type="button" onClick={reset} className={`${btn} border border-(--k-line) text-(--k-text)`}>{t.cancel}</button>
+                {pending && <ProgressBar />}
+                <button type="submit" disabled={pending} aria-busy={pending} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{pending && <Spinner />}{pending ? t.sending : method === "link" ? t.createLink : t.sendReq}</button>
+                <button type="button" onClick={reset} disabled={pending} className={`${btn} border border-(--k-line) text-(--k-text)`}>{t.cancel}</button>
               </div>
             </form>
           )}
@@ -157,17 +159,21 @@ export function InviteActions({ lang, businessId, invitationId, kind }: { lang: 
   const [pending, start] = useTransition();
   const [token, setToken] = useState("");
   const [err, setErr] = useState("");
-  const small = `flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold disabled:opacity-60 ${focus}`;
+  const [which, setWhich] = useState<"renew" | "revoke">("revoke");
+  const small = `flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold disabled:opacity-60 ${focus}`;
 
   return (
     <>
+      {pending && <ProgressBar />}
       <div className="flex flex-wrap items-center">
         {kind === "link" && (
           <button type="button" disabled={pending} className={`${small} text-(--k-link)`}
-            onClick={() => { setErr(""); start(async () => { const r = await renewLink(businessId, invitationId); if ("token" in r) setToken(r.token); else setErr("error" in r ? r.error : t.failed); }); }}>{t.newLink}</button>
+            aria-busy={pending && which === "renew"}
+            onClick={() => { setErr(""); setWhich("renew"); start(async () => { const r = await renewLink(businessId, invitationId); if ("token" in r) setToken(r.token); else setErr("error" in r ? r.error : t.failed); }); }}>{pending && which === "renew" && <Spinner />}{t.newLink}</button>
         )}
         <button type="button" disabled={pending} className={`${small} text-(--k-warn-text)`}
-          onClick={() => { setErr(""); start(async () => { const r = await revokeInvite(businessId, invitationId); if ("error" in r) setErr(r.error); else router.refresh(); }); }}>{kind === "kami_id" ? t.cancelReq : t.revoke}</button>
+          aria-busy={pending && which === "revoke"}
+          onClick={() => { setErr(""); setWhich("revoke"); start(async () => { const r = await revokeInvite(businessId, invitationId); if ("error" in r) setErr(r.error); else router.refresh(); }); }}>{pending && which === "revoke" && <Spinner />}{kind === "kami_id" ? t.cancelReq : t.revoke}</button>
       </div>
       {err && <p role="alert" className="basis-full text-sm font-semibold text-(--k-warn-text)">{err}</p>}
       {token && (
