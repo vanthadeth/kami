@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/pending-link";
 import { AppHeader } from "./app-header";
 import { HOME_STRINGS, initials, logoColor } from "./home-strings";
 import { InviteButtons } from "./invite-requests";
@@ -52,10 +52,10 @@ export function HomeView({
               <p className="text-[15px] leading-[22px] text-(--k-muted)">{has ? t.chooseSub(businesses.length) : t.emptySub}</p>
             </div>
             {has && (
-              <Link href="/business/new" className={`flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-(--k-btn) px-5 text-base font-semibold text-(--k-btn-text) sm:w-auto ${focus}`}>
-                <Plus size={20} />
+              <PendingLink href="/business/new" status={t.opening} icon={<Plus size={20} />}
+                className={`flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-(--k-btn) px-5 text-base font-semibold text-(--k-btn-text) sm:w-auto ${focus}`}>
                 <span>{t.create}</span>
-              </Link>
+              </PendingLink>
             )}
           </div>
 
@@ -63,7 +63,8 @@ export function HomeView({
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3.5">
               {businesses.map((b) => (
                 <li key={b.id} className="flex">
-                  <Link href={`/b/${b.id}`}
+                  <PendingLink href={`/b/${b.id}`} status={t.opening} iconAt="end"
+                    icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-(--k-muted)"><path d="M9 6l6 6-6 6" /></svg>}
                     className={`flex min-h-[84px] min-w-0 flex-1 items-center gap-3 rounded-[18px] bg-(--k-card) p-[18px] shadow-[0_1px_2px_rgba(15,42,68,0.06)] transition-[transform,box-shadow] duration-200 hover:-translate-y-[3px] hover:shadow-[0_10px_24px_rgba(15,42,68,0.22)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${b.isNew ? "border-2 border-[#00A8FF] p-[17px]" : "border border-(--k-line2)"} ${focus}`}>
                     <span aria-hidden="true" style={{ background: logoColor(b.name) }} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[15px] font-bold text-[#0B1F33]">{initials(b.name)}</span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -71,8 +72,7 @@ export function HomeView({
                       <span className="text-[13px] text-(--k-muted)">{t.roles[b.role] ?? b.role}</span>
                     </span>
                     {b.isNew && <span className="rounded-full bg-(--k-tint) px-2 py-1 text-xs font-semibold text-(--k-link)">{t.newTag}</span>}
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-(--k-muted)"><path d="M9 6l6 6-6 6" /></svg>
-                  </Link>
+                  </PendingLink>
                 </li>
               ))}
             </ul>
@@ -95,10 +95,11 @@ export function HomeView({
                   <h2 id="mk-h" className="text-xl font-bold leading-7">{t.createCardTitle}</h2>
                   <p className="text-sm leading-5 opacity-90">{t.createCardDesc}</p>
                 </div>
-                <Link href="/business/new" className={`flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-(--k-btn-text) text-base font-bold text-(--k-btn) ${focus}`}>
+                <PendingLink href="/business/new" status={t.opening} iconAt="end"
+                  icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>}
+                  className={`flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-(--k-btn-text) text-base font-bold text-(--k-btn) ${focus}`}>
                   <span>{t.create}</span>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
-                </Link>
+                </PendingLink>
               </section>
               <span className="rounded-full bg-(--k-ok-bg) px-3 py-1.5 text-[13px] font-semibold text-(--k-ok-text)">{t.emptyTrial}</span>
             </div>

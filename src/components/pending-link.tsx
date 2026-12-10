@@ -1,0 +1,56 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { LiveStatus, Spinner } from "./ui";
+
+type Props = Omit<React.ComponentProps<typeof Link>, "children"> & {
+  children: React.ReactNode;
+  /** Icon inside the link. While the next page loads it turns into a spinner. */
+  icon?: React.ReactNode;
+  iconAt?: "start" | "end";
+  /** Read out by screen readers while the next page loads, e.g. "Opening, please wait." */
+  status: string;
+};
+
+// A link that locks itself after one click: it shows a spinner, ignores more clicks,
+// and the top progress bar runs until the next page is on screen.
+export function PendingLink({ children, icon, iconAt = "start", status, onClick, className = "", ...rest }: Props) {
+  const pathname = usePathname();
+  const [pending, setPending] = useState(false);
+
+  // Unlock when the page changes (also when you come back with the browser's Back button).
+  useEffect(() => setPending(false), [pathname]);
+  // Safety net: never stay locked forever if the network drops.
+  useEffect(() => {
+    if (!pending) return;
+    const id = setTimeout(() => setPending(false), 20000);
+    return () => clearTimeout(id);
+  }, [pending]);
+
+  function handleClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (pending) { e.preventDefault(); return; }
+    onClick?.(e);
+    // Ctrl/Cmd-click opens a new tab: this page stays as it is.
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    setPending(true);
+  }
+
+  const shown = pending ? <Spinner /> : icon;
+  return (
+    <Link
+      {...rest}
+      onClick={handleClick}
+      aria-disabled={pending || undefined}
+      aria-busy={pending || undefined}
+      data-pending={pending || undefined}
+      className={`${className} ${pending ? "kami-pending" : ""}`}
+    >
+      {iconAt === "start" && shown}
+      {children}
+      {iconAt === "end" && shown}
+      {pending && <LiveStatus>{status}</LiveStatus>}
+    </Link>
+  );
+}

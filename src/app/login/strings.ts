@@ -31,6 +31,7 @@ export const STRINGS = {
     moreLanguages: "More languages",
     toDark: "Switch to dark mode",
     toLight: "Switch to light mode",
+    working: "Working, please wait.",
   },
   km: {
     headline: "គ្រប់គ្រងអាជីវកម្មទាំងមូល ក្នុងកម្មវិធីតែមួយ។",
@@ -51,6 +52,7 @@ export const STRINGS = {
     moreLanguages: "ភាសាផ្សេងទៀត",
     toDark: "ប្តូរទៅរបៀបងងឹត",
     toLight: "ប្តូរទៅរបៀបភ្លឺ",
+    working: "កំពុងដំណើរការ សូមរង់ចាំ។",
   },
 } as const;
 
