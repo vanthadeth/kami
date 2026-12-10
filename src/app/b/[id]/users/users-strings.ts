@@ -3,6 +3,7 @@ import type { LangId } from "../../../login/strings";
 
 export const USERS_STRINGS = {
   en: {
+    opening: "Opening, please wait.",
     title: "Users & roles",
     count: (m: number, i: number) => `${m} ${m === 1 ? "user" : "users"}${i > 0 ? ` · ${i} pending` : ""}`,
     members: "Members", you: "You", never: "Not signed in yet",
@@ -43,6 +44,7 @@ export const USERS_STRINGS = {
     newLink: "New link", revoke: "Revoke", cancelReq: "Cancel request", sending: "Please wait…", failed: "Something went wrong. Try again.",
   },
   km: {
+    opening: "កំពុងបើក សូមរង់ចាំ។",
     title: "អ្នកប្រើ និងតួនាទី",
     count: (m: number, i: number) => `អ្នកប្រើ ${m}${i > 0 ? ` · រង់ចាំ ${i}` : ""}`,
     members: "សមាជិក", you: "អ្នក", never: "មិនទាន់បានចូល",
