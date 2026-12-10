@@ -6,6 +6,7 @@ import { PendingLink } from "@/components/pending-link";
 import { Select } from "@/components/select";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import { useOutsideDismiss } from "@/components/use-outside-dismiss";
+import { Flag } from "./login/provider-logos";
 import { LANGUAGES, LANG_COOKIE, THEME_COOKIE, type LangId } from "./login/strings";
 
 export type MenuText = {
@@ -19,6 +20,11 @@ const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:o
 const row = `flex h-11 items-center gap-2.5 rounded-lg px-3 text-[15px] font-medium text-(--k-text) hover:bg-(--k-hover) ${focus}`;
 const heading = "px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.4px] text-(--k-muted)";
 const icon = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
+
+const mark = "shrink-0 text-(--k-muted)";
+const GlobeIcon = () => <svg {...icon} strokeWidth="2" className={mark}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>;
+const ShieldIcon = () => <svg {...icon} width={18} height={18} strokeWidth="2" className={mark}><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" /><path d="M9 12l2 2 4-4" /></svg>;
+const SignOutIcon = () => <svg {...icon} width={18} height={18} strokeWidth="2" className={mark}><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9" /></svg>;
 
 // Name, KAMI ID with a copy button. Tapping the avatar or name opens My profile.
 function Header({ t, name, initials, kamiId }: { t: MenuText; name: string; initials: string; kamiId: string }) {
@@ -60,6 +66,9 @@ function ThemeRow({ t, theme }: { t: MenuText; theme: "light" | "dark" }) {
   }
   return (
     <div className="flex min-h-12 items-center gap-3 px-3 py-1">
+      {dark
+        ? <svg {...icon} width={18} height={18} strokeWidth="2" className={mark}><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+        : <svg {...icon} width={18} height={18} strokeWidth="2" className={mark}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>}
       <span className="flex-1 text-[15px] font-medium text-(--k-text)">{dark ? t.darkMode : t.lightMode}</span>
       <button type="button" role="switch" aria-checked={dark} aria-label={dark ? t.toLight : t.toDark} onClick={toggle}
         className={`flex h-8 w-[58px] shrink-0 items-center rounded-full p-[3px] ${dark ? "bg-[#00A8FF]" : "bg-(--k-field)"} ${focus}`}>
@@ -85,9 +94,9 @@ function LanguageRow({ t, lang, onBusy }: { t: MenuText; lang: LangId; onBusy: (
   }
   return (
     <div className="flex flex-col gap-1.5 px-3 pb-2 pt-1">
-      <span className="text-sm font-semibold text-(--k-text)">{t.language}</span>
+      <span className="flex items-center gap-2 text-[15px] font-medium text-(--k-text)"><GlobeIcon />{t.language}</span>
       <Select size="sm" ariaLabel={t.language} value={lang} onChange={pick} disabled={switching}
-        options={LANGUAGES.map((l) => ({ value: l.id, label: l.label }))} />
+        options={LANGUAGES.map((l) => ({ value: l.id, label: l.label, icon: <Flag id={l.id} /> }))} />
     </div>
   );
 }
@@ -124,9 +133,10 @@ export function AccountMenu({ lang, theme, t, name, initials, kamiId }: { lang: 
           <ThemeRow t={t} theme={theme} />
           <LanguageRow t={t} lang={lang} onBusy={setLangBusy} />
           <div className="my-1 h-px bg-(--k-line2)" />
-          <PendingLink href="/security" status={t.opening} className={row}><span className="flex-1 text-left">{t.security}</span></PendingLink>
+          <PendingLink href="/security" status={t.opening} className={row}><ShieldIcon /><span className="flex-1 text-left">{t.security}</span></PendingLink>
           <form action="/auth/signout" method="post" onSubmit={(e) => { if (signingOut) e.preventDefault(); else setSigningOut(true); }}>
             <button type="submit" disabled={signingOut} aria-busy={signingOut} className={`${row} w-full enabled:hover:bg-(--k-hover) disabled:cursor-progress`}>
+              <SignOutIcon />
               <span className="flex-1 text-left">{t.signOut}</span>
               {signingOut && <Spinner className="text-(--k-link)" />}
             </button>
