@@ -2,7 +2,7 @@
 
 import { PendingLink } from "@/components/pending-link";
 import { Spinner } from "@/components/ui";
-import { useState } from "react";
+import { SignOutButton } from "@/components/signout-button";
 import type { AppDef } from "@/lib/apps";
 import type { SubPhase } from "@/lib/subscription";
 import type { LangId } from "../../login/strings";
@@ -24,49 +24,58 @@ function Icon({ d, size = 24 }: { d: string; size?: number }) {
 const iconBox = (p: number) => ({ background: `var(--k-app${p}-bg)`, color: `var(--k-app${p}-fg)` });
 
 export type LauncherData = {
-  businessId: string; greetingIndex: 0 | 1 | 2; firstName: string; roleText: string; isOwner: boolean;
+  businessId: string; businessName: string; roleText: string; isOwner: boolean;
   phase: SubPhase; daysLeft: number; apps: AppDef[];
 };
 
 export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData }) {
   const t = LAUNCH_STRINGS[lang];
-  const [q, setQ] = useState("");
   const { phase, isOwner } = data;
   const tone = TONE[phase];
   const viewOnly = phase === "readonly" || phase === "paused";
   const nameOf = (a: AppDef) => (lang === "km" ? a.km : a.en);
-  const query = q.trim().toLowerCase();
-  const shown = data.apps.filter((a) => !query || a.en[0].toLowerCase().includes(query) || nameOf(a)[0].toLowerCase().includes(query));
-  const work = shown.filter((a) => a.group === "work");
+  const shown = data.apps;
+  const work = shown.filter((a) => a.group === "work").sort((a, b) => Number(b.key === "sales") - Number(a.key === "sales"));   // Sales leads: it is the big tile
   // All business management (users, settings, subscription) sits behind one tile.
   const manageApp: AppDef = { key: "manage", group: "admin", palette: 2, icon: "M3 7h18v13H3z M8 7V4h8v3 M3 13h18", en: [t.manage, t.manageSub], km: [t.manage, t.manageSub] };
-  const showManage = data.apps.some((a) => a.group === "admin") && (!query || t.manage.toLowerCase().includes(query) || shown.some((a) => a.group === "admin"));
+  const showManage = data.apps.some((a) => a.group === "admin");
 
   const bannerText = phase === "ending" ? t.bEnding(data.daysLeft) : phase === "grace" ? t.bGrace(data.daysLeft) : phase === "readonly" ? t.bRO : phase === "paused" ? t.bPaused : "";
   const chipText = t.chips[phase](data.daysLeft);
-  const greeting = `${t.hello[data.greetingIndex]}${data.firstName ? `, ${data.firstName}` : ""}`;
+  const initialsOf = data.businessName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => Array.from(w)[0]).join("").toUpperCase();
 
-  const tile = (a: AppDef, showViewOnly: boolean, href = `/b/${data.businessId}/${a.key}`, label?: [string, string]) => (
-    <li key={a.key} className="flex">
-      <PendingLink href={href} status={t.opening}
-        icon={<span aria-hidden="true" style={iconBox(a.palette)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]"><Icon d={a.icon} /></span>}
-        pendingIcon={<span aria-hidden="true" style={iconBox(a.palette)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]"><Spinner /></span>}
-        className={`kami-card flex min-h-[132px] flex-1 flex-col items-start gap-2.5 rounded-[18px] border border-(--k-line2) bg-(--k-card) p-3.5 text-left ${focus}`}>
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-base font-bold">{(label ?? nameOf(a))[0]}</span>
-          <span className="text-[13px] leading-[18px] text-(--k-muted)">{(label ?? nameOf(a))[1]}</span>
-        </span>
-        {showViewOnly && <span className="rounded-full bg-(--k-ro-bg) px-2 py-0.5 text-xs font-semibold text-(--k-ro-text)">{t.viewOnly}</span>}
-      </PendingLink>
-    </li>
-  );
+  const few = work.length + (showManage ? 1 : 0) <= 3;
+  const tile = (a: AppDef, showViewOnly: boolean, href = `/b/${data.businessId}/${a.key}`, label?: [string, string]) => {
+    const big = a.key === "sales" && !few;
+    const box = (inner: React.ReactNode) => (
+      <span aria-hidden="true" style={iconBox(a.palette)} className={`flex shrink-0 items-center justify-center rounded-[16px] ${big ? "h-12 w-12 md:h-16 md:w-16 md:rounded-[20px]" : "h-12 w-12"}`}>{inner}</span>
+    );
+    return (
+      <li key={a.key} className={`flex ${big ? "col-span-2 md:col-start-1 md:row-span-2" : few ? "md:col-span-2" : ""}`}>
+        <PendingLink href={href} status={t.opening}
+          icon={box(<Icon d={a.icon} size={big ? 28 : 24} />)} pendingIcon={box(<Spinner />)}
+          className={`kami-card flex flex-1 rounded-[18px] border border-(--k-line2) bg-(--k-card) ${focus} ${big ? "min-h-[84px] flex-row items-center gap-3.5 p-4 text-left md:min-h-[280px] md:flex-col md:items-start md:justify-between md:p-[22px]" : "min-h-[132px] flex-col items-center justify-center gap-2.5 p-3.5 text-center"}`}>
+          <span className={`flex min-w-0 flex-col gap-0.5 ${big ? "" : "items-center"}`}>
+            <span className={`font-bold ${big ? "text-lg md:text-[22px]" : "text-[15px]"}`}>{(label ?? nameOf(a))[0]}</span>
+            <span className={`leading-[18px] text-(--k-muted) ${big ? "text-sm md:text-[15px]" : "text-[13px]"}`}>{(label ?? nameOf(a))[1]}</span>
+          </span>
+          {showViewOnly && <span className="rounded-full bg-(--k-ro-bg) px-2 py-0.5 text-xs font-semibold text-(--k-ro-text)">{t.viewOnly}</span>}
+        </PendingLink>
+      </li>
+    );
+  };
+
+  const footBtn = "flex min-h-12 items-center justify-center gap-2.5 rounded-[14px] border border-(--k-line2) bg-(--k-card) px-5 text-[15px] font-semibold hover:bg-(--k-hover)";
 
   return (
-    <div className="kami-enter flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h1 className="text-2xl font-bold leading-8">{greeting}</h1>
-          <p className="text-[15px] text-(--k-muted)">{data.roleText}</p>
+    <div className="kami-enter flex flex-col gap-6 md:gap-8">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pr-14 md:pr-16">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#0F2A44] text-base font-bold text-white">{initialsOf}</span>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h1 className="text-2xl font-bold leading-8 md:text-[30px] md:leading-9">{t.title}</h1>
+            <p className="truncate text-[15px] text-(--k-muted)">{data.roleText} · {data.businessName}</p>
+          </div>
         </div>
         <PendingLink href={`/b/${data.businessId}/subscription`} status={t.opening} iconAt="end" icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>}
           style={{ background: tone[0], color: tone[1] }} className={`flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-semibold ${focus}`}>
@@ -82,33 +91,27 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
         </div>
       )}
 
-      <label className="flex h-12 items-center gap-2.5 rounded-xl border border-(--k-field) bg-(--k-card) px-3.5 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-[#00A8FF]">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-(--k-muted)"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-        <span className="sr-only">{t.search}</span>
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} className="h-full min-w-0 flex-1 bg-transparent text-base text-(--k-text) outline-none placeholder:text-(--k-muted)" />
-      </label>
-
-      {work.length === 0 && !showManage && (
+      {work.length === 0 && !showManage ? (
         <div role="status" className="flex flex-col items-center gap-1 py-8 text-center">
-          <span className="text-base font-bold">{data.apps.length === 0 ? t.noApps : t.noResults(q.trim())}</span>
-          <span className="text-sm text-(--k-muted)">{data.apps.length === 0 ? t.noAppsSub : t.noResultsSub}</span>
+          <span className="text-base font-bold">{t.noApps}</span>
+          <span className="text-sm text-(--k-muted)">{t.noAppsSub}</span>
         </div>
-      )}
-
-      {(work.length > 0 || showManage) && (
+      ) : (
         <section aria-labelledby="apps-h" className="flex flex-col gap-3">
-          <h2 id="apps-h" className="text-lg font-bold">{t.yourApps}</h2>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
+          <h2 id="apps-h" className="text-[17px] font-bold">{t.yourApps}</h2>
+          <ul className="grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
             {work.map((a) => tile(a, viewOnly))}
             {showManage && tile(manageApp, false, `/b/${data.businessId}/manage`, [t.manage, t.manageSub])}
           </ul>
         </section>
       )}
 
-      <p className="flex items-start gap-2 text-sm leading-5 text-(--k-muted)">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-0.5 shrink-0"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8v.01" /></svg>
-        <span>{isOwner ? t.footOwner : t.footOther}</span>
-      </p>
+      <div className="flex flex-col gap-3 border-t border-(--k-line2) pt-5 md:flex-row md:justify-between">
+        <PendingLink href="/" status={t.opening}
+          icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 21V5l8-2v18M12 9h8v12M4 21h16M8 8h1M8 12h1M8 16h1M16 13h1M16 17h1" /></svg>}
+          className={`${footBtn} ${focus}`}>{t.chooseBiz}</PendingLink>
+        <SignOutButton label={t.signOut} formClassName="flex" className={`${footBtn} flex-1 text-(--k-danger) ${focus}`} />
+      </div>
     </div>
   );
 }
