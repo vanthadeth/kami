@@ -36,6 +36,11 @@ body {
 @keyframes kami-shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 @keyframes kami-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
 @keyframes kami-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes kami-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes kami-sheet-down { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes kami-pop-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes kami-pop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(12px) scale(0.97); } }
+@keyframes kami-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes kami-drop { from { opacity: 0; transform: translateY(-6px) scale(0.96); } to { opacity: 1; transform: none; } }
 
 .kami-enter { animation: kami-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -51,6 +56,15 @@ body {
 .kami-progress::after { content: ""; position: absolute; inset: 0; width: 40%; background: var(--kami-blue); animation: kami-bar 1.1s ease-in-out infinite; }
 .kami-pulse { animation: kami-pulse 1.4s ease-in-out infinite; }
 /* Dropdown lists and menus: grow out of the button they open from (set origin-top / origin-top-right). */
+/* Bottom sheets: slide up from the bottom edge on phones, pop in centred on wider screens. */
+.kami-sheet { animation: kami-sheet-up 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.kami-sheet[data-closing] { animation: kami-sheet-down 200ms cubic-bezier(0.4, 0, 1, 1) both; }
+.kami-backdrop { animation: kami-fade 220ms ease-out both; }
+.kami-backdrop[data-closing] { animation: kami-fade-out 200ms ease-in both; }
+@media (min-width: 768px) {
+  .kami-sheet { animation-name: kami-pop-in; animation-duration: 220ms; }
+  .kami-sheet[data-closing] { animation-name: kami-pop-out; animation-duration: 160ms; }
+}
 .kami-drop { animation: kami-drop 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 /* A link or button that was tapped and is now waiting for the next page: locked and calm. */
 .kami-pending { cursor: progress; opacity: 0.85; transform: none !important; }
@@ -59,7 +73,7 @@ button { transition: background-color 150ms, opacity 150ms, transform 120ms, box
 button:not(:disabled):active { transform: scale(0.98); }
 
 @media (prefers-reduced-motion: reduce) {
-  .kami-enter, .kami-enter-delay, .kami-fade, .kami-shake, .kami-pulse, .kami-drop { animation: none; }
+  .kami-enter, .kami-enter-delay, .kami-fade, .kami-shake, .kami-pulse, .kami-drop, .kami-sheet, .kami-backdrop { animation: none !important; }
   .kami-spinner { animation-duration: 1800ms; } /* still shows progress, just calmer */
   .kami-progress::after { animation: none; width: 100%; opacity: 0.6; }
   button { transition: none; }
