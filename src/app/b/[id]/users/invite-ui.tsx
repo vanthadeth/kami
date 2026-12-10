@@ -8,11 +8,11 @@ import { USERS_STRINGS } from "./users-strings";
 
 export type RoleOption = { key: string; label: string };
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
-const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3 text-base text-(--k-text) ${focus}`;
-const btn = `flex h-12 items-center justify-center rounded-xl px-5 text-base font-semibold disabled:opacity-60 ${focus}`;
+export const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
+export const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3 text-base text-(--k-text) ${focus}`;
+export const btn = `flex h-12 items-center justify-center rounded-xl px-5 text-base font-semibold disabled:opacity-60 ${focus}`;
 
-function Sheet({ title, close, closeLabel, children }: { title: string; close: () => void; closeLabel: string; children: React.ReactNode }) {
+export function Sheet({ title, close, closeLabel, children }: { title: string; close: () => void; closeLabel: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
