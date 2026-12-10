@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/pending-link";
 import { requirePlatformStaff } from "@/lib/platform";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,7 +24,7 @@ export default async function Businesses() {
 
   return (
     <main className="kami-enter mx-auto max-w-3xl px-4 py-8">
-      <Link href="/platform" className="text-sm text-[#4A5D70] underline">← Console</Link>
+      <PendingLink href={"/platform"} status="Opening, please wait." iconAt="end" className="inline-flex items-center gap-1.5 text-sm text-[#4A5D70] underline">← Console</PendingLink>
       <h1 className="mt-2 text-3xl font-bold">Businesses</h1>
       {!canView ? (
         <p className="mt-4 rounded-xl bg-white p-4 text-[#4A5D70]">Your role cannot see businesses.</p>
@@ -39,7 +39,7 @@ export default async function Businesses() {
             return (
               <li key={b.id} className="rounded-xl bg-white p-4 shadow-sm">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <Link href={`/platform/businesses/${b.id}`} className="font-semibold underline">{b.name}</Link>
+                  <PendingLink href={`/platform/businesses/${b.id}`} status="Opening, please wait." iconAt="end" className="inline-flex items-center gap-1.5 font-semibold underline">{b.name}</PendingLink>
                   <span className="rounded-full bg-[#EEF3F8] px-3 py-1 text-xs font-semibold">{s ? STATUS[s.status] ?? s.status : "No plan"}</span>
                 </div>
                 <p className="mt-1 text-sm text-[#4A5D70]">

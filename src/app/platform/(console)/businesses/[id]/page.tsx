@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/pending-link";
 import { notFound } from "next/navigation";
 import { requirePlatformStaff } from "@/lib/platform";
 import { createClient } from "@/lib/supabase/server";
@@ -27,7 +27,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
 
   return (
     <main className="kami-enter mx-auto max-w-3xl px-4 py-8">
-      <Link href="/platform/businesses" className="text-sm text-[#4A5D70] underline">← Businesses</Link>
+      <PendingLink href={"/platform/businesses"} status="Opening, please wait." iconAt="end" className="inline-flex items-center gap-1.5 text-sm text-[#4A5D70] underline">← Businesses</PendingLink>
       <h1 className="mt-2 text-3xl font-bold">{b.name}</h1>
       <section className="mt-4 rounded-2xl bg-white p-5 shadow-sm" aria-labelledby="sub-h">
         <h2 id="sub-h" className="text-lg font-semibold">Subscription</h2>

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
+import { SignOutButton } from "@/components/signout-button";
 
 // Every console sign-in: enter the current code from the authenticator app.
 export default function VerifyTwoFactor() {
@@ -56,9 +57,7 @@ export default function VerifyTwoFactor() {
           {done ? (<><Spinner /> Opening the console…</>) : busy ? (<><Spinner /> Checking your code…</>) : "Open the console"}
         </button>
       </form>
-      <form action="/auth/signout" method="post">
-        <button type="submit" className="text-sm text-[#4A5D70] underline">Sign out</button>
-      </form>
+      <SignOutButton className="text-sm text-[#4A5D70] underline" />
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/pending-link";
 import { requirePlatformStaff } from "@/lib/platform";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,7 +13,7 @@ export default async function Plans() {
 
   return (
     <main className="kami-enter mx-auto max-w-3xl px-4 py-8">
-      <Link href="/platform" className="text-sm text-[#4A5D70] underline">← Console</Link>
+      <PendingLink href={"/platform"} status="Opening, please wait." iconAt="end" className="inline-flex items-center gap-1.5 text-sm text-[#4A5D70] underline">← Console</PendingLink>
       <h1 className="mt-2 text-3xl font-bold">Plans</h1>
       {!plans?.length ? (
         <p className="mt-4 rounded-xl bg-white p-4 text-[#4A5D70]">No plans yet.</p>
