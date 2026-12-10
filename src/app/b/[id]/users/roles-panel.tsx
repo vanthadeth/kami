@@ -91,7 +91,7 @@ export function RolesPanel({ lang, businessId, roles }: { lang: LangId; business
         </button>
       </div>
 
-      <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.rolesHead}
+      <label className="flex flex-col gap-1.5 text-sm font-semibold"><span className="sr-only">{t.rolesHead}</span>
         <Select value={role.key} onChange={(v) => { setSel(v); setErr(""); setStatus(""); }} options={roles.map((r) => ({ value: r.key, label: `${name(r)} · ${t.memberCount(r.count)}` }))} />
       </label>
 

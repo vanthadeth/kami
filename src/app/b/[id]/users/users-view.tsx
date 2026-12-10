@@ -61,26 +61,23 @@ export function UsersView({
           <h2 id="members-h" className="text-base font-bold">{t.members}</h2>
           <ul className="overflow-hidden rounded-[18px] bg-(--k-card) shadow-[0_1px_2px_rgba(15,42,68,0.06)]">
             {members.map((m, i) => (
-              <li key={m.userId} style={{ opacity: m.status === "active" ? 1 : m.status === "suspended" ? 0.8 : 0.6 }}
-                className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5 ${i > 0 ? "border-t border-(--k-line2)" : ""}`}>
+              <li key={m.userId} className={`flex items-start gap-3 px-4 py-3.5 ${i > 0 ? "border-t border-(--k-line2)" : ""}`}>
                 <span aria-hidden="true" style={{ background: logoColor(m.name || m.userId) }} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[15px] font-bold text-[#0B1F33]">{initials(m.name) || "?"}</span>
-                <div className="flex min-w-[10rem] flex-1 flex-col">
-                  <span className="flex flex-wrap items-center gap-2 text-base font-semibold leading-6">
-                    <span className="break-words">{m.name || "—"}</span>
-                    {m.isYou && <span className={`${pill} bg-(--k-line2) text-(--k-muted)`}>{t.you}</span>}
-                  </span>
-                  {sub(m.jobTitle, m.department) && (
-                    <span className="flex flex-wrap items-center gap-2 text-sm leading-5 text-(--k-muted)">
-                      {levelOf(m.jobTitle) !== undefined && <span className={`${pill} bg-(--k-line2) text-(--k-text)`}>{`L${levelOf(m.jobTitle)} · ${t.tree.levels[levelOf(m.jobTitle) as number]}`}</span>}
-                      <span>{sub(m.jobTitle, m.department)}</span>
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <div className="flex flex-col">
+                    <span className="flex flex-wrap items-center gap-2 text-base font-semibold leading-6">
+                      <span className={`break-words ${m.status === "active" ? "" : "text-(--k-muted)"}`}>{m.name || "—"}</span>
+                      {m.isYou && <span className={`${pill} bg-(--k-line2) text-(--k-muted)`}>{t.you}</span>}
                     </span>
-                  )}
-                  <span className="text-xs leading-5 text-(--k-muted)">{m.lastSignIn ? t.signedIn(fmt(m.lastSignIn)) : t.never}</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className={`${pill} ${rolePill[m.role] ?? "bg-(--k-line2) text-(--k-text)"}`}>{roleName(m.role)}</span>
-                  <span className={`${pill} ${statusPill[m.status] ?? ""}`}>{t.status[m.status] ?? m.status}</span>
-                  {m.overrides > 0 && <span className={`${pill} bg-(--k-grace-bg) text-(--k-grace-text)`}>{t.overrides(m.overrides)}</span>}
+                    {sub(m.jobTitle, m.department) && <span className="text-sm leading-5 text-(--k-muted)">{sub(m.jobTitle, m.department)}</span>}
+                    <span className="text-xs leading-5 text-(--k-muted)">{m.lastSignIn ? t.signedIn(fmt(m.lastSignIn)) : t.never}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`${pill} ${rolePill[m.role] ?? "bg-(--k-line2) text-(--k-text)"}`}>{roleName(m.role)}</span>
+                    <span className={`${pill} ${statusPill[m.status] ?? ""}`}>{t.status[m.status] ?? m.status}</span>
+                    {levelOf(m.jobTitle) !== undefined && <span className={`${pill} border border-(--k-line) text-(--k-text)`}>{`L${levelOf(m.jobTitle)} · ${t.tree.levels[levelOf(m.jobTitle) as number]}`}</span>}
+                    {m.overrides > 0 && <span className={`${pill} bg-(--k-grace-bg) text-(--k-grace-text)`}>{t.overrides(m.overrides)}</span>}
+                  </div>
                 </div>
                 {!m.isYou && (
                   <ManageButton lang={lang} businessId={businessId} member={m} roles={roleOptions} departments={departments.map((d) => d.name)} positions={posOpts}

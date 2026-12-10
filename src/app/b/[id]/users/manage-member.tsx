@@ -25,7 +25,7 @@ export function ManageButton({ lang, businessId, member, roles, departments, pos
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={`${t.manage} ${member.name}`}
-        className={`h-10 rounded-xl border border-(--k-line) bg-(--k-card) px-3.5 text-sm font-semibold text-(--k-text) ${focus}`}>{t.manage}</button>
+        className={`h-11 shrink-0 rounded-xl border border-(--k-line) bg-(--k-card) px-3.5 text-sm font-semibold text-(--k-text) ${focus}`}>{t.manage}</button>
       {open && <ManageDialog lang={lang} businessId={businessId} member={member} roles={roles} departments={departments} positions={positions} basePerms={basePerms} close={() => setOpen(false)} />}
     </>
   );
