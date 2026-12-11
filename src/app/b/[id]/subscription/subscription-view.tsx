@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { PendingLink } from "@/components/pending-link";
 import type { SubPhase } from "@/lib/subscription";
 import type { LangId } from "../../../login/strings";
@@ -26,8 +25,6 @@ export type SubData = {
 
 export function SubscriptionView({ lang, data }: { lang: LangId; data: SubData }) {
   const t = SUB_STRINGS[lang];
-  const [yearly, setYearly] = useState(false);
-  const [notice, setNotice] = useState(false);
   const { phase, isOwner } = data;
   const tone = TONE[phase];
   const urgent = phase === "ending" || phase === "grace" || phase === "readonly";
@@ -139,12 +136,6 @@ export function SubscriptionView({ lang, data }: { lang: LangId; data: SubData }
               <h2 id="plans-h" className="text-xl font-bold leading-7">{t.plansTitle}</h2>
               <p className="text-[15px] text-(--k-muted)">{t.plansSub}</p>
             </div>
-            <div role="group" aria-label={t.billing} className="flex gap-1 rounded-xl bg-(--k-line2) p-1">
-              {[[false, t.monthly], [true, t.yearly]].map(([y, label]) => (
-                <button key={String(y)} type="button" aria-pressed={yearly === y} onClick={() => setYearly(y as boolean)}
-                  className={`min-h-11 rounded-[10px] px-3.5 text-[15px] font-semibold ${yearly === y ? "bg-(--k-card) shadow-[0_1px_3px_rgba(15,42,68,0.18)]" : ""} ${focus}`}>{label as string}</button>
-              ))}
-            </div>
           </div>
           <ul className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3.5">
             {(["starter", "growth", "pro"] as const).map((id) => {
@@ -159,12 +150,8 @@ export function SubscriptionView({ lang, data }: { lang: LangId; data: SubData }
                   <p className="text-sm leading-5 text-(--k-muted)">{p.desc}</p>
                   <div className="flex items-baseline gap-1.5">
                     <span className="text-base font-bold">{t.price}</span>
-                    <span className="text-sm text-(--k-muted)">{yearly ? t.perYear : t.perMonth}</span>
                   </div>
-                  <button type="button" disabled={!isOwner} onClick={() => setNotice(true)}
-                    className={`h-12 rounded-[14px] text-[15px] font-semibold disabled:opacity-55 ${rec && isOwner ? "bg-(--k-btn) text-(--k-btn-text)" : "border border-(--k-field) bg-(--k-card)"} ${focus}`}>
-                    {isOwner ? t.choose(p.name) : t.ownerBtn}
-                  </button>
+                  <span className="flex h-12 items-center justify-center rounded-[14px] bg-(--k-line2) text-[15px] font-semibold text-(--k-muted)">{t.soon}</span>
                   <ul className="flex flex-col gap-2">
                     {p.feats.map((f) => (
                       <li key={f} className="flex items-center gap-2 text-sm">
@@ -177,8 +164,7 @@ export function SubscriptionView({ lang, data }: { lang: LangId; data: SubData }
               );
             })}
           </ul>
-          <p className="text-[13px] text-(--k-muted)">{t.priceNote}</p>
-          {notice && <p role="status" className="rounded-xl bg-(--k-tint) px-4 py-3 text-[15px] font-semibold text-(--k-link)">{t.notOpen}</p>}
+          <p className="rounded-xl bg-(--k-tint) px-4 py-3 text-[15px] font-semibold text-(--k-link)">{t.notOpen}</p>
         </section>
       )}
     </div>
