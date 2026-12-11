@@ -1,10 +1,14 @@
+import { cookies } from "next/headers";
+import { THEME_COOKIE, parseTheme } from "@/app/login/strings";
 import { ConsoleNav } from "./console-nav";
 
-export default function ConsoleLayout({ children }: { children: React.ReactNode }) {
+// Every console page sits on the same themed background (light or dark, same cookie as the app).
+export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <>
-      <ConsoleNav />
+    <div data-theme={theme} className="min-h-dvh bg-(--k-bg) text-(--k-text)">
+      <ConsoleNav theme={theme} />
       {children}
-    </>
+    </div>
   );
 }
