@@ -34,7 +34,7 @@ $$;
 grant execute on function pg_temp.login(text, text, int) to authenticated;
 
 -- Seed ----------------------------------------------------------------------
-select is((select count(*)::int from public.platform_permissions), 12, 'the grid has 12 permissions');
+select is((select count(*)::int from public.platform_permissions), 13, 'the grid has 13 permissions');
 select set_eq($$select key from public.platform_roles where is_system$$,
   array['superadmin','accountant','support','onboarding','operations','developer','auditor'],
   'the 7 built-in roles are seeded');
