@@ -35,6 +35,17 @@ export function Sheet({ title, close, closeLabel, children, wide = false, info =
     return () => prev?.focus();
   }, []);
 
+  // Keep Tab inside the sheet: from the last control it wraps to the first, and the other way round.
+  const trap = (e: React.KeyboardEvent) => {
+    const items = Array.from(ref.current?.querySelectorAll<HTMLElement>("a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [role=listbox], [tabindex]:not([tabindex='-1'])") ?? []).filter((el) => el.offsetParent !== null);
+    if (items.length === 0) return;
+    const first = items[0], last = items[items.length - 1];
+    const active = document.activeElement;
+    if (!ref.current?.contains(active)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+  };
+
   const finish = () => { if (!finished.current) { finished.current = true; close(); } };
   const dismiss = () => {
     if (closing || busy) return;   // while saving, nothing closes the sheet
@@ -51,7 +62,7 @@ export function Sheet({ title, close, closeLabel, children, wide = false, info =
 
   return (
     <div className="kami-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center md:p-6" onClick={info ? dismiss : undefined}
-      data-closing={closing || undefined} onKeyDown={(e) => { if (e.key === "Escape") dismiss(); }}>
+      data-closing={closing || undefined} onKeyDown={(e) => { if (e.key === "Escape") dismiss(); else if (e.key === "Tab") trap(e); }}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
         data-closing={closing || undefined} onAnimationEnd={(e) => { if (closing && e.target === e.currentTarget) finish(); }}
         className={`kami-sheet flex max-h-[92dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-[24px] bg-(--k-card) p-5 text-(--k-text) shadow-xl ${wide ? "md:max-w-[560px]" : "md:max-w-[480px]"} md:rounded-[24px]`}>
