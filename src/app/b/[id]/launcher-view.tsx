@@ -34,9 +34,11 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
   // Phone layout (2 columns, 3 columns or list), remembered for this person on this device.
   type View = "2" | "3" | "list";
   const [view, setView] = useState<View>("3");
+  const [ready, setReady] = useState(false);   // the saved layout is read after the first paint; hide the grid on phones until then so it does not jump
   const storeKey = `kami-apps-view-${data.userId}`;
   useEffect(() => {
     try { const v = localStorage.getItem(storeKey); if (v === "2" || v === "3" || v === "list") setView(v); } catch { /* storage blocked: keep the default */ }
+    setReady(true);
   }, [storeKey]);
   const pick = (v: View) => { setView(v); try { localStorage.setItem(storeKey, v); } catch { /* ignore */ } };
   const { phase, isOwner } = data;
@@ -117,7 +119,7 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
               ))}
             </div>
           </div>
-          <ul className={`grid grid-flow-dense gap-3 md:grid-cols-4 md:gap-4 ${view === "3" ? "grid-cols-3" : view === "2" ? "grid-cols-2" : "grid-cols-1"}`}>
+          <ul className={`grid grid-flow-dense gap-3 md:grid-cols-4 md:gap-4 ${ready ? "" : "max-md:invisible"} ${view === "3" ? "grid-cols-3" : view === "2" ? "grid-cols-2" : "grid-cols-1"}`}>
             {work.map((a) => tile(a, viewOnly))}
             {showManage && tile(manageApp, false, `/b/${data.businessId}/manage`, [t.manage, t.manageSub])}
           </ul>
