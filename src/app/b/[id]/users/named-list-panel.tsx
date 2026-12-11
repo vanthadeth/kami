@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../../../login/strings";
 import { createDepartment, deleteDepartment, deletePosition, renameDepartment } from "./actions";
-import { Sheet, btn, field, focus } from "./invite-ui";
+import { Sheet, SheetCancel, btn, field, focus } from "./invite-ui";
 import { USERS_STRINGS } from "./users-strings";
 
 export type ListKind = "department" | "position";
@@ -32,7 +32,7 @@ export function NameDialog({ lang, businessId, kind, item, close }: { lang: Lang
   };
 
   return (
-    <Sheet title={item ? t.renameTitle : t.addTitle} close={close} closeLabel={c.close}>
+    <Sheet title={item ? t.renameTitle : t.addTitle} close={close} closeLabel={c.close} busy={pending}>
       {pending && <ProgressBar />}
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.nameL}
@@ -42,7 +42,7 @@ export function NameDialog({ lang, businessId, kind, item, close }: { lang: Lang
         {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={pending} aria-busy={pending} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{pending && <Spinner />}{item ? t.saveName : t.add}</button>
-          <button type="button" onClick={close} disabled={pending} className={`${btn} border border-(--k-line) text-(--k-text)`}>{c.cancel}</button>
+          <SheetCancel label={c.cancel} disabled={pending} className={`${btn} border border-(--k-line) text-(--k-text)`} />
         </div>
       </form>
     </Sheet>
@@ -66,7 +66,7 @@ export function DeleteDialog({ lang, businessId, kind, item, close }: { lang: La
   };
 
   return (
-    <Sheet title={t.delQ(item.name)} close={close} closeLabel={c.close}>
+    <Sheet title={t.delQ(item.name)} close={close} closeLabel={c.close} busy={pending}>
       {pending && <ProgressBar />}
       <p className="text-[15px] leading-[22px]">{blocked ? t.delBlocked(item.count) : t.delSub}</p>
       {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
@@ -74,7 +74,7 @@ export function DeleteDialog({ lang, businessId, kind, item, close }: { lang: La
         {!blocked && (
           <button type="button" disabled={pending} aria-busy={pending} onClick={remove} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#B42318] px-5 text-base font-bold text-white disabled:cursor-progress ${focus}`}>{pending && <Spinner />}{t.delYes}</button>
         )}
-        <button type="button" onClick={close} disabled={pending} className={`${btn} ${blocked ? "flex-1 bg-(--k-btn) text-(--k-btn-text)" : "border border-(--k-line) text-(--k-text)"}`}>{blocked ? c.close : c.cancel}</button>
+        <SheetCancel label={blocked ? c.close : c.cancel} disabled={pending} className={`${btn} ${blocked ? "flex-1 bg-(--k-btn) text-(--k-btn-text)" : "border border-(--k-line) text-(--k-text)"}`} />
       </div>
     </Sheet>
   );

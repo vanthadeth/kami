@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
 import { Select } from "@/components/select";
@@ -17,7 +17,15 @@ export const btn = `flex h-12 items-center justify-center gap-2 rounded-xl px-5 
 // A bottom sheet: slides up from the bottom on phones (pops in centred on wider screens) and
 // slides back down when closed with its X button or Escape. The backdrop is dark; a tap on it only
 // closes information-only sheets (`info`). Forms and decisions ignore it so nothing is lost by accident.
-export function Sheet({ title, close, closeLabel, children, wide = false, info = false }: { title: string; close: () => void; closeLabel: string; children: React.ReactNode; wide?: boolean; info?: boolean }) {
+// Buttons inside a sheet (Cancel) use this so they slide the sheet away like the X does.
+const SheetClose = createContext<() => void>(() => {});
+export const useSheetClose = () => useContext(SheetClose);
+export function SheetCancel({ label, disabled, className }: { label: string; disabled?: boolean; className: string }) {
+  const dismiss = useSheetClose();
+  return <button type="button" onClick={dismiss} disabled={disabled} className={className}>{label}</button>;
+}
+
+export function Sheet({ title, close, closeLabel, children, wide = false, info = false, busy = false }: { title: string; close: () => void; closeLabel: string; children: React.ReactNode; wide?: boolean; info?: boolean; busy?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [closing, setClosing] = useState(false);
   const finished = useRef(false);
@@ -29,7 +37,7 @@ export function Sheet({ title, close, closeLabel, children, wide = false, info =
 
   const finish = () => { if (!finished.current) { finished.current = true; close(); } };
   const dismiss = () => {
-    if (closing) return;
+    if (closing || busy) return;   // while saving, nothing closes the sheet
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
     setClosing(true);
   };
@@ -53,7 +61,7 @@ export function Sheet({ title, close, closeLabel, children, wide = false, info =
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
-        {children}
+        <SheetClose.Provider value={dismiss}>{children}</SheetClose.Provider>
       </div>
     </div>
   );
@@ -125,7 +133,7 @@ export function AddUserButton({ lang, businessId, roles, departments, positions 
         <span>{t.addUser}</span>
       </button>
       {open && (
-        <Sheet title={token ? t.linkReady : sent ? t.reqSent : t.addTitle} close={reset} closeLabel={t.close} info={Boolean(token || sent)}>
+        <Sheet title={token ? t.linkReady : sent ? t.reqSent : t.addTitle} close={reset} closeLabel={t.close} info={Boolean(token || sent)} busy={pending}>
           {token ? <LinkReady lang={lang} token={token} done={reset} />
           : sent ? (
             <>
@@ -166,7 +174,7 @@ export function AddUserButton({ lang, businessId, roles, departments, positions 
               <div className="flex flex-wrap gap-3">
                 {pending && <ProgressBar />}
                 <button type="submit" disabled={pending} aria-busy={pending} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{pending && <Spinner />}{pending ? t.sending : method === "link" ? t.createLink : t.sendReq}</button>
-                <button type="button" onClick={reset} disabled={pending} className={`${btn} border border-(--k-line) text-(--k-text)`}>{t.cancel}</button>
+                <SheetCancel label={t.cancel} disabled={pending} className={`${btn} border border-(--k-line) text-(--k-text)`} />
               </div>
             </form>
           )}
