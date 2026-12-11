@@ -49,7 +49,21 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
   const rest = matches.filter((c) => !c[2]);
   const cantNext = (step === 1 && !type) || (step === 2 && !name.trim()) || busy;
 
-  function goStep(n: number) { setStep(n); setCurOpen(false); setError(null); }
+  // Each step is a browser history entry, so the phone's Back button goes to the previous step instead of leaving the wizard.
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const n = (e.state as { kamiWiz?: number } | null)?.kamiWiz;
+      setStep(typeof n === "number" ? n : 1); setCurOpen(false); setError(null);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  function goStep(n: number) {
+    if (n === step) return;
+    if (n > step) history.pushState({ ...history.state, kamiWiz: n }, "");
+    else history.go(n - step);   // popstate sets the step
+    setStep(n); setCurOpen(false); setError(null);
+  }
 
   async function next() {
     if (cantNext) return;
