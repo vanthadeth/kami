@@ -237,6 +237,7 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
           </div>
         )}
 
+        {cantNext && !busy && (step === 1 || step === 2) && <p id="wiz-need" className="text-sm text-(--k-muted)">{step === 1 ? t.needType : t.needName}</p>}
         <div className="flex gap-3">
           {step === 1 ? (
             <PendingLink href="/" status={t.opening} iconAt="end" className={`flex h-14 items-center justify-center gap-2 rounded-2xl border border-(--k-field) px-5 text-base font-semibold ${focus}`}><span>{t.cancel}</span></PendingLink>
@@ -247,7 +248,7 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
             </button>
           )}
           <button type="button" onClick={next} disabled={cantNext}
-            className={`flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-(--k-btn) text-base font-semibold text-(--k-btn-text) ${busy ? "cursor-progress opacity-85" : "disabled:opacity-50"} ${focus}`} aria-busy={busy}>
+            className={`flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-(--k-btn) text-base font-semibold text-(--k-btn-text) ${busy ? "cursor-progress opacity-85" : "disabled:opacity-50"} ${focus}`} aria-busy={busy} aria-describedby={cantNext && !busy ? "wiz-need" : undefined}>
             {busy && <Spinner />}
             <span>{step === 4 ? (busy ? t.creating : t.startTrial) : t.next}</span>
             {step < 4 && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>}
