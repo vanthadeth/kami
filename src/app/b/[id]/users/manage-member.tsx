@@ -141,7 +141,7 @@ function ManageDialog({ lang, businessId, member, roles, departments, positions,
   };
 
   return (
-    <Sheet title={t.mTitle} close={done} closeLabel={t.close} wide>
+    <Sheet title={t.mTitle} close={done} closeLabel={t.close} wide busy={pending}>
       {pending && <ProgressBar />}
       <div className="flex items-center gap-3 rounded-2xl bg-(--k-bg) p-3">
         <span aria-hidden="true" style={{ background: logoColor(member.name || member.userId) }} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[15px] font-bold text-[#0B1F33]">{initials(member.name) || "?"}</span>

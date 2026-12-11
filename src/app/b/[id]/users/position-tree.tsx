@@ -6,7 +6,7 @@ import { Select } from "@/components/select";
 import { ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../../../login/strings";
 import { createPosition, updatePosition } from "./actions";
-import { Sheet, btn, field, focus } from "./invite-ui";
+import { Sheet, SheetCancel, btn, field, focus } from "./invite-ui";
 import { DeleteDialog, NameDialog, type ListItem } from "./named-list-panel";
 import { USERS_STRINGS } from "./users-strings";
 
@@ -136,7 +136,7 @@ function PositionDialog({ lang, businessId, departments, item, defaultDept, clos
   };
 
   return (
-    <Sheet title={item ? t.editTitle : t.addTitle} close={close} closeLabel={c.close}>
+    <Sheet title={item ? t.editTitle : t.addTitle} close={close} closeLabel={c.close} busy={pending}>
       {pending && <ProgressBar />}
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.nameL}
@@ -152,7 +152,7 @@ function PositionDialog({ lang, businessId, departments, item, defaultDept, clos
         {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={pending} aria-busy={pending} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{pending && <Spinner />}{item ? t.save : t.add}</button>
-          <button type="button" onClick={close} disabled={pending} className={`${btn} border border-(--k-line) text-(--k-text)`}>{c.cancel}</button>
+          <SheetCancel label={c.cancel} disabled={pending} className={`${btn} border border-(--k-line) text-(--k-text)`} />
         </div>
       </form>
     </Sheet>
