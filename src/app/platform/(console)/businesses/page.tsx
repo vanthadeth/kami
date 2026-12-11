@@ -24,12 +24,12 @@ export default async function Businesses() {
 
   return (
     <main className="kami-enter mx-auto max-w-3xl px-4 py-8">
-      <PendingLink href={"/platform"} status="Opening, please wait." iconAt="end" className="inline-flex items-center gap-1.5 text-sm text-[#4A5D70] underline">← Console</PendingLink>
+      <PendingLink href={"/platform"} status="Opening, please wait." iconAt="end" className="inline-flex items-center gap-1.5 text-sm text-(--k-muted) underline">← Console</PendingLink>
       <h1 className="mt-2 text-3xl font-bold">Businesses</h1>
       {!canView ? (
-        <p className="mt-4 rounded-xl bg-white p-4 text-[#4A5D70]">Your role cannot see businesses.</p>
+        <p className="mt-4 rounded-xl bg-(--k-card) p-4 text-(--k-muted)">Your role cannot see businesses.</p>
       ) : !rows?.length ? (
-        <p className="mt-4 rounded-xl bg-white p-4 text-[#4A5D70]">No businesses yet. They appear here when people sign up and create one.</p>
+        <p className="mt-4 rounded-xl bg-(--k-card) p-4 text-(--k-muted)">No businesses yet. They appear here when people sign up and create one.</p>
       ) : (
         <ul className="mt-4 flex flex-col gap-2">
           {rows.map((b) => {
@@ -37,12 +37,12 @@ export default async function Businesses() {
             const s = Array.isArray(raw) ? raw[0] : raw;
             const plan = s ? (Array.isArray(s.plans) ? s.plans[0]?.name : s.plans?.name) : null;
             return (
-              <li key={b.id} className="rounded-xl bg-white p-4 shadow-sm">
+              <li key={b.id} className="rounded-xl bg-(--k-card) p-4 shadow-sm">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <PendingLink href={`/platform/businesses/${b.id}`} status="Opening, please wait." iconAt="end" className="inline-flex items-center gap-1.5 font-semibold underline">{b.name}</PendingLink>
-                  <span className="rounded-full bg-[#EEF3F8] px-3 py-1 text-xs font-semibold">{s ? STATUS[s.status] ?? s.status : "No plan"}</span>
+                  <span className="rounded-full bg-(--k-line2) px-3 py-1 text-xs font-semibold">{s ? STATUS[s.status] ?? s.status : "No plan"}</span>
                 </div>
-                <p className="mt-1 text-sm text-[#4A5D70]">
+                <p className="mt-1 text-sm text-(--k-muted)">
                   {plan ?? "No plan"} · created {day(b.created_at)}
                   {s?.status === "trialing" && ` · trial ends ${day(s.trial_ends_at)}`}
                 </p>
