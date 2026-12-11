@@ -51,7 +51,6 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
 
   const bannerText = phase === "ending" ? t.bEnding(data.daysLeft) : phase === "grace" ? t.bGrace(data.daysLeft) : phase === "readonly" ? t.bRO : phase === "paused" ? t.bPaused : "";
   const chipText = t.chips[phase](data.daysLeft);
-  const initialsOf = data.businessName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => Array.from(w)[0]).join("").toUpperCase();
 
   const few = work.length + (showManage ? 1 : 0) <= 3;
   const tile = (a: AppDef, showViewOnly: boolean, href = `/b/${data.businessId}/${a.key}`, label?: [string, string]) => {
@@ -83,7 +82,6 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
     <div className="kami-enter flex flex-col gap-6 md:gap-8">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pr-14 md:pr-16">
         <div className="flex min-w-0 items-center gap-3.5">
-          <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#0F2A44] text-base font-bold text-white">{initialsOf}</span>
           <div className="flex min-w-0 flex-col gap-0.5">
             <h1 className="text-2xl font-bold leading-8 md:text-[30px] md:leading-9">{t.title}</h1>
             <p className="truncate text-[15px] text-(--k-muted)">{data.roleText} · {data.businessName}</p>
