@@ -11,7 +11,7 @@ const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:o
 export default async function ManageBusiness({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const c = await loadBusiness(id);
-  const apps = APPS.filter((a) => a.group === "admin" && canOpen(c.access, a.key));
+  const apps = APPS.filter((a) => a.group === "admin" && !a.unbuilt && canOpen(c.access, a.key));
   if (apps.length === 0) notFound();
   const t = LAUNCH_STRINGS[c.lang];
   const box = (p: number) => ({ background: `var(--k-app${p}-bg)`, color: `var(--k-app${p}-fg)` });
