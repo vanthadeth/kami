@@ -68,7 +68,7 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
     window.addEventListener("popstate", stay);
     return () => window.removeEventListener("popstate", stay);
   }, []);
-  const { phase, isOwner } = data;
+  const { phase } = data;
   const tone = TONE[phase];
   const viewOnly = phase === "readonly" || phase === "paused";
   const nameOf = (a: AppDef) => (lang === "km" ? a.km : a.en);
@@ -78,7 +78,6 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
   const manageApp: AppDef = { key: "manage", group: "admin", palette: 2, icon: "M3 7h18v13H3z M8 7V4h8v3 M3 13h18", en: [t.manage, t.manageSub], km: [t.manage, t.manageSub] };
   const showManage = data.apps.some((a) => a.group === "admin");
 
-  const bannerText = phase === "ending" ? t.bEnding(data.daysLeft) : phase === "grace" ? t.bGrace(data.daysLeft) : phase === "readonly" ? t.bRO : phase === "paused" ? t.bPaused : "";
   const chipText = t.chips[phase](data.daysLeft);
 
   // Wide layout: Sales is the big 2x2 tile and the others fill the cells beside it with no gaps.
@@ -114,7 +113,7 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
     );
   };
 
-  const footBtn = "flex min-h-12 items-center justify-center gap-2.5 rounded-[14px] border border-(--k-line2) bg-(--k-card) px-5 text-[15px] font-semibold hover:bg-(--k-hover)";
+  const footBtn = "flex min-h-12 items-center justify-center gap-2.5 rounded-[14px] border bg-(--k-card) px-5 text-[15px] font-semibold hover:bg-(--k-hover)";
 
   return (
     <div onClickCapture={lockOnTap} data-busy={busy || undefined} className={`kami-enter flex flex-col gap-6 md:gap-8 ${busy ? "[&_a:not([data-pending])]:pointer-events-none [&_a:not([data-pending])]:opacity-50 [&_button:not([aria-busy=true])]:pointer-events-none [&_button:not([aria-busy=true])]:opacity-50" : ""}`}>
@@ -132,12 +131,6 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
         </PendingLink>
       </div>
 
-      {bannerText && (
-        <div role="status" style={{ background: tone[0], color: tone[1] }} className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-[14px] px-4 py-3.5 text-[15px] font-semibold leading-[22px]">
-          <span className="flex-1 basis-60">{bannerText}</span>
-          {isOwner && phase !== "paused" && <PendingLink href={`/b/${data.businessId}/subscription`} status={t.opening} iconAt="end" className={`flex min-h-11 items-center gap-2 rounded-lg underline ${focus}`}>{t.seePlans}</PendingLink>}
-        </div>
-      )}
 
       {work.length === 0 && !showManage ? (
         <div role="status" className="flex flex-col items-center gap-1 py-8 text-center">
@@ -165,8 +158,8 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
       <div className="flex flex-col gap-3 border-t border-(--k-line2) pt-5 md:flex-row md:justify-between">
         <PendingLink href="/" status={t.opening}
           icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 21V5l8-2v18M12 9h8v12M4 21h16M8 8h1M8 12h1M8 16h1M16 13h1M16 17h1" /></svg>}
-          className={`${footBtn} ${focus}`}>{t.chooseBiz}</PendingLink>
-        <SignOutButton label={t.signOut} formClassName="flex" className={`${footBtn} flex-1 text-(--k-danger) ${focus}`} />
+          className={`${footBtn} border-(--k-line2) ${focus}`}>{t.chooseBiz}</PendingLink>
+        <SignOutButton label={t.signOut} formClassName="flex" className={`${footBtn} flex-1 border-(--k-danger) text-(--k-danger) ${focus}`} />
       </div>
     </div>
   );
