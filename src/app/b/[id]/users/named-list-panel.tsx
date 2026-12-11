@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { localizeError } from "@/lib/errors";
 import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../../../login/strings";
@@ -27,7 +28,7 @@ export function NameDialog({ lang, businessId, kind, item, close }: { lang: Lang
     setErr("");
     start(async () => {
       const r = item ? await renameDepartment(businessId, item.id, name) : await createDepartment(businessId, name);
-      if ("error" in r) setErr(r.error); else { router.refresh(); close(); }
+      if ("error" in r) setErr(localizeError(r.error, lang)); else { router.refresh(); close(); }
     });
   };
 
@@ -61,7 +62,7 @@ export function DeleteDialog({ lang, businessId, kind, item, close }: { lang: La
     setErr("");
     start(async () => {
       const r = await REMOVE[kind](businessId, item.id);
-      if ("error" in r) setErr(r.error); else { router.refresh(); close(); }
+      if ("error" in r) setErr(localizeError(r.error, lang)); else { router.refresh(); close(); }
     });
   };
 
