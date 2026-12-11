@@ -80,7 +80,7 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
 
   return (
     <div className="kami-enter flex flex-col gap-6 md:gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pr-14 md:pr-16">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="flex min-w-0 items-center gap-3.5">
           <div className="flex min-w-0 flex-col gap-0.5">
             <h1 className="text-2xl font-bold leading-8 md:text-[30px] md:leading-9">{t.title}</h1>

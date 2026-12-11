@@ -1,4 +1,4 @@
-import { AccountMenuFor } from "../../app-header";
+import Image from "next/image";
 import { APPS, canOpen } from "@/lib/apps";
 import { loadBusiness } from "./context";
 import { LauncherView } from "./launcher-view";
@@ -11,10 +11,8 @@ export default async function BusinessHome({ params }: { params: Promise<{ id: s
 
   return (
     <main data-theme={c.theme} lang={c.lang} className="relative flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
-      <div className="absolute right-4 top-4 z-20 md:right-10 md:top-6">
-        <AccountMenuFor lang={c.lang} theme={c.theme} fullName={c.fullName} email={c.email} />
-      </div>
       <div className="mx-auto w-full max-w-[920px] flex-1 px-4 pb-6 pt-7 md:px-10 md:pb-12 md:pt-14">
+        <Image src="/icons/icon.svg" alt="KAMI" width={40} height={40} priority className="mb-5 md:mb-7" />
         <LauncherView
           lang={c.lang}
           data={{
