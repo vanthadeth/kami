@@ -204,10 +204,28 @@ export function InviteActions({ lang, businessId, invitationId, kind }: { lang: 
   const [err, setErr] = useState("");
   const [which, setWhich] = useState<"renew" | "revoke">("revoke");
   const small = `flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold disabled:opacity-60 ${focus}`;
+  // Revoke waits a few seconds so it can be undone; leaving the page sends it straight away.
+  const [undoing, setUndoing] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const send = () => {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    setErr(""); setWhich("revoke");
+    start(async () => { const r = await revokeInvite(businessId, invitationId); setUndoing(false); if ("error" in r) setErr(localizeError(r.error, lang)); else router.refresh(); });
+  };
+  const sendRef = useRef(send); sendRef.current = send;
+  useEffect(() => () => { if (timer.current) { clearTimeout(timer.current); void revokeInvite(businessId, invitationId); } }, [businessId, invitationId]);
+  const startRevoke = () => { setErr(""); setUndoing(true); timer.current = setTimeout(() => sendRef.current(), 5000); };
+  const undo = () => { if (timer.current) clearTimeout(timer.current); timer.current = null; setUndoing(false); };
 
   return (
     <>
       {pending && <ProgressBar />}
+      {undoing ? (
+        <div className="flex flex-wrap items-center gap-1" role="status">
+          <span className="px-3 text-sm font-semibold text-(--k-muted)">{t.revokedMsg}</span>
+          {pending ? <Spinner className="text-(--k-muted)" /> : <button type="button" onClick={undo} className={`${small} text-(--k-link)`}>{t.undo}</button>}
+        </div>
+      ) : (
       <div className="flex flex-wrap items-center">
         {kind === "link" && (
           <button type="button" disabled={pending} className={`${small} text-(--k-link)`}
@@ -216,8 +234,9 @@ export function InviteActions({ lang, businessId, invitationId, kind }: { lang: 
         )}
         <button type="button" disabled={pending} className={`${small} text-(--k-warn-text)`}
           aria-busy={pending && which === "revoke"}
-          onClick={() => { setErr(""); setWhich("revoke"); start(async () => { const r = await revokeInvite(businessId, invitationId); if ("error" in r) setErr(localizeError(r.error, lang)); else router.refresh(); }); }}>{pending && which === "revoke" && <Spinner />}{kind === "kami_id" ? t.cancelReq : t.revoke}</button>
+          onClick={startRevoke}>{pending && which === "revoke" && <Spinner />}{kind === "kami_id" ? t.cancelReq : t.revoke}</button>
       </div>
+      )}
       {err && <p role="alert" className="basis-full text-sm font-semibold text-(--k-warn-text)">{err}</p>}
       {token && (
         <Sheet title={t.linkReady} close={() => { setToken(""); router.refresh(); }} closeLabel={t.close} info>
