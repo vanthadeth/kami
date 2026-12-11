@@ -2,6 +2,7 @@
 
 import { PendingLink } from "@/components/pending-link";
 import { Spinner } from "@/components/ui";
+import { useEffect, useState } from "react";
 import { SignOutButton } from "@/components/signout-button";
 import type { AppDef } from "@/lib/apps";
 import type { SubPhase } from "@/lib/subscription";
@@ -24,12 +25,20 @@ function Icon({ d, size = 24 }: { d: string; size?: number }) {
 const iconBox = (p: number) => ({ background: `var(--k-app${p}-bg)`, color: `var(--k-app${p}-fg)` });
 
 export type LauncherData = {
-  businessId: string; businessName: string; roleText: string; isOwner: boolean;
+  businessId: string; userId: string; businessName: string; roleText: string; isOwner: boolean;
   phase: SubPhase; daysLeft: number; apps: AppDef[];
 };
 
 export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData }) {
   const t = LAUNCH_STRINGS[lang];
+  // Phone layout (2 columns, 3 columns or list), remembered for this person on this device.
+  type View = "2" | "3" | "list";
+  const [view, setView] = useState<View>("3");
+  const storeKey = `kami-apps-view-${data.userId}`;
+  useEffect(() => {
+    try { const v = localStorage.getItem(storeKey); if (v === "2" || v === "3" || v === "list") setView(v); } catch { /* storage blocked: keep the default */ }
+  }, [storeKey]);
+  const pick = (v: View) => { setView(v); try { localStorage.setItem(storeKey, v); } catch { /* ignore */ } };
   const { phase, isOwner } = data;
   const tone = TONE[phase];
   const viewOnly = phase === "readonly" || phase === "paused";
@@ -50,14 +59,17 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
     const box = (inner: React.ReactNode) => (
       <span aria-hidden="true" style={iconBox(a.palette)} className={`flex shrink-0 items-center justify-center rounded-[16px] ${big ? "h-12 w-12 md:h-16 md:w-16 md:rounded-[20px]" : "h-12 w-12"}`}>{inner}</span>
     );
+    const listRow = view === "list";
+    const wideRow = big && !listRow;   // phone: Sales is a full-width row tile
+    const rowStyle = listRow || wideRow;
     return (
-      <li key={a.key} className={`flex ${big ? "col-span-2 md:col-start-1 md:row-span-2" : few ? "md:col-span-2" : ""}`}>
+      <li key={a.key} className={`flex ${big ? "col-span-full md:col-span-2 md:col-start-1 md:row-span-2" : few ? "md:col-span-2" : ""}`}>
         <PendingLink href={href} status={t.opening}
           icon={box(<Icon d={a.icon} size={big ? 28 : 24} />)} pendingIcon={box(<Spinner />)}
-          className={`kami-card flex flex-1 rounded-[18px] border border-(--k-line2) bg-(--k-card) ${focus} ${big ? "min-h-[84px] flex-row items-center gap-3.5 p-4 text-left md:min-h-[280px] md:flex-col md:items-start md:justify-between md:p-[22px]" : "min-h-[132px] flex-col items-center justify-center gap-2.5 p-3.5 text-center"}`}>
-          <span className={`flex min-w-0 flex-col gap-0.5 ${big ? "" : "items-center"}`}>
+          className={`kami-card flex flex-1 rounded-[18px] border border-(--k-line2) bg-(--k-card) ${focus} ${big ? "md:min-h-[280px] md:flex-col md:items-start md:justify-between md:p-[22px] md:text-left" : "md:min-h-[132px] md:flex-col md:items-center md:justify-center md:gap-2.5 md:p-3.5 md:text-center"} ${rowStyle ? `${listRow ? "min-h-14 p-2.5" : "min-h-[84px] p-4"} flex-row items-center gap-3.5 text-left` : "min-h-24 flex-col items-center justify-center gap-2 p-3 text-center"}`}>
+          <span className={`flex min-w-0 flex-col gap-0.5 ${big ? "" : "md:items-center"} ${rowStyle ? "" : "items-center"}`}>
             <span className={`font-bold ${big ? "text-lg md:text-[22px]" : "text-[15px]"}`}>{(label ?? nameOf(a))[0]}</span>
-            <span className={`leading-[18px] text-(--k-muted) ${big ? "text-sm md:text-[15px]" : "text-[13px]"}`}>{(label ?? nameOf(a))[1]}</span>
+            <span className={`leading-[18px] text-(--k-muted) ${big ? "text-sm md:text-[15px]" : "text-[13px]"} ${rowStyle ? "" : "max-md:hidden"}`}>{(label ?? nameOf(a))[1]}</span>
           </span>
           {showViewOnly && <span className="rounded-full bg-(--k-ro-bg) px-2 py-0.5 text-xs font-semibold text-(--k-ro-text)">{t.viewOnly}</span>}
         </PendingLink>
@@ -98,8 +110,16 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
         </div>
       ) : (
         <section aria-labelledby="apps-h" className="flex flex-col gap-3">
-          <h2 id="apps-h" className="text-[17px] font-bold">{t.yourApps}</h2>
-          <ul className="grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="apps-h" className="text-[17px] font-bold">{t.yourApps}</h2>
+            <div role="group" aria-label={t.layout} className="flex gap-0.5 rounded-xl border border-(--k-line2) bg-(--k-card) p-0.5 md:hidden">
+              {([["2", t.cols2, "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"], ["3", t.cols3, "M3 4h5v5H3zM9.5 4h5v5h-5zM16 4h5v5h-5zM3 11h5v5H3zM9.5 11h5v5h-5zM16 11h5v5h-5z"], ["list", t.list, "M4 6h16M4 12h16M4 18h16"]] as const).map(([v, label, d]) => (
+                <button key={v} type="button" onClick={() => pick(v)} aria-pressed={view === v} aria-label={label} title={label}
+                  className={`flex h-9 w-9 items-center justify-center rounded-[10px] ${view === v ? "bg-(--k-tint) text-(--k-link)" : "text-(--k-muted)"} ${focus}`}><Icon d={d} size={18} /></button>
+              ))}
+            </div>
+          </div>
+          <ul className={`grid grid-flow-dense gap-3 md:grid-cols-4 md:gap-4 ${view === "3" ? "grid-cols-3" : view === "2" ? "grid-cols-2" : "grid-cols-1"}`}>
             {work.map((a) => tile(a, viewOnly))}
             {showManage && tile(manageApp, false, `/b/${data.businessId}/manage`, [t.manage, t.manageSub])}
           </ul>

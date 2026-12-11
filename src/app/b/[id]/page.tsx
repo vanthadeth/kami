@@ -18,7 +18,7 @@ export default async function BusinessHome({ params }: { params: Promise<{ id: s
         <LauncherView
           lang={c.lang}
           data={{
-            businessId: id, businessName: c.businessName, roleText: c.roleText, isOwner: c.isOwner,
+            businessId: id, userId: c.userId, businessName: c.businessName, roleText: c.roleText, isOwner: c.isOwner,
             phase: c.sub.phase, daysLeft: c.sub.daysLeft, apps: APPS.filter((a) => canOpen(c.access, a.key)),
           }}
         />
