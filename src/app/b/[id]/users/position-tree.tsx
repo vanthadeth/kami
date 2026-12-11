@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { localizeError } from "@/lib/errors";
 import { useRouter } from "next/navigation";
 import { Select } from "@/components/select";
 import { ProgressBar, Spinner } from "@/components/ui";
@@ -131,7 +132,7 @@ function PositionDialog({ lang, businessId, departments, item, defaultDept, clos
     start(async () => {
       const input = { name, departmentId: dept, level: Number(level) };
       const r = item ? await updatePosition(businessId, item.id, input) : await createPosition(businessId, input);
-      if ("error" in r) setErr(r.error); else { router.refresh(); close(); }
+      if ("error" in r) setErr(localizeError(r.error, lang)); else { router.refresh(); close(); }
     });
   };
 

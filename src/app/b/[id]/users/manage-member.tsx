@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { localizeError } from "@/lib/errors";
 import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
 import { Select } from "@/components/select";
@@ -54,7 +55,7 @@ function ManageDialog({ lang, businessId, member, roles, departments, positions,
     setErr(""); setNote(""); setWhich(name);
     start(async () => {
       const r = await fn();
-      if ("error" in r) { setErr(r.error); undo?.(); } else after?.();
+      if ("error" in r) { setErr(localizeError(r.error, lang)); undo?.(); } else after?.();
     });
   };
 

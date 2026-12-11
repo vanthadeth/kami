@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, useTransition } from "react";
+import { localizeError } from "@/lib/errors";
 import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
 import { Select } from "@/components/select";
@@ -123,14 +124,14 @@ export function AddUserButton({ lang, businessId, roles, departments, positions 
       if (!pos.trim()) return setErr(t.errPos);
       start(async () => {
         const r = await createLinkInvite(businessId, { name, position: pos, department: dept, role });
-        if ("token" in r) setToken(r.token); else setErr("error" in r ? r.error : t.failed);
+        if ("token" in r) setToken(r.token); else setErr("error" in r ? localizeError(r.error, lang) : t.failed);
       });
     } else {
       const id = kamiId.trim().toUpperCase();
       if (!/^[A-Z0-9]{10}$/.test(id)) return setErr(t.errId);
       start(async () => {
         const r = await createKamiIdInvite(businessId, { kamiId: id, role });
-        if ("ok" in r) setSent(true); else setErr("error" in r ? r.error : t.failed);
+        if ("ok" in r) setSent(true); else setErr("error" in r ? localizeError(r.error, lang) : t.failed);
       });
     }
   };
@@ -211,11 +212,11 @@ export function InviteActions({ lang, businessId, invitationId, kind }: { lang: 
         {kind === "link" && (
           <button type="button" disabled={pending} className={`${small} text-(--k-link)`}
             aria-busy={pending && which === "renew"}
-            onClick={() => { setErr(""); setWhich("renew"); start(async () => { const r = await renewLink(businessId, invitationId); if ("token" in r) setToken(r.token); else setErr("error" in r ? r.error : t.failed); }); }}>{pending && which === "renew" && <Spinner />}{t.newLink}</button>
+            onClick={() => { setErr(""); setWhich("renew"); start(async () => { const r = await renewLink(businessId, invitationId); if ("token" in r) setToken(r.token); else setErr("error" in r ? localizeError(r.error, lang) : t.failed); }); }}>{pending && which === "renew" && <Spinner />}{t.newLink}</button>
         )}
         <button type="button" disabled={pending} className={`${small} text-(--k-warn-text)`}
           aria-busy={pending && which === "revoke"}
-          onClick={() => { setErr(""); setWhich("revoke"); start(async () => { const r = await revokeInvite(businessId, invitationId); if ("error" in r) setErr(r.error); else router.refresh(); }); }}>{pending && which === "revoke" && <Spinner />}{kind === "kami_id" ? t.cancelReq : t.revoke}</button>
+          onClick={() => { setErr(""); setWhich("revoke"); start(async () => { const r = await revokeInvite(businessId, invitationId); if ("error" in r) setErr(localizeError(r.error, lang)); else router.refresh(); }); }}>{pending && which === "revoke" && <Spinner />}{kind === "kami_id" ? t.cancelReq : t.revoke}</button>
       </div>
       {err && <p role="alert" className="basis-full text-sm font-semibold text-(--k-warn-text)">{err}</p>}
       {token && (

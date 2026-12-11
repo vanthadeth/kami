@@ -1,6 +1,7 @@
 "use client";
 
 import { PendingLink } from "@/components/pending-link";
+import { localizeError } from "@/lib/errors";
 import { useEffect, useRef, useState } from "react";
 import { BUSINESS_TYPES, CURRENCIES, TIME_ZONES } from "@/lib/business-options";
 import { ProgressBar, LiveStatus, Spinner } from "@/components/ui";
@@ -71,7 +72,7 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
     setBusy(true); setError(null);
     const res = await createBusiness({ name, type, timeZone: tz, currency });
     setBusy(false);
-    if ("error" in res) setError(res.error);
+    if ("error" in res) setError(localizeError(res.error, lang));
     else setDoneId(res.id);
   }
 

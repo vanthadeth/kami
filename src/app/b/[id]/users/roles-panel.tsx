@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { localizeError } from "@/lib/errors";
 import { ProgressBar, Spinner } from "@/components/ui";
 import { Select } from "@/components/select";
 import { useRouter } from "next/navigation";
@@ -48,7 +49,7 @@ export function RolesPanel({ lang, businessId, roles }: { lang: LangId; business
       const r = await setRolePermission(businessId, role.key, app, n);
       if ("error" in r) {
         setEdits((e) => ({ ...e, [role.key]: { ...e[role.key], [app]: cur } }));
-        setErr(r.error); setStatus("");
+        setErr(localizeError(r.error, lang)); setStatus("");
       } else setStatus(t.saved);
     });
   };
@@ -149,12 +150,12 @@ function RoleDialog({ lang, businessId, mode, role, roles, close, done }: {
     setErr("");
     start(async () => {
       const r = mode === "create" ? await createRole(businessId, { name, description: desc, from }) : await updateRole(businessId, role.key, { name, description: desc });
-      if ("error" in r) setErr(r.error); else done(mode === "create" ? r.key : undefined);
+      if ("error" in r) setErr(localizeError(r.error, lang)); else done(mode === "create" ? r.key : undefined);
     });
   };
   const remove = () => start(async () => {
     const r = await deleteRole(businessId, role.key);
-    if ("error" in r) { setErr(r.error); setConfirm(false); } else done("manager");
+    if ("error" in r) { setErr(localizeError(r.error, lang)); setConfirm(false); } else done("manager");
   });
 
   return (
