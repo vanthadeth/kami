@@ -28,6 +28,7 @@ body {
   color: var(--kami-navy);
   font-family: Inter, "Kantumruy Pro", system-ui, sans-serif;
 }
+body:has([data-theme="dark"]) { background: #0b1520; }   /* no light edge behind a dark page when it overscrolls */
 
 /* ---- Motion: small, fast, and switched off for people who ask for less motion ---- */
 @keyframes kami-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
