@@ -2,6 +2,7 @@
 
 import { PendingLink } from "@/components/pending-link";
 import { Spinner } from "@/components/ui";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SignOutButton } from "@/components/signout-button";
 import type { AppDef } from "@/lib/apps";
@@ -41,6 +42,32 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
     setReady(true);
   }, [storeKey]);
   const pick = (v: View) => { setView(v); try { localStorage.setItem(storeKey, v); } catch { /* ignore */ } };
+  // One tap locks the whole page: every other link and button is blocked and dimmed until the next page opens.
+  const pathname = usePathname();
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setBusy(false), [pathname]);
+  useEffect(() => {
+    if (!busy) return;
+    const id = setTimeout(() => setBusy(false), 20000);   // safety net if the network drops
+    return () => clearTimeout(id);
+  }, [busy]);
+  function lockOnTap(e: React.MouseEvent<HTMLElement>) {
+    const el = (e.target as HTMLElement).closest("a[href], button");
+    if (!el || !e.currentTarget.contains(el)) return;
+    if (busy) { e.preventDefault(); e.stopPropagation(); return; }
+    const isNav = el.tagName === "A" || (el as HTMLButtonElement).type === "submit";
+    if (isNav && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) {
+      if (el.tagName === "A" && new URL((el as HTMLAnchorElement).href, location.href).pathname === location.pathname) return;
+      setBusy(true);
+    }
+  }
+  // This page is the base of the app: the browser's Back button stays here.
+  useEffect(() => {
+    history.pushState(history.state, "", location.href);
+    const stay = () => history.pushState(history.state, "", location.href);
+    window.addEventListener("popstate", stay);
+    return () => window.removeEventListener("popstate", stay);
+  }, []);
   const { phase, isOwner } = data;
   const tone = TONE[phase];
   const viewOnly = phase === "readonly" || phase === "paused";
@@ -90,7 +117,7 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
   const footBtn = "flex min-h-12 items-center justify-center gap-2.5 rounded-[14px] border border-(--k-line2) bg-(--k-card) px-5 text-[15px] font-semibold hover:bg-(--k-hover)";
 
   return (
-    <div className="kami-enter flex flex-col gap-6 md:gap-8">
+    <div onClickCapture={lockOnTap} data-busy={busy || undefined} className={`kami-enter flex flex-col gap-6 md:gap-8 ${busy ? "[&_a:not([data-pending])]:pointer-events-none [&_a:not([data-pending])]:opacity-50 [&_button:not([aria-busy=true])]:pointer-events-none [&_button:not([aria-busy=true])]:opacity-50" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="flex min-w-0 items-center gap-3.5">
           <div className="flex min-w-0 flex-col gap-0.5">
