@@ -4,7 +4,8 @@ import { signInWithGoogle } from "./actions";
 import { GoogleButton } from "./google-button";
 import { SoonButton } from "./soon-button";
 import { LoginControls } from "./login-controls";
-import { LANG_COOKIE, STRINGS, THEME_COOKIE, parseLang, parseTheme } from "./strings";
+import { pageStrings } from "@/lib/i18n";
+import { LANG_COOKIE, SIGNIN_EN, SIGNIN_SHARED, THEME_COOKIE, parseLang, parseTheme } from "./strings";
 
 export default async function LoginPage({
   searchParams,
@@ -15,7 +16,7 @@ export default async function LoginPage({
   const jar = await cookies();
   const lang = parseLang(jar.get(LANG_COOKIE)?.value);
   const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
-  const t = STRINGS[lang];
+  const t = await pageStrings("signin", SIGNIN_EN, lang, SIGNIN_SHARED);
   return (
     <main data-theme={theme} lang={lang} className="relative flex min-h-dvh flex-col gap-5 bg-(--k-bg) p-5 text-(--k-text) md:flex-row md:gap-0 md:p-0">
       {/* Buttons sit straight on the page so they stay pinned to the top right at every width. */}
