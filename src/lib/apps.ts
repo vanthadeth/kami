@@ -9,9 +9,11 @@ export type AppDef = {
   palette: 0 | 1 | 2;
   icon: string;
   unbuilt?: boolean;   // not built yet: kept for permissions, hidden from the tiles
+  everyone?: boolean;  // open to every active member, with no role setting (the Me app)
 };
 
 export const APPS: AppDef[] = [
+  { key: "me", group: "work", palette: 1, everyone: true, icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" },
   { key: "contacts", group: "work", palette: 0, icon: "M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M8.5 17.5a3.5 3.5 0 0 1 7 0" },
   { key: "sales", group: "work", palette: 1, icon: "M6 2h12v20l-3-2-3 2-3-2-3 2z M9 7h6 M9 11h6 M9 15h4" },
   { key: "inventory", group: "work", palette: 2, icon: "M21 8l-9-5-9 5 9 5 9-5z M3 8v8l9 5 9-5V8 M12 13v8" },
@@ -23,6 +25,7 @@ export const APPS: AppDef[] = [
 ];
 
 export const APPS_EN = {
+  me_name: "Me", me_desc: "Check in, leave, KPIs and letters",
   contacts_name: "Contacts", contacts_desc: "Customers and suppliers",
   sales_name: "Sales", sales_desc: "Orders and receipts",
   inventory_name: "Inventory", inventory_desc: "Products and stock",
@@ -41,7 +44,9 @@ export function appLabel(a: { key: string }, text: Record<string, string>): [str
 export type AppAccess = Record<string, { view: string; create: string; edit: string; del: string }>;
 
 // An app shows in the launcher, and its page opens, when View is anything but None.
+// The Me app is open to everyone who is an active member.
 export function canOpen(access: AppAccess, key: string) {
+  if (APPS.some((a) => a.key === key && a.everyone)) return true;
   const v = access[key]?.view;
   return !!v && v !== "none";
 }
