@@ -2,10 +2,10 @@
 
 import { usePathname } from "next/navigation";
 import { PendingLink } from "@/components/pending-link";
-import { useEffect, useRef, useState } from "react";
-import { useOutsideDismiss } from "@/components/use-outside-dismiss";
+import { useEffect } from "react";
 import { initials } from "./home-strings";
 import { focus } from "@/components/kit/styles";
+import { MenuPanel, useMenu } from "@/components/kit/menu";
 
 export type SwitcherBusiness = { id: string; name: string; roleText: string };
 
@@ -14,20 +14,12 @@ export type SwitcherBusiness = { id: string; name: string; roleText: string };
 export function BusinessSwitcher({
   businesses, currentId, labels,
 }: { businesses: SwitcherBusiness[]; currentId: string; labels: { switchBiz: string; yourBiz: string; allBiz: string; opening: string } }) {
-  const [open, setOpen] = useState(false);
-  const wrap = useRef<HTMLDivElement>(null);
+  const { open, setOpen, wrap } = useMenu();
   const current = businesses.find((b) => b.id === currentId);
   const pathname = usePathname();
   // The list stays open while the next business loads (its row shows a spinner), then closes.
   useEffect(() => setOpen(false), [pathname]);
 
-  useOutsideDismiss(open, wrap, () => setOpen(false));
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
 
   return (
     <div ref={wrap} className="relative min-w-0 flex-1">
@@ -37,8 +29,7 @@ export function BusinessSwitcher({
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-(--k-muted)"><path d="M6 9l6 6 6-6" /></svg>
       </button>
       {open && (
-        <div role="group" aria-label={labels.yourBiz}
-          className="kami-drop origin-top-left absolute left-0 top-[50px] z-30 flex w-[min(300px,calc(100vw-32px))] flex-col gap-0.5 rounded-[14px] border border-(--k-line) bg-(--k-card) p-1.5 shadow-[0_8px_24px_rgba(15,42,68,0.16)]">
+        <MenuPanel align="left" label={labels.yourBiz} className="top-[50px] z-30 w-[min(300px,calc(100vw-32px))]">
           {businesses.map((b) => {
             const selected = b.id === currentId;
             return (
@@ -59,7 +50,7 @@ export function BusinessSwitcher({
             icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>}>
             <span>{labels.allBiz}</span>
           </PendingLink>
-        </div>
+        </MenuPanel>
       )}
     </div>
   );

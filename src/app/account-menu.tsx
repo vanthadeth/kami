@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { PendingLink } from "@/components/pending-link";
 import { Select } from "@/components/select";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
-import { useOutsideDismiss } from "@/components/use-outside-dismiss";
 import { Flag } from "./login/provider-logos";
 import { LANG_COOKIE, THEME_COOKIE, type LangId, type LanguageOption } from "./login/strings";
 import { focus } from "@/components/kit/styles";
 import { Switch } from "@/components/kit/switch";
+import { MenuPanel, useMenu } from "@/components/kit/menu";
 
 export type MenuText = {
   account: string; openProfile: string; preferences: string; lightMode: string; darkMode: string; toLight: string; toDark: string;
@@ -97,19 +97,11 @@ function LanguageRow({ t, lang, languages, onBusy }: { t: MenuText; lang: LangId
 
 // The avatar button at the top right and the list it opens.
 export function AccountMenu({ lang, languages, theme, t, name, initials, kamiId }: { lang: LangId; languages: LanguageOption[]; theme: "light" | "dark"; t: MenuText; name: string; initials: string; kamiId: string }) {
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, wrap } = useMenu();
   const [langBusy, setLangBusy] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const wrap = useRef<HTMLDivElement>(null);
   const busy = langBusy || signingOut;
 
-  useOutsideDismiss(open, wrap, () => setOpen(false));
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
 
   return (
     <div ref={wrap} className="relative">
@@ -120,8 +112,7 @@ export function AccountMenu({ lang, languages, theme, t, name, initials, kamiId 
         {initials}
       </button>
       {open && (
-        <div role="group" aria-label={t.account}
-          className="kami-drop origin-top-right absolute right-0 top-[52px] z-30 flex w-64 flex-col gap-0.5 rounded-[14px] border border-(--k-line) bg-(--k-card) p-1.5 shadow-[0_8px_24px_rgba(15,42,68,0.16)]">
+        <MenuPanel align="right" label={t.account} className="top-[52px] z-30 w-64">
           <Header t={t} name={name} initials={initials} kamiId={kamiId} />
           <span className={heading}>{t.preferences}</span>
           <ThemeRow t={t} theme={theme} />
@@ -136,7 +127,7 @@ export function AccountMenu({ lang, languages, theme, t, name, initials, kamiId 
               {signingOut && <Spinner className="text-(--k-link)" />}
             </button>
           </form>
-        </div>
+        </MenuPanel>
       )}
     </div>
   );
