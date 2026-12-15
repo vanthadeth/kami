@@ -5,7 +5,7 @@ import { TranslationTabs } from "../tabs";
 import { PhraseRow, type PhraseData } from "./phrase-row";
 
 const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
-const FILTERS: [string, string][] = [["all", "All"], ["review", "Needs review"], ["missing", "Missing"]];
+const FILTERS: [string, string][] = [["all", "All"], ["review", "Needs review"], ["missing", "Missing"], ["suggestions", "Has suggestions"]];
 type Params = { lang?: string; group?: string; filter?: string; q?: string };
 
 // Phrases editor: pick a language and a page, filter, search, and edit the text.

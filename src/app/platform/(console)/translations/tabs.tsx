@@ -2,9 +2,9 @@ import { PendingLink } from "@/components/pending-link";
 
 const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
-// Tabs for the Translations section: Languages and Phrases (Suggestions comes later).
-export function TranslationTabs({ current }: { current: "languages" | "phrases" }) {
-  const tabs: [string, string, string][] = [["languages", "Languages", "/platform/translations"], ["phrases", "Phrases", "/platform/translations/phrases"]];
+// Tabs for the Translations section: Languages, Phrases and Suggestions.
+export function TranslationTabs({ current }: { current: "languages" | "phrases" | "suggestions" }) {
+  const tabs: [string, string, string][] = [["languages", "Languages", "/platform/translations"], ["phrases", "Phrases", "/platform/translations/phrases"], ["suggestions", "Suggestions", "/platform/translations/suggestions"]];
   return (
     <nav aria-label="Translations" className="mt-6 flex gap-1 border-b border-(--k-line2)">
       {tabs.map(([key, label, href]) => (
