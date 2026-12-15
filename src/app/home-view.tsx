@@ -1,6 +1,7 @@
 import { PendingLink } from "@/components/pending-link";
 import { AppHeader } from "./app-header";
-import { HOME_STRINGS, initials, logoColor } from "./home-strings";
+import { fill, plural } from "@/lib/fill";
+import { initials, logoColor, type HomeStrings } from "./home-strings";
 import { InviteButtons } from "./invite-requests";
 import type { LangId } from "./login/strings";
 
@@ -18,9 +19,10 @@ function Plus({ size, className = "" }: { size: number; className?: string }) {
 }
 
 export function HomeView({
-  lang, theme, businesses, requests, fullName, email,
-}: { lang: LangId; theme: "light" | "dark"; businesses: HomeBusiness[]; requests: HomeRequest[]; fullName: string; email: string }) {
-  const t = HOME_STRINGS[lang];
+  lang, theme, t, businesses, requests, fullName, email,
+}: { lang: LangId; t: HomeStrings; theme: "light" | "dark"; businesses: HomeBusiness[]; requests: HomeRequest[]; fullName: string; email: string }) {
+  const roleNames: Record<string, string> = t.roleNames;
+  const roles: Record<string, string> = t.roles;
   const firstName = fullName.split(/\s+/)[0] || email.split("@")[0] || t.there;
   const has = businesses.length > 0;
 
@@ -38,7 +40,7 @@ export function HomeView({
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-3.5">
               {requests.map((r) => (
                 <li key={r.id} className="flex flex-col gap-3 rounded-[18px] border border-(--k-link) bg-(--k-card) p-[18px]">
-                  <span className="text-base font-semibold leading-6">{t.inviteText(r.businessName, t.roleNames[r.roleKey] ?? r.roleName)}</span>
+                  <span className="text-base font-semibold leading-6">{fill(t.inviteText, { biz: r.businessName, role: roleNames[r.roleKey] ?? r.roleName })}</span>
                   <InviteButtons id={r.id} labels={{ accept: t.accept, decline: t.decline, failed: t.failed }} />
                 </li>
               ))}
@@ -48,8 +50,8 @@ export function HomeView({
         <section aria-labelledby="home-h" className="kami-enter flex flex-col gap-5">
           <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
             <div className="flex min-w-60 flex-1 flex-col gap-1">
-              <h1 id="home-h" className="text-[26px] font-bold leading-[34px]">{has ? t.chooseTitle : t.emptyTitle(firstName)}</h1>
-              <p className="text-[15px] leading-[22px] text-(--k-muted)">{has ? t.chooseSub(businesses.length) : t.emptySub}</p>
+              <h1 id="home-h" className="text-[26px] font-bold leading-[34px]">{has ? t.chooseTitle : fill(t.emptyTitle, { name: firstName })}</h1>
+              <p className="text-[15px] leading-[22px] text-(--k-muted)">{has ? fill(plural(businesses.length, t.chooseSub_one, t.chooseSub), { n: businesses.length }) : t.emptySub}</p>
             </div>
             {has && (
               <PendingLink href="/business/new" status={t.opening} icon={<Plus size={20} />}
@@ -69,7 +71,7 @@ export function HomeView({
                     <span aria-hidden="true" style={{ background: logoColor(b.name) }} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[15px] font-bold text-[#0B1F33]">{initials(b.name)}</span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate text-[17px] font-bold">{b.name}</span>
-                      <span className="text-[13px] text-(--k-muted)">{t.roles[b.role] ?? b.role}</span>
+                      <span className="text-[13px] text-(--k-muted)">{roles[b.role] ?? b.role}</span>
                     </span>
                     {b.isNew && <span className="rounded-full bg-(--k-tint) px-2 py-1 text-xs font-semibold text-(--k-link)">{t.newTag}</span>}
                   </PendingLink>

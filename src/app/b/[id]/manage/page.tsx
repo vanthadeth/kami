@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { Spinner } from "@/components/ui";
 import { APPS, canOpen } from "@/lib/apps";
 import { loadBusiness } from "../context";
-import { LAUNCH_STRINGS } from "../launcher-strings";
 
 const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
@@ -13,7 +12,7 @@ export default async function ManageBusiness({ params }: { params: Promise<{ id:
   const c = await loadBusiness(id);
   const apps = APPS.filter((a) => a.group === "admin" && !a.unbuilt && canOpen(c.access, a.key));
   if (apps.length === 0) notFound();
-  const t = LAUNCH_STRINGS[c.lang];
+  const t = c.t;
   const box = (p: number) => ({ background: `var(--k-app${p}-bg)`, color: `var(--k-app${p}-fg)` });
 
   return (

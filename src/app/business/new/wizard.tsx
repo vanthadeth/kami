@@ -9,7 +9,8 @@ import { Select } from "@/components/select";
 import { useOutsideDismiss } from "@/components/use-outside-dismiss";
 import type { LangId } from "../../login/strings";
 import { createBusiness } from "../actions";
-import { TYPE_ICONS, WIZARD_STRINGS } from "./wizard-strings";
+import { fill } from "@/lib/fill";
+import { TYPE_ICONS, type WizardStrings } from "./wizard-strings";
 
 const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 const field = "h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3.5 text-base text-(--k-text)";
@@ -20,8 +21,8 @@ const Lock = ({ size = 18 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
 );
 
-export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStart: string; trialEnd: string }) {
-  const t = WIZARD_STRINGS[lang];
+export function Wizard({ lang, t, trialStart, trialEnd }: { lang: LangId; t: WizardStrings; trialStart: string; trialEnd: string }) {
+  const typeNames: Record<string, string> = t.types;
   const [step, setStep] = useState(1);
   const [type, setType] = useState("");
   const [name, setName] = useState("");
@@ -80,8 +81,8 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
     return (
       <div role="status" className="kami-enter flex flex-col items-center gap-4 pt-8 text-center">
         <span aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-full bg-[#22C55E] text-[#0B1F33]"><Check size={32} /></span>
-        <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold leading-8 outline-none">{t.doneTitle(name.trim())}</h1>
-        <p className="text-[15px] text-(--k-muted)">{t.trialRange(trialStart, trialEnd)}</p>
+        <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold leading-8 outline-none">{fill(t.doneTitle, { n: name.trim() })}</h1>
+        <p className="text-[15px] text-(--k-muted)">{fill(t.trialRange, { a: trialStart, b: trialEnd })}</p>
         <div className="mt-2 flex w-full max-w-sm flex-col gap-3">
           <PendingLink href={`/b/${doneId}`} status={t.opening} iconAt="end" className={`flex h-[52px] items-center justify-center gap-2 rounded-2xl bg-(--k-btn) text-base font-semibold text-(--k-btn-text) ${focus}`}><span>{t.goBiz}</span></PendingLink>
           <PendingLink href="/" status={t.opening} iconAt="end" className={`flex h-[52px] items-center justify-center gap-2 rounded-2xl border border-(--k-field) text-base font-semibold ${focus}`}><span>{t.seeAll}</span></PendingLink>
@@ -91,7 +92,7 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
   }
 
   const review: [string, string, number, boolean][] = [
-    [t.typeLabel, type ? t.types[type] : "", 1, false],
+    [t.typeLabel, type ? typeNames[type] : "", 1, false],
     [t.nameLabel, name.trim(), 2, false],
     [t.tzLabel, TIME_ZONES.find((z) => z.id === tz)?.label ?? tz, 2, false],
     [t.curLabel, `${cur[0]} · ${cur[1]}`, 3, true],
@@ -104,7 +105,7 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
       <LiveStatus>{busy ? t.creating : error ?? ""}</LiveStatus>
       <div className="flex flex-col gap-1">
         <h1 className="text-[26px] font-bold leading-[34px]">{t.newTitle}</h1>
-        <p className="text-[15px] leading-[22px] text-(--k-muted)">{t.stepOf(step, t.stepLong[step - 1])}</p>
+        <p className="text-[15px] leading-[22px] text-(--k-muted)">{fill(t.stepOf, { n: step, l: t.stepLong[step - 1] })}</p>
       </div>
 
       <ol aria-label={t.progress} className="flex gap-2">
@@ -135,7 +136,7 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
                     <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] ${on ? "bg-[#00A8FF]" : "bg-(--k-line2)"}`}>
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={on ? "#0B1F33" : "currentColor"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={TYPE_ICONS[id]} /></svg>
                     </span>
-                    <span className="text-base font-semibold">{t.types[id]}</span>
+                    <span className="text-base font-semibold">{typeNames[id]}</span>
                   </button>
                 );
               })}
@@ -222,7 +223,7 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
                     <span className="break-words text-base font-semibold">{value}</span>
                     {locked && <span className="flex items-center gap-1 text-xs text-(--k-muted)"><Lock size={14} /><span>{t.lockedNote}</span></span>}
                   </div>
-                  <button type="button" onClick={() => goStep(to)} aria-label={t.editOf(label)} className={`min-h-11 rounded-lg px-3 text-[15px] font-semibold text-(--k-link) ${focus}`}>{t.edit}</button>
+                  <button type="button" onClick={() => goStep(to)} aria-label={fill(t.editOf, { x: label })} className={`min-h-11 rounded-lg px-3 text-[15px] font-semibold text-(--k-link) ${focus}`}>{t.edit}</button>
                 </li>
               ))}
             </ul>
@@ -230,7 +231,7 @@ export function Wizard({ lang, trialStart, trialEnd }: { lang: LangId; trialStar
               <Check size={20} />
               <div className="flex flex-col">
                 <span className="text-[15px] font-bold">{t.trialTitle}</span>
-                <span className="text-sm">{t.trialRange(trialStart, trialEnd)}</span>
+                <span className="text-sm">{fill(t.trialRange, { a: trialStart, b: trialEnd })}</span>
               </div>
             </div>
             {error && <p role="alert" className="text-sm font-semibold text-red-600">{error}</p>}

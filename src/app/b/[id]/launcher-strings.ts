@@ -1,38 +1,28 @@
-// Text for the app launcher and the app placeholder pages. The Khmer is a first draft.
-import type { LangId } from "../../login/strings";
+// Text for the app launcher and the app placeholder pages. English is the master text; other languages come from the database (group "launcher").
+export const LAUNCH_EN = {
+  roles: { owner: "Owner", manager: "Manager", staff: "Staff" },
+  allBiz: "All businesses", switchBiz: "Switch business", yourBiz: "Your businesses", opening: "Opening, please wait.",
+  title: "Choose an app", chooseBiz: "Choose another business", signOut: "Sign out", yourApps: "Your apps", layout: "App layout", cols2: "2 columns", cols3: "3 columns", list: "List", manage: "Manage business", manageSub: "Users, settings and subscription", viewOnly: "View only",
+  noApps: "No apps yet", noAppsSub: "Ask the owner to give you access to an app.",
+  chips: {
+    trial: "Free trial · {n} days left", ending: "Trial ends in {n} days",
+    grace: "Grace period · {n} days left", readonly: "Read-only", paid: "Plan active", paused: "Paused",
+  },
+  bEnding: "Your free trial ends in {n} days.", bGrace: "Your trial has ended. {n} days left before read-only.",
+  bRO: "This business is read-only. You can open apps to view and export, but not edit.",
+  bPaused: "This business is paused. Contact KAMI support to turn it back on.",
+  seePlans: "See plans",
+  allApps: "All apps", placeholder: "This app is not built yet.", soon: "Coming soon",
+};
 
-export const LAUNCH_STRINGS = {
-  en: {
-    roles: { owner: "Owner", manager: "Manager", staff: "Staff" } as Record<string, string>,
-    allBiz: "All businesses", switchBiz: "Switch business", yourBiz: "Your businesses", opening: "Opening, please wait.",
-    title: "Choose an app", chooseBiz: "Choose another business", signOut: "Sign out", yourApps: "Your apps", layout: "App layout", cols2: "2 columns", cols3: "3 columns", list: "List", manage: "Manage business", manageSub: "Users, settings and subscription", viewOnly: "View only",
-    noApps: "No apps yet", noAppsSub: "Ask the owner to give you access to an app.",
-    chips: {
-      trial: (n: number) => `Free trial · ${n} days left`, ending: (n: number) => `Trial ends in ${n} days`,
-      grace: (n: number) => `Grace period · ${n} days left`, readonly: () => "Read-only", paid: () => "Plan active", paused: () => "Paused",
-    },
-    bEnding: (n: number) => `Your free trial ends in ${n} days.`, bGrace: (n: number) => `Your trial has ended. ${n} days left before read-only.`,
-    bRO: "This business is read-only. You can open apps to view and export, but not edit.",
-    bPaused: "This business is paused. Contact KAMI support to turn it back on.",
-    seePlans: "See plans",
-    allApps: "All apps", placeholder: "This app is not built yet.", soon: "Coming soon",
-  },
-  km: {
-    roles: { owner: "ម្ចាស់", manager: "អ្នកគ្រប់គ្រង", staff: "បុគ្គលិក" } as Record<string, string>,
-    allBiz: "អាជីវកម្មទាំងអស់", switchBiz: "ប្តូរអាជីវកម្ម", yourBiz: "អាជីវកម្មរបស់អ្នក", opening: "កំពុងបើក សូមរង់ចាំ។",
-    title: "ជ្រើសរើសកម្មវិធី", chooseBiz: "ជ្រើសរើសអាជីវកម្មផ្សេង", signOut: "ចាកចេញ", yourApps: "កម្មវិធីរបស់អ្នក", layout: "ទម្រង់កម្មវិធី", cols2: "២ ជួរឈរ", cols3: "៣ ជួរឈរ", list: "បញ្ជី", manage: "គ្រប់គ្រងអាជីវកម្ម", manageSub: "អ្នកប្រើ ការកំណត់ និងការជាវ", viewOnly: "មើលតែប៉ុណ្ណោះ",
-    noApps: "មិនទាន់មានកម្មវិធីទេ", noAppsSub: "សុំម្ចាស់ឱ្យផ្តល់សិទ្ធិចូលប្រើកម្មវិធី។",
-    chips: {
-      trial: (n: number) => `សាកល្បងឥតគិតថ្លៃ · នៅសល់ ${n} ថ្ងៃ`, ending: (n: number) => `សាកល្បងបញ្ចប់ក្នុង ${n} ថ្ងៃ`,
-      grace: (n: number) => `រយៈពេលអនុគ្រោះ · នៅសល់ ${n} ថ្ងៃ`, readonly: () => "អានតែប៉ុណ្ណោះ", paid: () => "គម្រោងសកម្ម", paused: () => "ផ្អាក",
-    },
-    bEnding: (n: number) => `ការសាកល្បងរបស់អ្នកនឹងបញ្ចប់ក្នុង ${n} ថ្ងៃទៀត។`, bGrace: (n: number) => `ការសាកល្បងបានបញ្ចប់។ នៅសល់ ${n} ថ្ងៃ មុនពេលអានតែប៉ុណ្ណោះ។`,
-    bRO: "អាជីវកម្មនេះជាអានតែប៉ុណ្ណោះ។ អ្នកអាចបើកកម្មវិធីដើម្បីមើល និងនាំចេញ ប៉ុន្តែមិនអាចកែប្រែបានទេ។",
-    bPaused: "អាជីវកម្មនេះត្រូវបានផ្អាក។ សូមទាក់ទងជំនួយ KAMI ដើម្បីបើកវាឡើងវិញ។",
-    seePlans: "មើលគម្រោង",
-    allApps: "កម្មវិធីទាំងអស់", placeholder: "កម្មវិធីនេះមិនទាន់បានបង្កើតនៅឡើយ។", soon: "ឆាប់ៗនេះ",
-  },
-} satisfies Record<LangId, unknown>;
+export type LaunchStrings = typeof LAUNCH_EN;
+
+// Words this page shares with other pages, translated once in the Common group.
+export const LAUNCH_SHARED: Record<string, string> = {
+  roles_owner: "common.owner", roles_manager: "common.manager", roles_staff: "common.staff", opening: "common.opening",
+  signOut: "common.signOut", manage: "common.manageBusiness", chips_readonly: "common.readOnly", chips_paused: "common.paused",
+  bPaused: "common.businessPaused", seePlans: "common.seePlans", allApps: "common.allApps", soon: "common.comingSoon",
+};
 
 export const PALETTE = {
   light: [["#E3EAF1", "#0F2A44"], ["#DDF3FF", "#0069A8"], ["#DDF7E7", "#15803D"]],

@@ -1,12 +1,13 @@
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { AccountMenu } from "./account-menu";
-import { HOME_STRINGS, initials } from "./home-strings";
+import { pageStrings } from "@/lib/i18n";
+import { HOME_EN, HOME_SHARED, initials } from "./home-strings";
 import type { LangId } from "./login/strings";
 
 // The account menu on its own (floating avatar on pages without a top bar).
 export async function AccountMenuFor({ lang, theme, fullName, email }: { lang: LangId; theme: "light" | "dark"; fullName: string; email: string }) {
-  const t = HOME_STRINGS[lang];
+  const t = await pageStrings("home", HOME_EN, lang, HOME_SHARED);
   const supabase = await createClient();
   const { data: profile } = await supabase.from("user_profiles").select("kami_id, display_name").maybeSingle();
   const displayName = (profile?.display_name as string | null)?.trim() || fullName || email || t.there;
@@ -21,7 +22,7 @@ export async function AccountMenuFor({ lang, theme, fullName, email }: { lang: L
 
 // Top bar for signed-in pages: logo, and the account menu (KAMI ID, light/dark, language, sign out).
 export async function AppHeader({ lang, theme, fullName, email, center }: { lang: LangId; theme: "light" | "dark"; fullName: string; email: string; center?: React.ReactNode }) {
-  const t = HOME_STRINGS[lang];
+  const t = await pageStrings("home", HOME_EN, lang, HOME_SHARED);
   const supabase = await createClient();
   const { data: profile } = await supabase.from("user_profiles").select("kami_id, display_name").maybeSingle();   // RLS: only your own row
   const displayName = (profile?.display_name as string | null)?.trim() || fullName || email || t.there;
