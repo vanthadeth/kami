@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { LiveStatus, ProgressBar } from "@/components/ui";
 import { useRouter } from "next/navigation";
-import { useOutsideDismiss } from "@/components/use-outside-dismiss";
 import { Flag } from "./provider-logos";
 import { LANG_COOKIE, MAX_LANGUAGES_SHOWN, THEME_COOKIE, type LangId, type LanguageOption, type Strings } from "./strings";
+import { MenuPanel, useMenu } from "@/components/kit/menu";
 
 const YEAR = 60 * 60 * 24 * 365;
 
@@ -20,21 +20,10 @@ const iconBtn =
 export function LoginControls({ lang, languages, theme, t }: { lang: LangId; languages: LanguageOption[]; theme: "light" | "dark"; t: Strings }) {
   const router = useRouter();
   const [dark, setDark] = useState(theme === "dark");
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, wrap } = useMenu();
   // Switching language reloads the page text from the server: show the top bar until it arrives.
   const [switching, startSwitch] = useTransition();
-  const wrap = useRef<HTMLDivElement>(null);
 
-  // Close the list when you tap elsewhere or press Escape.
-  useOutsideDismiss(open, wrap, () => setOpen(false));
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
 
   function toggleTheme(e: React.MouseEvent<HTMLButtonElement>) {
     const next = dark ? "light" : "dark";
@@ -80,7 +69,7 @@ export function LoginControls({ lang, languages, theme, t }: { lang: LangId; lan
           </svg>
         </button>
         {open && (
-          <div role="group" aria-label={t.chooseLanguage} className="kami-drop origin-top-right absolute right-0 top-[52px] z-10 flex w-[220px] flex-col gap-0.5 rounded-[14px] border border-(--k-line) bg-(--k-card) p-1.5 shadow-[0_8px_24px_rgba(15,42,68,0.16)]">
+          <MenuPanel align="right" label={t.chooseLanguage} className="top-[52px] z-10 w-[220px]">
             {shown.map((l) => {
               const selected = l.id === lang;
               return (
@@ -109,7 +98,7 @@ export function LoginControls({ lang, languages, theme, t }: { lang: LangId; lan
                 </svg>
               </button>
             )}
-          </div>
+          </MenuPanel>
         )}
       </div>
     </div>
