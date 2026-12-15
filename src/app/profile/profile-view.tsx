@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { localizeError } from "@/lib/errors";
+import { useLocalizeError } from "@/lib/errors-context";
 import { useRouter } from "next/navigation";
 import { PendingLink } from "@/components/pending-link";
 import { Select } from "@/components/select";
@@ -20,6 +20,7 @@ export type ProfileData = {
 };
 
 export function ProfileView({ lang, t, data }: { lang: LangId; t: ProfileStrings; data: ProfileData }) {
+  const localize = useLocalizeError();
   const router = useRouter();
   const [saving, startSave] = useTransition();
   const [name, setName] = useState(data.name);
@@ -55,7 +56,7 @@ export function ProfileView({ lang, t, data }: { lang: LangId; t: ProfileStrings
     if (c.some((x) => x.phone.trim() && !/^\+?[0-9][0-9 ()-]{5,19}$/.test(x.phone.trim()))) return setMsg({ ok: false, text: t.badPhone });
     startSave(async () => {
       const r = await saveProfile({ name, gender, dob, dobVisible, e1Name: c[0].name, e1Rel: c[0].rel, e1Phone: c[0].phone, e2Name: c[1].name, e2Rel: c[1].rel, e2Phone: c[1].phone });
-      if ("error" in r) { setMsg({ ok: false, text: localizeError(r.error, lang) }); return; }
+      if ("error" in r) { setMsg({ ok: false, text: localize(r.error) }); return; }
       setMsg({ ok: true, text: t.saved });
       router.refresh();
     });

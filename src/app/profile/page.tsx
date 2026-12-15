@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "../app-header";
 import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../login/strings";
+import { ErrorsProvider } from "@/lib/errors-provider";
 import { pageStrings } from "@/lib/i18n";
 import { PROFILE_EN, PROFILE_SHARED } from "./profile-strings";
 import { ProfileView, type ProfileData } from "./profile-view";
@@ -29,7 +30,7 @@ export default async function ProfilePage() {
     <main data-theme={theme} lang={lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
       <AppHeader lang={lang} theme={theme} fullName={data.name} email={user.email ?? ""} />
       <div className="mx-auto w-full max-w-[720px] flex-1 px-4 pb-12 pt-6 md:px-10">
-        <ProfileView lang={lang} t={t} data={data} />
+        <ErrorsProvider lang={lang}><ProfileView lang={lang} t={t} data={data} /></ErrorsProvider>
       </div>
     </main>
   );

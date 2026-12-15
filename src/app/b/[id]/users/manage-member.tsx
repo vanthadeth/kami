@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { localizeError } from "@/lib/errors";
+import { useLocalizeError } from "@/lib/errors-context";
 import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
 import { Select } from "@/components/select";
@@ -35,6 +35,7 @@ export function ManageButton({ lang, t, businessId, member, roles, departments, 
 function ManageDialog({ lang, t, businessId, member, roles, departments, positions, basePerms, close }: {
   lang: LangId; t: UsersStrings; businessId: string; member: MemberRow; roles: RoleOption[]; departments: string[]; positions: PosOpt[]; basePerms: Record<string, Row>; close: () => void;
 }) {
+  const localize = useLocalizeError();
   const router = useRouter();
   const [tab, setTab] = useState<"details" | "access">("details");
   const [pos, setPos] = useState(member.jobTitle);
@@ -54,7 +55,7 @@ function ManageDialog({ lang, t, businessId, member, roles, departments, positio
     setErr(""); setNote(""); setWhich(name);
     start(async () => {
       const r = await fn();
-      if ("error" in r) { setErr(localizeError(r.error, lang)); undo?.(); } else after?.();
+      if ("error" in r) { setErr(localize(r.error)); undo?.(); } else after?.();
     });
   };
 
