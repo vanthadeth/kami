@@ -8,12 +8,13 @@ import { Select } from "@/components/select";
 import { initials, logoColor } from "../../../home-strings";
 import type { LangId } from "../../../login/strings";
 import { resetMemberPermissions, setMemberPermission, setMemberStatus, updateMember } from "./actions";
-import { Sheet, btn, type PosOpt, type RoleOption } from "./invite-ui";
+import { Sheet, type PosOpt, type RoleOption } from "./invite-ui";
 import { ACTIONS, ADMIN, NONE, RANK, WORK, type Row } from "./roles-panel";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
 import type { MemberRow } from "./users-view";
 import { field, focus } from "@/components/kit/styles";
+import { buttonClass } from "@/components/kit/button";
 
 const statusPill: Record<string, string> = {
   active: "bg-(--k-ok-bg) text-(--k-ok-text)", suspended: "bg-(--k-warn-bg) text-(--k-warn-text)", discharged: "bg-(--k-ro-bg) text-(--k-ro-text)",
@@ -199,7 +200,7 @@ function ManageDialog({ lang, t, businessId, member, roles, departments, positio
                   {t.roleDesc[role] && <span className="text-[13px] font-normal leading-[18px] text-(--k-muted)">{t.roleDesc[role]}</span>}
                 </label>
                 <p className="text-[13px] leading-[18px] text-(--k-muted)">{t.saveHint}</p>
-                <button type="submit" disabled={pending} aria-busy={pending && which === "save"} className={`${btn} bg-(--k-btn) text-(--k-btn-text)`}>
+                <button type="submit" disabled={pending} aria-busy={pending && which === "save"} className={`${buttonClass("primary")}`}>
                   {pending && which === "save" && <Spinner />}{t.save}
                 </button>
               </form>
