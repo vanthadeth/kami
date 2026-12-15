@@ -68,3 +68,13 @@ export async function translateNext(code: string, reason: string): Promise<Batch
   if (Number(left ?? 0) === 0) revalidatePath("/platform/translations");
   return { error: null, remaining: Number(left ?? 0), saved: out.length, kept: out.filter((o) => o.source === "english_copy").length };
 }
+
+// Save one phrase's text from the Phrases editor. Empty text removes it (English shows again).
+export async function savePhrase(lang: string, key: string, text: string): Promise<AddState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("platform_save_phrase", { p_lang: lang, p_key: key, p_text: text });
+  if (error) return { error: "You cannot save this, or the language is missing." };
+  revalidateTag(I18N_CACHE_TAG);   // pages read translations from a cache
+  revalidatePath("/platform/translations/phrases");
+  return { error: null };
+}
