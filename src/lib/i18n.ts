@@ -31,17 +31,23 @@ const loadGroups = unstable_cache(
   { revalidate: 300, tags: [I18N_CACHE_TAG] },
 );
 
+// Page text: strings, or lists and groups of strings (genders, months...).
+// Text the app fills in uses {name} placeholders: fill(t.title, { biz }).
+// Define English objects without "as const", so their types are plain strings.
+type Text = string | Text[] | { [k: string]: Text };
+
 /**
  * Returns the page's strings in `lang`.
- * `english` is the page's English strings object (flat, string values only).
- * `shared` maps a page key to its Common phrase, for words several pages share.
+ * `english` is the page's English strings object. Nested entries map to database keys
+ * joined with "_": genders.male -> "profile.genders_male", months[0] -> "profile.months_0".
+ * `shared` maps such a key (without the group) to its Common phrase, for shared words.
  */
-export async function pageStrings<T extends Flat>(
+export async function pageStrings<T extends object>(
   group: string,
   english: T,
   lang: string,
-  shared: Partial<Record<keyof T, string>> = {},
-): Promise<{ [K in keyof T]: string }> {
+  shared: Record<string, string> = {},
+): Promise<T> {
   if (lang === "en") return english;
   let found: Flat = {};
   try {
@@ -49,10 +55,10 @@ export async function pageStrings<T extends Flat>(
   } catch (e) {
     console.error(`[i18n] could not load ${lang}/${group}, showing English`, e);
   }
-  const out = { ...english } as { [K in keyof T]: string };
-  for (const k of Object.keys(english) as (keyof T & string)[]) {
-    const text = found[shared[k] ?? `${group}.${k}`];
-    if (text) out[k] = text;
-  }
-  return out;
+  const walk = (v: Text, key: string): Text => {
+    if (typeof v === "string") return found[shared[key] ?? `${group}.${key}`] || v;
+    if (Array.isArray(v)) return v.map((x, i) => walk(x, `${key}_${i}`));
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, key ? `${key}_${k}` : k)]));
+  };
+  return walk(english as Text, "") as T;
 }
