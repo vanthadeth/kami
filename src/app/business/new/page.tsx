@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { dateLocale } from "@/lib/locale";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "../../app-header";
 import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../../login/strings";
@@ -17,7 +18,7 @@ export default async function NewBusiness() {
   // The trial runs 90 days from today (day 1 is today).
   const start = new Date();
   const end = new Date(start.getTime() + 89 * 24 * 60 * 60 * 1000);
-  const fmt = (d: Date) => d.toLocaleDateString(lang === "km" ? "km-KH" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
+  const fmt = (d: Date) => d.toLocaleDateString(dateLocale(lang), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
 
   return (
     <main data-theme={theme} lang={lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">

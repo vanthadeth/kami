@@ -1,8 +1,12 @@
 // Sign-in page text, language list and the language and theme cookies.
 
-export type LangId = "en" | "km";
+// A language code such as "en", "km" or "th". Live languages come from the database.
+export type LangId = string;
 
-export const LANGUAGES: { id: LangId; label: string }[] = [
+export type LanguageOption = { id: LangId; label: string };
+
+// Shown only when the database cannot be reached.
+export const FALLBACK_LANGUAGES: LanguageOption[] = [
   { id: "en", label: "English" },
   { id: "km", label: "ខ្មែរ (Khmer)" },
 ];
@@ -48,8 +52,10 @@ export type Strings = { [K in keyof typeof SIGNIN_EN]: string };
 export const LANG_COOKIE = "kami-lang";
 export const THEME_COOKIE = "kami-theme";
 
+// Any well-formed language code. A language that is not live has no translations for visitors,
+// so its pages simply show English.
 export function parseLang(v: string | undefined): LangId {
-  return v === "km" ? "km" : "en";
+  return v && /^[a-z]{2,3}(-[A-Z]{2})?$/.test(v) ? v : "en";
 }
 export function parseTheme(v: string | undefined): "light" | "dark" {
   return v === "dark" ? "dark" : "light";

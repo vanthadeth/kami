@@ -5,7 +5,7 @@ import { LiveStatus, ProgressBar } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { useOutsideDismiss } from "@/components/use-outside-dismiss";
 import { Flag } from "./provider-logos";
-import { LANGUAGES, LANG_COOKIE, MAX_LANGUAGES_SHOWN, THEME_COOKIE, type LangId, type Strings } from "./strings";
+import { LANG_COOKIE, MAX_LANGUAGES_SHOWN, THEME_COOKIE, type LangId, type LanguageOption, type Strings } from "./strings";
 
 const YEAR = 60 * 60 * 24 * 365;
 
@@ -17,7 +17,7 @@ const iconBtn =
   "flex h-11 w-11 items-center justify-center rounded-xl border border-(--k-line) bg-(--k-card) text-(--k-text) focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
 // Top-right of the sign-in page: light/dark button and the language globe with its list.
-export function LoginControls({ lang, theme, t }: { lang: LangId; theme: "light" | "dark"; t: Strings }) {
+export function LoginControls({ lang, languages, theme, t }: { lang: LangId; languages: LanguageOption[]; theme: "light" | "dark"; t: Strings }) {
   const router = useRouter();
   const [dark, setDark] = useState(theme === "dark");
   const [open, setOpen] = useState(false);
@@ -51,8 +51,8 @@ export function LoginControls({ lang, theme, t }: { lang: LangId; theme: "light"
     startSwitch(() => router.refresh());
   }
 
-  const shown = LANGUAGES.length > MAX_LANGUAGES_SHOWN ? LANGUAGES.slice(0, MAX_LANGUAGES_SHOWN) : LANGUAGES;
-  const hasMore = LANGUAGES.length > MAX_LANGUAGES_SHOWN;
+  const shown = languages.length > MAX_LANGUAGES_SHOWN ? languages.slice(0, MAX_LANGUAGES_SHOWN) : languages;
+  const hasMore = languages.length > MAX_LANGUAGES_SHOWN;
 
   return (
     <div className="flex items-center gap-2">

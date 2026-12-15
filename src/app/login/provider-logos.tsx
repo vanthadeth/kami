@@ -30,7 +30,15 @@ export function TelegramLogo() {
 }
 
 // Small flags for the language list (24 x 16).
-export function Flag({ id }: { id: "en" | "km" }) {
+export function Flag({ id }: { id: string }) {
+  if (id !== "en" && id !== "km") {
+    // No flag for other languages (a language is not a country): show its code instead.
+    return (
+      <span aria-hidden="true" className="flex h-4 w-6 shrink-0 items-center justify-center rounded-[3px] bg-(--k-line2) text-[9px] font-bold uppercase leading-none text-(--k-muted)">
+        {id.slice(0, 2)}
+      </span>
+    );
+  }
   return (
     <span aria-hidden="true" className="flex h-4 w-6 shrink-0 overflow-hidden rounded-[3px] shadow-[0_0_0_1px_rgba(15,42,68,0.18)]">
       <svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true">

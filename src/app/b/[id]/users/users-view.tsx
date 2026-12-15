@@ -1,4 +1,5 @@
 import { PendingLink } from "@/components/pending-link";
+import { dateLocale } from "@/lib/locale";
 import type { ReactNode } from "react";
 import { initials, logoColor } from "../../../home-strings";
 import type { LangId } from "../../../login/strings";
@@ -34,7 +35,7 @@ export function UsersView({
   const posOpts = positions.map((p) => ({ name: p.name, department: departments.find((d) => d.id === p.departmentId)?.name ?? "" }));
   const levelOf = (title: string) => positions.find((p) => p.name.toLowerCase() === title.toLowerCase())?.level;
   const now = Date.now();
-  const fmt = (iso: string) => new Date(iso).toLocaleDateString(lang === "km" ? "km-KH" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
+  const fmt = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(lang), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
   const roleName = (r: string) => t.roles[r] ?? r.charAt(0).toUpperCase() + r.slice(1).replace(/_/g, " ");
   const sub = (job: string, dept: string) => [job, dept].filter(Boolean).join(" · ");
 
