@@ -5,7 +5,7 @@ import { Spinner } from "@/components/ui";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SignOutButton } from "@/components/signout-button";
-import type { AppDef } from "@/lib/apps";
+import { appLabel, type AppDef } from "@/lib/apps";
 import type { SubPhase } from "@/lib/subscription";
 import type { LangId } from "../../login/strings";
 import { fill } from "@/lib/fill";
@@ -28,7 +28,7 @@ const iconBox = (p: number) => ({ background: `var(--k-app${p}-bg)`, color: `var
 
 export type LauncherData = {
   businessId: string; userId: string; businessName: string; roleText: string; isOwner: boolean;
-  phase: SubPhase; daysLeft: number; apps: AppDef[];
+  phase: SubPhase; daysLeft: number; apps: AppDef[]; appText: Record<string, string>;
 };
 
 export function LauncherView({ lang, t, data }: { lang: LangId; t: LaunchStrings; data: LauncherData }) {
@@ -71,11 +71,11 @@ export function LauncherView({ lang, t, data }: { lang: LangId; t: LaunchStrings
   const { phase } = data;
   const tone = TONE[phase];
   const viewOnly = phase === "readonly" || phase === "paused";
-  const nameOf = (a: AppDef) => (lang === "km" ? a.km : a.en);
+  const nameOf = (a: AppDef) => appLabel(a, data.appText);
   const shown = data.apps;
   const work = shown.filter((a) => a.group === "work").sort((a, b) => Number(b.key === "sales") - Number(a.key === "sales"));   // Sales leads: it is the big tile
   // All business management (users, settings, subscription) sits behind one tile.
-  const manageApp: AppDef = { key: "manage", group: "admin", palette: 2, icon: "M3 7h18v13H3z M8 7V4h8v3 M3 13h18", en: [t.manage, t.manageSub], km: [t.manage, t.manageSub] };
+  const manageApp: AppDef = { key: "manage", group: "admin", palette: 2, icon: "M3 7h18v13H3z M8 7V4h8v3 M3 13h18" };
   const showManage = data.apps.some((a) => a.group === "admin");
 
   const chipText = fill(t.chips[phase], { n: data.daysLeft });

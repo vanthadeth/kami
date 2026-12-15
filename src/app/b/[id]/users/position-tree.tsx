@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { localizeError } from "@/lib/errors";
+import { useLocalizeError } from "@/lib/errors-context";
 import { useRouter } from "next/navigation";
 import { Select } from "@/components/select";
 import { ProgressBar, Spinner } from "@/components/ui";
@@ -112,6 +112,7 @@ export function OrgTree({ lang, t: all, businessId, departments, positions }: { 
 }
 
 function PositionDialog({ lang, t: c, businessId, departments, item, defaultDept, close }: { lang: LangId; t: UsersStrings; businessId: string; departments: Dept[]; item?: PositionItem; defaultDept?: string; close: () => void }) {
+  const localize = useLocalizeError();
   const t = c.tree;
   const router = useRouter();
   const unplaced = !!item && !departments.some((d) => d.id === item.departmentId);
@@ -132,7 +133,7 @@ function PositionDialog({ lang, t: c, businessId, departments, item, defaultDept
     start(async () => {
       const input = { name, departmentId: dept, level: Number(level) };
       const r = item ? await updatePosition(businessId, item.id, input) : await createPosition(businessId, input);
-      if ("error" in r) setErr(localizeError(r.error, lang)); else { router.refresh(); close(); }
+      if ("error" in r) setErr(localize(r.error)); else { router.refresh(); close(); }
     });
   };
 

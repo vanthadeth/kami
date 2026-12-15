@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, useTransition } from "react";
-import { localizeError } from "@/lib/errors";
+import { useLocalizeError } from "@/lib/errors-context";
 import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
 import { Select } from "@/components/select";
@@ -102,6 +102,7 @@ function LinkReady({ lang, t, token, done }: { lang: LangId; t: UsersStrings; to
 export type PosOpt = { name: string; department: string };
 
 export function AddUserButton({ lang, t, businessId, roles, departments, positions }: { lang: LangId; t: UsersStrings; businessId: string; roles: RoleOption[]; departments: string[]; positions: PosOpt[] }) {
+  const localize = useLocalizeError();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [method, setMethod] = useState<"link" | "id">("link");
@@ -123,14 +124,14 @@ export function AddUserButton({ lang, t, businessId, roles, departments, positio
       if (!pos.trim()) return setErr(t.errPos);
       start(async () => {
         const r = await createLinkInvite(businessId, { name, position: pos, department: dept, role });
-        if ("token" in r) setToken(r.token); else setErr("error" in r ? localizeError(r.error, lang) : t.failed);
+        if ("token" in r) setToken(r.token); else setErr("error" in r ? localize(r.error) : t.failed);
       });
     } else {
       const id = kamiId.trim().toUpperCase();
       if (!/^[A-Z0-9]{10}$/.test(id)) return setErr(t.errId);
       start(async () => {
         const r = await createKamiIdInvite(businessId, { kamiId: id, role });
-        if ("ok" in r) setSent(true); else setErr("error" in r ? localizeError(r.error, lang) : t.failed);
+        if ("ok" in r) setSent(true); else setErr("error" in r ? localize(r.error) : t.failed);
       });
     }
   };
@@ -196,6 +197,7 @@ export function AddUserButton({ lang, t, businessId, roles, departments, positio
 }
 
 export function InviteActions({ lang, t, businessId, invitationId, kind }: { lang: LangId; t: UsersStrings; businessId: string; invitationId: string; kind: "link" | "kami_id" }) {
+  const localize = useLocalizeError();
   const router = useRouter();
   const [pending, start] = useTransition();
   const [token, setToken] = useState("");
@@ -208,7 +210,7 @@ export function InviteActions({ lang, t, businessId, invitationId, kind }: { lan
   const send = () => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     setErr(""); setWhich("revoke");
-    start(async () => { const r = await revokeInvite(businessId, invitationId); setUndoing(false); if ("error" in r) setErr(localizeError(r.error, lang)); else router.refresh(); });
+    start(async () => { const r = await revokeInvite(businessId, invitationId); setUndoing(false); if ("error" in r) setErr(localize(r.error)); else router.refresh(); });
   };
   const sendRef = useRef(send); sendRef.current = send;
   useEffect(() => () => { if (timer.current) { clearTimeout(timer.current); void revokeInvite(businessId, invitationId); } }, [businessId, invitationId]);
@@ -228,7 +230,7 @@ export function InviteActions({ lang, t, businessId, invitationId, kind }: { lan
         {kind === "link" && (
           <button type="button" disabled={pending} className={`${small} text-(--k-link)`}
             aria-busy={pending && which === "renew"}
-            onClick={() => { setErr(""); setWhich("renew"); start(async () => { const r = await renewLink(businessId, invitationId); if ("token" in r) setToken(r.token); else setErr("error" in r ? localizeError(r.error, lang) : t.failed); }); }}>{pending && which === "renew" && <Spinner />}{t.newLink}</button>
+            onClick={() => { setErr(""); setWhich("renew"); start(async () => { const r = await renewLink(businessId, invitationId); if ("token" in r) setToken(r.token); else setErr("error" in r ? localize(r.error) : t.failed); }); }}>{pending && which === "renew" && <Spinner />}{t.newLink}</button>
         )}
         <button type="button" disabled={pending} className={`${small} text-(--k-warn-text)`}
           aria-busy={pending && which === "revoke"}

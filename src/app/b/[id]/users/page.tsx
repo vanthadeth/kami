@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { loadBusiness } from "../context";
+import { ErrorsProvider } from "@/lib/errors-provider";
 import { pageStrings } from "@/lib/i18n";
 import { USERS_EN, USERS_SHARED } from "./users-strings";
 import type { RoleData, Row } from "./roles-panel";
@@ -63,5 +64,9 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
     role: i.role_key as string, expiresAt: (i.expires_at as string | null) ?? null,
   }));
 
-  return <UsersView lang={c.lang} t={t} theme={c.theme} header={c.header} businessId={id} members={memberRows} invites={inviteRows} roleOptions={roleOptions} rolesData={rolesData} departments={departments} positions={positions} />;
+  return (
+    <ErrorsProvider lang={c.lang}>
+      <UsersView lang={c.lang} t={t} theme={c.theme} header={c.header} businessId={id} members={memberRows} invites={inviteRows} roleOptions={roleOptions} rolesData={rolesData} departments={departments} positions={positions} />
+    </ErrorsProvider>
+  );
 }

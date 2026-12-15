@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { localizeError } from "@/lib/errors";
+import { useLocalizeError } from "@/lib/errors-context";
 import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../../../login/strings";
@@ -16,6 +16,7 @@ export type ListItem = { id: string; name: string; count: number };
 const REMOVE = { department: deleteDepartment, position: deletePosition };
 
 export function NameDialog({ lang, t: c, businessId, kind, item, close }: { lang: LangId; t: UsersStrings; businessId: string; kind: "department"; item?: ListItem; close: () => void }) {
+  const localize = useLocalizeError();
   const t = c.lists[kind];
   const router = useRouter();
   const [name, setName] = useState(item?.name ?? "");
@@ -28,7 +29,7 @@ export function NameDialog({ lang, t: c, businessId, kind, item, close }: { lang
     setErr("");
     start(async () => {
       const r = item ? await renameDepartment(businessId, item.id, name) : await createDepartment(businessId, name);
-      if ("error" in r) setErr(localizeError(r.error, lang)); else { router.refresh(); close(); }
+      if ("error" in r) setErr(localize(r.error)); else { router.refresh(); close(); }
     });
   };
 
@@ -51,6 +52,7 @@ export function NameDialog({ lang, t: c, businessId, kind, item, close }: { lang
 }
 
 export function DeleteDialog({ lang, t: c, businessId, kind, item, close }: { lang: LangId; t: UsersStrings; businessId: string; kind: ListKind; item: ListItem; close: () => void }) {
+  const localize = useLocalizeError();
   const t = c.lists[kind];
   const router = useRouter();
   const [err, setErr] = useState("");
@@ -61,7 +63,7 @@ export function DeleteDialog({ lang, t: c, businessId, kind, item, close }: { la
     setErr("");
     start(async () => {
       const r = await REMOVE[kind](businessId, item.id);
-      if ("error" in r) setErr(localizeError(r.error, lang)); else { router.refresh(); close(); }
+      if ("error" in r) setErr(localize(r.error)); else { router.refresh(); close(); }
     });
   };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { PendingLink } from "@/components/pending-link";
-import { localizeError } from "@/lib/errors";
+import { useLocalizeError } from "@/lib/errors-context";
 import { useEffect, useRef, useState } from "react";
 import { BUSINESS_TYPES, CURRENCIES, TIME_ZONES } from "@/lib/business-options";
 import { ProgressBar, LiveStatus, Spinner } from "@/components/ui";
@@ -22,6 +22,7 @@ const Lock = ({ size = 18 }: { size?: number }) => (
 );
 
 export function Wizard({ lang, t, trialStart, trialEnd }: { lang: LangId; t: WizardStrings; trialStart: string; trialEnd: string }) {
+  const localize = useLocalizeError();
   const typeNames: Record<string, string> = t.types;
   const [step, setStep] = useState(1);
   const [type, setType] = useState("");
@@ -73,7 +74,7 @@ export function Wizard({ lang, t, trialStart, trialEnd }: { lang: LangId; t: Wiz
     setBusy(true); setError(null);
     const res = await createBusiness({ name, type, timeZone: tz, currency });
     setBusy(false);
-    if ("error" in res) setError(localizeError(res.error, lang));
+    if ("error" in res) setError(localize(res.error));
     else setDoneId(res.id);
   }
 

@@ -8,6 +8,7 @@ import { AppHeader } from "../../app-header";
 import { BusinessSwitcher } from "../../business-switcher";
 import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../../login/strings";
 import { pageStrings } from "@/lib/i18n";
+import { APPS_EN } from "@/lib/apps";
 import { LAUNCH_EN, LAUNCH_SHARED } from "./launcher-strings";
 
 // Everything the launcher and the app pages need: who is signed in, which business, their role,
@@ -17,6 +18,7 @@ export async function loadBusiness(id: string) {
   const lang = parseLang(jar.get(LANG_COOKIE)?.value);
   const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
   const t = await pageStrings("launcher", LAUNCH_EN, lang, LAUNCH_SHARED);
+  const appText: Record<string, string> = await pageStrings("apps", APPS_EN, lang);
   const roleNamesText: Record<string, string> = t.roles;
 
   const supabase = await createClient();
@@ -48,5 +50,5 @@ export async function loadBusiness(id: string) {
       center={<BusinessSwitcher currentId={id} businesses={list.map((b) => ({ id: b.id, name: b.name, roleText: roleText(b) }))} labels={{ switchBiz: t.switchBiz, yourBiz: t.yourBiz, allBiz: t.allBiz, opening: t.opening }} />}
     />
   );
-  return { t, userId: user?.id ?? "", lang, theme, fullName, email, role: current.role, roleText: roleText(current), isOwner: current.role === "owner", access, businessName: current.name, firstName: fullName.split(/\s+/)[0] || email.split("@")[0] || "", sub: subscriptionView(sub as SubRow), header };
+  return { t, appText, userId: user?.id ?? "", lang, theme, fullName, email, role: current.role, roleText: roleText(current), isOwner: current.role === "owner", access, businessName: current.name, firstName: fullName.split(/\s+/)[0] || email.split("@")[0] || "", sub: subscriptionView(sub as SubRow), header };
 }

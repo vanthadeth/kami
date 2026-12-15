@@ -3,6 +3,7 @@ import { dateLocale } from "@/lib/locale";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "../../app-header";
 import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../../login/strings";
+import { ErrorsProvider } from "@/lib/errors-provider";
 import { pageStrings } from "@/lib/i18n";
 import { WIZARD_EN, WIZARD_SHARED } from "./wizard-strings";
 import { Wizard } from "./wizard";
@@ -24,7 +25,7 @@ export default async function NewBusiness() {
     <main data-theme={theme} lang={lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
       <AppHeader lang={lang} theme={theme} fullName={(user?.user_metadata?.full_name as string | undefined) ?? ""} email={user?.email ?? ""} />
       <div className="mx-auto flex w-full max-w-[720px] flex-1 flex-col px-4 pb-12 pt-8 md:px-10">
-        <Wizard lang={lang} t={t} trialStart={fmt(start)} trialEnd={fmt(end)} />
+        <ErrorsProvider lang={lang}><Wizard lang={lang} t={t} trialStart={fmt(start)} trialEnd={fmt(end)} /></ErrorsProvider>
       </div>
     </main>
   );

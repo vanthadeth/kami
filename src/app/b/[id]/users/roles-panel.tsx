@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { localizeError } from "@/lib/errors";
+import { useLocalizeError } from "@/lib/errors-context";
 import { ProgressBar, Spinner } from "@/components/ui";
 import { Select } from "@/components/select";
 import { useRouter } from "next/navigation";
@@ -22,6 +22,7 @@ export const NONE: Row = { view: "none", create: "none", edit: "none", del: "non
 export const ALL: Row = { view: "all", create: "all", edit: "all", del: "all" };
 
 export function RolesPanel({ lang, t, businessId, roles }: { lang: LangId; t: UsersStrings; businessId: string; roles: RoleData[] }) {
+  const localize = useLocalizeError();
   const router = useRouter();
   const [sel, setSel] = useState(roles.find((r) => r.key === "manager")?.key ?? roles[0]?.key ?? "owner");
   const [edits, setEdits] = useState<Record<string, Record<string, Row>>>({});   // changes not yet refreshed from the server
@@ -49,7 +50,7 @@ export function RolesPanel({ lang, t, businessId, roles }: { lang: LangId; t: Us
       const r = await setRolePermission(businessId, role.key, app, n);
       if ("error" in r) {
         setEdits((e) => ({ ...e, [role.key]: { ...e[role.key], [app]: cur } }));
-        setErr(localizeError(r.error, lang)); setStatus("");
+        setErr(localize(r.error)); setStatus("");
       } else setStatus(t.saved);
     });
   };
@@ -135,6 +136,7 @@ export function RolesPanel({ lang, t, businessId, roles }: { lang: LangId; t: Us
 function RoleDialog({ lang, t, businessId, mode, role, roles, close, done }: {
   lang: LangId; t: UsersStrings; businessId: string; mode: "create" | "edit"; role: RoleData; roles: RoleData[]; close: () => void; done: (key?: string) => void;
 }) {
+  const localize = useLocalizeError();
   const [name, setName] = useState(mode === "edit" ? role.name : "");
   const [desc, setDesc] = useState(mode === "edit" ? role.description : "");
   const [from, setFrom] = useState(roles.find((r) => r.key === "staff")?.key ?? roles[0].key);
@@ -149,12 +151,12 @@ function RoleDialog({ lang, t, businessId, mode, role, roles, close, done }: {
     setErr("");
     start(async () => {
       const r = mode === "create" ? await createRole(businessId, { name, description: desc, from }) : await updateRole(businessId, role.key, { name, description: desc });
-      if ("error" in r) setErr(localizeError(r.error, lang)); else done(mode === "create" ? r.key : undefined);
+      if ("error" in r) setErr(localize(r.error)); else done(mode === "create" ? r.key : undefined);
     });
   };
   const remove = () => start(async () => {
     const r = await deleteRole(businessId, role.key);
-    if ("error" in r) { setErr(localizeError(r.error, lang)); setConfirm(false); } else done("manager");
+    if ("error" in r) { setErr(localize(r.error)); setConfirm(false); } else done("manager");
   });
 
   return (

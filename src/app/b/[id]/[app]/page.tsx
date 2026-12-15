@@ -1,6 +1,6 @@
 import { PendingLink } from "@/components/pending-link";
 import { notFound } from "next/navigation";
-import { APPS, canOpen } from "@/lib/apps";
+import { APPS, appLabel, canOpen } from "@/lib/apps";
 import { loadBusiness } from "../context";
 
 // Placeholder for an app. Each app gets its own page here once it is built.
@@ -10,7 +10,7 @@ export default async function AppPlaceholder({ params }: { params: Promise<{ id:
   const def = APPS.find((a) => a.key === app);
   if (!def || !canOpen(c.access, def.key)) notFound();   // unknown app, or this person has no access to it
   const t = c.t;
-  const [name, desc] = c.lang === "km" ? def.km : def.en;
+  const [name, desc] = appLabel(def, c.appText);
   const viewOnly = c.sub.phase === "readonly" || c.sub.phase === "paused";
 
   return (
