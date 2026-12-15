@@ -18,7 +18,7 @@ export const HOME_EN = {
   toLight: "Switch to light mode",
   toDark: "Switch to dark mode",
   language: "Language",
-  signOut: "Sign out", myProfile: "My profile", preferences: "Preferences", security: "Login & security",
+  signOut: "Sign out", myProfile: "My profile", preferences: "Preferences", security: "Login & security", helpTranslate: "Help translate",
   there: "there",
   opening: "Opening, please wait.", working: "Working, please wait.",
   kamiId: "Your KAMI ID", copy: "Copy", copied: "Copied",

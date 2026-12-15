@@ -11,7 +11,7 @@ import { LANG_COOKIE, THEME_COOKIE, type LangId, type LanguageOption } from "./l
 
 export type MenuText = {
   account: string; openProfile: string; preferences: string; lightMode: string; darkMode: string; toLight: string; toDark: string;
-  language: string; security: string; signOut: string; kamiId: string; copy: string; copied: string; opening: string; working: string;
+  language: string; security: string; helpTranslate: string; signOut: string; kamiId: string; copy: string; copied: string; opening: string; working: string;
 };
 
 const YEAR = 60 * 60 * 24 * 365;
@@ -23,6 +23,7 @@ const icon = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke
 
 const mark = "shrink-0 text-(--k-muted)";
 const ShieldIcon = () => <svg {...icon} width={18} height={18} strokeWidth="2" className={mark}><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" /><path d="M9 12l2 2 4-4" /></svg>;
+const GlobeIcon = () => <svg {...icon} width={18} height={18} strokeWidth="2" className={mark}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.500 18.400 12 21c-2.500-2.600-3.800-5.600-3.800-9S9.500 5.600 12 3z" /></svg>;
 const SignOutIcon = () => <svg {...icon} width={18} height={18} strokeWidth="2" className={mark}><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9" /></svg>;
 
 // Name, KAMI ID with a copy button. Tapping the avatar or name opens My profile.
@@ -130,6 +131,7 @@ export function AccountMenu({ lang, languages, theme, t, name, initials, kamiId 
           <LanguageRow t={t} lang={lang} languages={languages} onBusy={setLangBusy} />
           <div className="my-1 h-px bg-(--k-line2)" />
           <PendingLink href="/security" status={t.opening} className={row}><ShieldIcon /><span className="flex-1 text-left">{t.security}</span></PendingLink>
+          <PendingLink href="/translate" status={t.opening} className={row}><GlobeIcon /><span className="flex-1 text-left">{t.helpTranslate}</span></PendingLink>
           <form action="/auth/signout" method="post" onSubmit={(e) => { if (signingOut) e.preventDefault(); else setSigningOut(true); }}>
             <button type="submit" disabled={signingOut} aria-busy={signingOut} className={`${row} w-full enabled:hover:bg-(--k-hover) disabled:cursor-progress`}>
               <SignOutIcon />
