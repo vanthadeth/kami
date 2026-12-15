@@ -5,6 +5,7 @@ import { initials, logoColor, type HomeStrings } from "./home-strings";
 import { InviteButtons } from "./invite-requests";
 import type { LangId } from "./login/strings";
 import { focus } from "@/components/kit/styles";
+import { PageShell } from "@/components/kit/page-shell";
 
 
 export type HomeRequest = { id: string; businessName: string; roleKey: string; roleName: string };
@@ -27,7 +28,7 @@ export function HomeView({
   const has = businesses.length > 0;
 
   return (
-    <main data-theme={theme} lang={lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
+    <PageShell theme={theme} lang={lang}>
       <AppHeader lang={lang} theme={theme} fullName={fullName} email={email} />
 
       <div className="mx-auto flex w-full max-w-[960px] flex-1 flex-col gap-6 px-4 pb-12 pt-8 md:px-10">
@@ -108,6 +109,6 @@ export function HomeView({
           )}
         </section>
       </div>
-    </main>
+    </PageShell>
   );
 }

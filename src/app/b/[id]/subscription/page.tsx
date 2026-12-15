@@ -8,6 +8,7 @@ import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../../../login
 import { pageStrings } from "@/lib/i18n";
 import { SUB_EN, SUB_SHARED } from "./subscription-strings";
 import { SubscriptionView } from "./subscription-view";
+import { PageShell } from "@/components/kit/page-shell";
 
 export default async function SubscriptionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -33,7 +34,7 @@ export default async function SubscriptionPage({ params }: { params: Promise<{ i
   const fmt = (d: Date) => d.toLocaleDateString(dateLocale(lang), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
 
   return (
-    <main data-theme={theme} lang={lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
+    <PageShell theme={theme} lang={lang}>
       <AppHeader lang={lang} theme={theme} fullName={(user?.user_metadata?.full_name as string | undefined) ?? ""} email={user?.email ?? ""} />
       <div className="mx-auto w-full max-w-[960px] flex-1 px-4 pb-12 pt-6 md:px-10">
         <SubscriptionView
@@ -46,6 +47,6 @@ export default async function SubscriptionPage({ params }: { params: Promise<{ i
           }}
         />
       </div>
-    </main>
+    </PageShell>
   );
 }

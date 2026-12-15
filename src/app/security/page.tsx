@@ -6,6 +6,7 @@ import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../login/strin
 import { pageStrings } from "@/lib/i18n";
 import { SECURITY_EN, SECURITY_SHARED } from "./security-strings";
 import { SecurityView } from "./security-view";
+import { PageShell } from "@/components/kit/page-shell";
 
 // Login & security: sign-in methods and the password.
 export default async function SecurityPage() {
@@ -19,11 +20,11 @@ export default async function SecurityPage() {
   const providers = new Set((user.identities ?? []).map((i) => i.provider));
   const googleEmail = (user.identities ?? []).find((i) => i.provider === "google")?.identity_data?.email as string | undefined;
   return (
-    <main data-theme={theme} lang={lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
+    <PageShell theme={theme} lang={lang}>
       <AppHeader lang={lang} theme={theme} fullName={(user.user_metadata?.full_name as string | undefined) ?? ""} email={user.email ?? ""} />
       <div className="mx-auto w-full max-w-[720px] flex-1 px-4 pb-12 pt-6 md:px-10">
         <SecurityView lang={lang} t={t} google={providers.has("google") ? (googleEmail ?? "") || true : false} hasPassword={providers.has("email")} />
       </div>
-    </main>
+    </PageShell>
   );
 }

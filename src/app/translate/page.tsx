@@ -7,6 +7,7 @@ import { ErrorsProvider } from "@/lib/errors-provider";
 import { liveLanguages, pageStrings } from "@/lib/i18n";
 import { TRANSLATE_EN, TRANSLATE_SHARED } from "./translate-strings";
 import { TranslateView, type MineRow, type PhraseRow, type VoteRow } from "./translate-view";
+import { PageShell } from "@/components/kit/page-shell";
 
 type Params = { lang?: string; group?: string; tab?: string };
 
@@ -55,13 +56,13 @@ export default async function TranslatePage({ searchParams }: { searchParams: Pr
   }
 
   return (
-    <main data-theme={theme} lang={lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
+    <PageShell theme={theme} lang={lang}>
       <AppHeader lang={lang} theme={theme} fullName={name} email={user.email ?? ""} />
       <div className="mx-auto w-full max-w-[720px] flex-1 px-4 pb-12 pt-6 md:px-10">
         <ErrorsProvider lang={lang}>
           <TranslateView t={t} langs={langs} target={target?.id ?? ""} tab={tab} groups={groups} group={group} phrases={phrases} votes={votes} mine={mine} />
         </ErrorsProvider>
       </div>
-    </main>
+    </PageShell>
   );
 }
