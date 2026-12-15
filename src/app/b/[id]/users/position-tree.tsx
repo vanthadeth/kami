@@ -11,8 +11,9 @@ import { Sheet, SheetCancel } from "./invite-ui";
 import { DeleteDialog, NameDialog, type ListItem } from "./named-list-panel";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
-import { field, focus } from "@/components/kit/styles";
+import { focus } from "@/components/kit/styles";
 import { buttonClass } from "@/components/kit/button";
+import { Input } from "@/components/kit/field";
 
 export type PositionItem = { id: string; name: string; count: number; departmentId: string; level: number };
 type Dept = ListItem;
@@ -144,7 +145,7 @@ function PositionDialog({ lang, t: c, businessId, departments, item, defaultDept
       {pending && <ProgressBar />}
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.nameL}
-          <input value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} maxLength={80} autoComplete="off" placeholder={t.namePh} className={`${field} font-normal`} />
+          <Input value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} maxLength={80} autoComplete="off" placeholder={t.namePh} />
         </label>
         <div className="flex flex-col gap-1.5 text-sm font-semibold">{t.deptL}
           <Select ariaLabel={t.deptL} value={dept} onChange={(v) => { setDept(v); setErr(""); }} options={deptOptions} />

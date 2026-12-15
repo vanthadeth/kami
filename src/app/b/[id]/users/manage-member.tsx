@@ -13,9 +13,10 @@ import { ACTIONS, ADMIN, NONE, RANK, WORK, type Row } from "./roles-panel";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
 import type { MemberRow } from "./users-view";
-import { field, focus } from "@/components/kit/styles";
+import { focus } from "@/components/kit/styles";
 import { buttonClass } from "@/components/kit/button";
 import { chipClass, type ChipTone } from "@/components/kit/chip";
+import { Input } from "@/components/kit/field";
 
 const statusTone: Record<string, ChipTone> = { active: "ok", suspended: "warn", discharged: "readonly" };
 const quiet = `flex h-11 items-center justify-center gap-2 rounded-xl border border-(--k-line) bg-(--k-card) px-4 text-sm font-semibold text-(--k-text) disabled:opacity-60 ${focus}`;
@@ -160,7 +161,7 @@ function ManageDialog({ lang, t, businessId, member, roles, departments, positio
           <p className="text-sm leading-5">{confirm === "suspend" ? t.suspendSub : t.dischargeSub}</p>
           {confirm === "suspend" && (
             <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.reasonLbl}
-              <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder={t.reasonPh} autoComplete="off" className={`${field} font-normal`} />
+              <Input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder={t.reasonPh} autoComplete="off" />
             </label>
           )}
           {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}

@@ -10,8 +10,9 @@ import { createRole, deleteRole, setRolePermission, updateRole } from "./actions
 import { Sheet, SheetCancel } from "./invite-ui";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
-import { field, focus } from "@/components/kit/styles";
+import { focus } from "@/components/kit/styles";
 import { buttonClass } from "@/components/kit/button";
+import { Input } from "@/components/kit/field";
 
 export type Row = { view: string; create: string; edit: string; del: string };
 export type RoleData = { key: string; name: string; description: string; builtin: boolean; count: number; perms: Record<string, Row> };
@@ -166,10 +167,10 @@ function RoleDialog({ lang, t, businessId, mode, role, roles, close, done }: {
       {pending && <ProgressBar />}
       <form onSubmit={save} className="flex flex-col gap-4" noValidate>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.roleNameL}
-          <input value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} maxLength={40} className={`${field} font-normal`} />
+          <Input value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} maxLength={40} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.roleDescL}
-          <input value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} className={`${field} font-normal`} />
+          <Input value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} />
         </label>
         {mode === "create" && (
           <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.startFrom}

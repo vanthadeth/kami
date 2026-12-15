@@ -10,7 +10,9 @@ import type { LangId } from "../login/strings";
 import { saveProfile } from "./actions";
 import { fill } from "@/lib/fill";
 import type { ProfileStrings } from "./profile-strings";
-import { field, focus } from "@/components/kit/styles";
+import { focus } from "@/components/kit/styles";
+import { Input } from "@/components/kit/field";
+import { Switch } from "@/components/kit/switch";
 
 
 export type ProfileData = {
@@ -80,7 +82,7 @@ export function ProfileView({ lang, t, data }: { lang: LangId; t: ProfileStrings
       <section className={card} aria-labelledby="p-about">
         <h2 id="p-about" className="text-lg font-bold">{t.about}</h2>
         <label className={label}>{t.name}
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t.namePh} autoComplete="name" className={`${field} font-normal`} />
+          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t.namePh} autoComplete="name" />
         </label>
         <div className={label}>{t.gender}
           <Select ariaLabel={t.gender} value={gender} onChange={setGender} options={genderOptions} />
@@ -101,10 +103,7 @@ export function ProfileView({ lang, t, data }: { lang: LangId; t: ProfileStrings
             <span id="dob-vis" className="text-[15px] font-semibold">{t.showDob}</span>
             <span className="text-[13px] text-(--k-muted)">{t.showDobHint}</span>
           </div>
-          <button type="button" role="switch" aria-checked={dobVisible} aria-labelledby="dob-vis" onClick={() => setDobVisible(!dobVisible)}
-            className={`flex h-8 w-[58px] shrink-0 items-center rounded-full p-[3px] ${dobVisible ? "bg-[#00A8FF]" : "bg-(--k-field)"} ${focus}`}>
-            <span className={`h-[26px] w-[26px] rounded-full bg-white shadow-[0_1px_3px_rgba(15,42,68,0.3)] ${dobVisible ? "ml-[26px]" : ""}`} />
-          </button>
+          <Switch checked={dobVisible} onChange={setDobVisible} labelledBy="dob-vis" />
         </div>
       </section>
 
@@ -118,10 +117,10 @@ export function ProfileView({ lang, t, data }: { lang: LangId; t: ProfileStrings
             <div key={i} className="flex flex-col gap-3 rounded-xl border border-(--k-line2) p-3.5">
               <span className="text-sm font-bold text-(--k-muted)">{fill(t.contact, { n: i + 1 })}</span>
               <label className={label}>{t.cName}
-                <input value={x.name} onChange={(e) => setContact(i, { name: e.target.value })} maxLength={80} placeholder={t.cNamePh} autoComplete="off" className={`${field} font-normal`} />
+                <Input value={x.name} onChange={(e) => setContact(i, { name: e.target.value })} maxLength={80} placeholder={t.cNamePh} autoComplete="off" />
               </label>
               <label className={label}>{t.cPhone}
-                <input type="tel" inputMode="tel" value={x.phone} onChange={(e) => setContact(i, { phone: e.target.value })} maxLength={20} placeholder={t.cPhonePh} autoComplete="off" className={`${field} font-normal`} />
+                <Input type="tel" inputMode="tel" value={x.phone} onChange={(e) => setContact(i, { phone: e.target.value })} maxLength={20} placeholder={t.cPhonePh} autoComplete="off" />
               </label>
               <div className={label}>{t.cRel}
                 <Select ariaLabel={`${fill(t.contact, { n: i + 1 })} · ${t.cRel}`} value={x.rel} onChange={(v) => setContact(i, { rel: v })} options={relOptions} />

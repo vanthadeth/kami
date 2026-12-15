@@ -9,6 +9,7 @@ import { useOutsideDismiss } from "@/components/use-outside-dismiss";
 import { Flag } from "./login/provider-logos";
 import { LANG_COOKIE, THEME_COOKIE, type LangId, type LanguageOption } from "./login/strings";
 import { focus } from "@/components/kit/styles";
+import { Switch } from "@/components/kit/switch";
 
 export type MenuText = {
   account: string; openProfile: string; preferences: string; lightMode: string; darkMode: string; toLight: string; toDark: string;
@@ -67,14 +68,10 @@ function ThemeRow({ t, theme }: { t: MenuText; theme: "light" | "dark" }) {
   return (
     <div className="flex min-h-12 items-center gap-3 px-3 py-1">
       <span className="flex-1 text-[15px] font-medium text-(--k-text)">{dark ? t.darkMode : t.lightMode}</span>
-      <button type="button" role="switch" aria-checked={dark} aria-label={dark ? t.toLight : t.toDark} onClick={toggle}
-        className={`flex h-8 w-[58px] shrink-0 items-center rounded-full p-[3px] ${dark ? "bg-[#00A8FF]" : "bg-(--k-field)"} ${focus}`}>
-        <span className={`flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white shadow-[0_1px_3px_rgba(15,42,68,0.3)] ${dark ? "ml-[26px]" : ""}`}>
-          {dark
-            ? <svg {...icon} stroke="#0B1F33" strokeWidth="2.2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
-            : <svg {...icon} stroke="#0B1F33" strokeWidth="2.2"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>}
-        </span>
-      </button>
+      <Switch checked={dark} onChange={(_next, e) => toggle(e)} label={dark ? t.toLight : t.toDark}
+        thumb={dark
+          ? <svg {...icon} stroke="#0B1F33" strokeWidth="2.2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+          : <svg {...icon} stroke="#0B1F33" strokeWidth="2.2"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>} />
     </div>
   );
 }
