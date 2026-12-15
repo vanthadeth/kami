@@ -8,8 +8,9 @@ import { createClient } from "@/lib/supabase/client";
 import { FacebookLogo, GoogleLogo, TelegramLogo } from "../login/provider-logos";
 import type { LangId } from "../login/strings";
 import type { SecurityStrings } from "./security-strings";
-import { field, focus } from "@/components/kit/styles";
+import { focus } from "@/components/kit/styles";
 import { chipClass } from "@/components/kit/chip";
+import { Input } from "@/components/kit/field";
 
 
 export function SecurityView({ lang, t, google, hasPassword }: { lang: LangId; t: SecurityStrings; google: string | boolean; hasPassword: boolean }) {
@@ -89,12 +90,12 @@ export function SecurityView({ lang, t, google, hasPassword }: { lang: LangId; t
         </div>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.newPw}
           <span className="flex gap-2">
-            <input type={show ? "text" : "password"} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" maxLength={72} className={`${field} font-normal`} />
+            <Input type={show ? "text" : "password"} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" maxLength={72} />
             <button type="button" onClick={() => setShow(!show)} aria-pressed={show} className={`h-12 shrink-0 rounded-xl px-3 text-sm font-semibold text-(--k-link) hover:bg-(--k-hover) ${focus}`}>{show ? t.hide : t.show}</button>
           </span>
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.confirmPw}
-          <input type={show ? "text" : "password"} value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" maxLength={72} className={`${field} font-normal`} />
+          <Input type={show ? "text" : "password"} value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" maxLength={72} />
         </label>
         {msg && <p role={msg.ok ? "status" : "alert"} className={`rounded-lg px-3 py-2 text-sm font-semibold ${msg.ok ? "bg-(--k-ok-bg) text-(--k-ok-text)" : "bg-(--k-warn-bg) text-(--k-warn-text)"}`}>{msg.text}</p>}
         <button type="button" onClick={save} disabled={saving} aria-busy={saving}

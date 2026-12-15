@@ -11,6 +11,7 @@ import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
 import { field, focus } from "@/components/kit/styles";
 import { buttonClass } from "@/components/kit/button";
+import { Input } from "@/components/kit/field";
 
 export type RoleOption = { key: string; label: string };
 
@@ -160,7 +161,7 @@ export function AddUserButton({ lang, t, businessId, roles, departments, positio
               {method === "link" ? (
                 <>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblName}
-                    <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.phName} maxLength={80} className={`${field} font-normal`} />
+                    <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.phName} maxLength={80} />
                   </label>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblDept}
                     <Select value={dept} onChange={(v) => { setDept(v); setPos(""); setErr(""); }} options={[{ value: "", label: departments.length > 0 ? t.chooseDept : t.noDept }, ...departments.map((d) => ({ value: d, label: d }))]} />
@@ -172,8 +173,8 @@ export function AddUserButton({ lang, t, businessId, roles, departments, positio
                 </>
               ) : (
                 <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblId}
-                  <input value={kamiId} onChange={(e) => setKamiId(e.target.value.toUpperCase())} maxLength={10} autoCapitalize="characters" autoComplete="off" spellCheck={false}
-                    className={`${field} font-mono font-normal tracking-widest`} />
+                  <Input value={kamiId} onChange={(e) => setKamiId(e.target.value.toUpperCase())} maxLength={10} autoCapitalize="characters" autoComplete="off" spellCheck={false}
+                    className="font-mono tracking-widest" />
                   <span className="text-[13px] font-normal leading-5 text-(--k-muted)">{t.idHint}</span>
                 </label>
               )}

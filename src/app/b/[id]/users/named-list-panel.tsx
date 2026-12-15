@@ -9,8 +9,9 @@ import { createDepartment, deleteDepartment, deletePosition, renameDepartment } 
 import { Sheet, SheetCancel } from "./invite-ui";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
-import { field, focus } from "@/components/kit/styles";
+import { focus } from "@/components/kit/styles";
 import { buttonClass } from "@/components/kit/button";
+import { Input } from "@/components/kit/field";
 
 export type ListKind = "department" | "position";
 export type ListItem = { id: string; name: string; count: number };
@@ -40,7 +41,7 @@ export function NameDialog({ lang, t: c, businessId, kind, item, close }: { lang
       {pending && <ProgressBar />}
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.nameL}
-          <input value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} maxLength={80} autoComplete="off" placeholder={t.namePh} className={`${field} font-normal`} />
+          <Input value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} maxLength={80} autoComplete="off" placeholder={t.namePh} />
         </label>
         {item && <p className="text-[13px] leading-[18px] text-(--k-muted)">{t.renameNote}</p>}
         {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { addLanguage, translateNext } from "./actions";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import { focus } from "@/components/kit/styles";
+import { TextArea } from "@/components/kit/field";
 
 type Step = "pick" | "check" | "work" | "done";
 
@@ -90,8 +91,7 @@ export function AddLanguage({ options, total }: { options: [string, string, stri
                 <p className="rounded-xl bg-(--k-tint) p-3.5 text-[15px] leading-relaxed">Claude will translate all {total} phrases into {pick[1]}. Words it cannot translate stay in English.</p>
                 <p className="text-sm text-(--k-muted)">The new language starts as a draft. Only staff can see it until you make it live.</p>
                 <label htmlFor="addreason" className="text-sm font-semibold">Reason (saved in the platform log)</label>
-                <textarea id="addreason" value={reason} onChange={(e) => setReason(e.target.value)} rows={2}
-                  className="rounded-xl border border-(--k-field) bg-(--k-card) p-3 text-base" />
+                <TextArea id="addreason" value={reason} onChange={(e) => setReason(e.target.value)} rows={2} />
                 {error && <p role="alert" className="kami-shake text-sm text-(--k-danger)">{error}</p>}
                 <div className="flex justify-end gap-2">
                   <button type="button" onClick={() => setStep("pick")} disabled={created.current} className={`min-h-12 rounded-xl border border-(--k-field) px-5 text-base font-semibold disabled:opacity-40 ${focus}`}>Back</button>

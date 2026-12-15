@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { setSuspended } from "./actions";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
+import { TextArea } from "@/components/kit/field";
 
 export function SuspendForm({ id, suspended }: { id: string; suspended: boolean }) {
   const [state, action, pending] = useActionState(setSuspended, { error: null, done: false });
@@ -15,8 +16,7 @@ export function SuspendForm({ id, suspended }: { id: string; suspended: boolean 
       <label htmlFor="reason" className="text-sm font-semibold">
         Reason (saved in the platform log)
       </label>
-      <textarea id="reason" name="reason" required minLength={3} rows={2} disabled={pending}
-        className="rounded-xl border border-(--k-field) bg-(--k-card) p-3 text-base text-(--k-text)" />
+      <TextArea id="reason" name="reason" required minLength={3} rows={2} disabled={pending} />
       {state.error && <p role="alert" className="kami-shake text-sm text-(--k-danger)">{state.error}</p>}
       {state.done && <p className="kami-fade text-sm text-(--k-ok-text)">Saved.</p>}
       <button type="submit" disabled={pending}
