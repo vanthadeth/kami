@@ -9,12 +9,12 @@ import { fill } from "@/lib/fill";
 import { createClient } from "@/lib/supabase/client";
 import type { LanguageOption } from "../login/strings";
 import type { TranslateStrings } from "./translate-strings";
+import { focus } from "@/components/kit/styles";
 
 export type PhraseRow = { key: string; english: string; current: string; sent: boolean };
 export type VoteRow = { id: string; key: string; english: string; current: string; text: string; up: number; down: number; mine: number };
 export type MineRow = { id: string; key: string; english: string; text: string; status: "open" | "published" | "dismissed"; up: number; down: number };
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 const card = "flex flex-col gap-3 rounded-2xl border border-(--k-line) bg-(--k-card) p-4";
 const btn = `inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-semibold disabled:opacity-60 ${focus}`;
 const chipBase = "inline-flex h-[22px] items-center rounded-full px-2 text-xs font-semibold";

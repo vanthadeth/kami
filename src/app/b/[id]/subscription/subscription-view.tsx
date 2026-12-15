@@ -5,8 +5,8 @@ import type { SubPhase } from "@/lib/subscription";
 import type { LangId } from "../../../login/strings";
 import { fill, plural } from "@/lib/fill";
 import type { SubStrings } from "./subscription-strings";
+import { focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
 // Colours for each phase: [chip/banner background, text, bar colour]
 const TONE: Record<SubPhase, [string, string, string]> = {

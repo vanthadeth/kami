@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import { savePhrase } from "../actions";
 import { LiveStatus, Spinner } from "@/components/ui";
+import { focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 export type PhraseData = { key: string; english: string; note: string | null; text: string | null; source: string | null };
 
 // One phrase: English on the left, the text in this language on the right. Leaving the box saves.

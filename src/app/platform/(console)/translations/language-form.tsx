@@ -3,8 +3,8 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { setLanguageLive } from "./actions";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
+import { focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
 // One button per language. It opens a small box that asks for a reason, then saves.
 export function LanguageStatusButton({ code, name, live }: { code: string; name: string; live: boolean }) {

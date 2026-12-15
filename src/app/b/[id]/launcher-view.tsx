@@ -10,8 +10,8 @@ import type { SubPhase } from "@/lib/subscription";
 import type { LangId } from "../../login/strings";
 import { fill } from "@/lib/fill";
 import type { LaunchStrings } from "./launcher-strings";
+import { focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 const TONE: Record<SubPhase, [string, string, string]> = {
   trial: ["var(--k-tint)", "var(--k-link)", "#00A8FF"],
   ending: ["var(--k-warn-bg)", "var(--k-warn-text)", "#F59E0B"],

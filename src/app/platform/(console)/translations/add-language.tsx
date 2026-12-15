@@ -4,8 +4,8 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { addLanguage, translateNext } from "./actions";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
+import { focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 type Step = "pick" | "check" | "work" | "done";
 
 // "Add language": pick one, check, then Claude translates every phrase in batches.
