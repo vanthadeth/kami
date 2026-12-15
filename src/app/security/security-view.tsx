@@ -9,6 +9,7 @@ import { FacebookLogo, GoogleLogo, TelegramLogo } from "../login/provider-logos"
 import type { LangId } from "../login/strings";
 import type { SecurityStrings } from "./security-strings";
 import { field, focus } from "@/components/kit/styles";
+import { chipClass } from "@/components/kit/chip";
 
 
 export function SecurityView({ lang, t, google, hasPassword }: { lang: LangId; t: SecurityStrings; google: string | boolean; hasPassword: boolean }) {
@@ -39,13 +40,12 @@ export function SecurityView({ lang, t, google, hasPassword }: { lang: LangId; t
 
   const card = "flex flex-col gap-3 rounded-2xl border border-(--k-line) bg-(--k-card) p-4 md:p-6";
   const row = "flex min-h-14 items-center gap-3 rounded-xl border border-(--k-line2) px-3.5 py-2";
-  const chip = "inline-flex h-[22px] items-center rounded-full px-2 text-xs font-semibold";
   const phoneIcon = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5" /><path d="M11 18h2" /></svg>;
   const soon = (icon: React.ReactNode, name: string) => (
     <li className={`${row} opacity-80`}>
       <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center text-(--k-muted)">{icon}</span>
       <span className="flex-1 text-[15px] font-semibold">{name}</span>
-      <span className={`${chip} bg-(--k-ro-bg) text-(--k-ro-text)`}>{t.soon}</span>
+      <span className={chipClass("readonly", "sm")}>{t.soon}</span>
     </li>
   );
 
@@ -74,7 +74,7 @@ export function SecurityView({ lang, t, google, hasPassword }: { lang: LangId; t
               <span className="text-[15px] font-semibold">{t.google}</span>
               {typeof google === "string" && google && <span className="truncate text-[13px] text-(--k-muted)">{google}</span>}
             </span>
-            {google ? <span className={`${chip} bg-(--k-ok-bg) text-(--k-ok-text)`}>{t.connected}</span> : <span className={`${chip} bg-(--k-ro-bg) text-(--k-ro-text)`}>{t.soon}</span>}
+            {google ? <span className={chipClass("ok", "sm")}>{t.connected}</span> : <span className={chipClass("readonly", "sm")}>{t.soon}</span>}
           </li>
           {soon(<FacebookLogo />, t.facebook)}
           {soon(<TelegramLogo />, t.telegram)}
