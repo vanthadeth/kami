@@ -1,23 +1,17 @@
 "use client";
 
-import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { PendingLink } from "@/components/pending-link";
 import { SignOutButton } from "@/components/signout-button";
 import { focus } from "@/components/kit/styles";
+import { useThemeToggle } from "@/components/kit/preferences";
 
 const LINKS: [string, string][] = [["/platform", "Overview"], ["/platform/businesses", "Businesses"], ["/platform/plans", "Plans"], ["/platform/translations", "Translations"], ["/platform/log", "Platform log"]];
 
 // Navigation for every console page: a left sidebar on wide screens, a top bar on phones and tablets.
 export function ConsoleNav({ theme }: { theme: "light" | "dark" }) {
   const path = usePathname();
-  const [dark, setDark] = useState(theme === "dark");
-  function toggle(e: React.MouseEvent<HTMLButtonElement>) {
-    const next = dark ? "light" : "dark";
-    setDark(!dark);
-    document.cookie = `kami-theme=${next}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
-    e.currentTarget.closest("[data-theme]")?.setAttribute("data-theme", next);
-  }
+  const { dark, toggle } = useThemeToggle(theme);
   const current = (href: string) => (href === "/platform" ? path === href : path.startsWith(href));
   const linkCls = (href: string) => `inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-sm font-semibold ${current(href) ? "bg-white/15 text-white" : "text-[#C5D1DD] hover:bg-white/10"} ${focus}`;
   const brand = (
