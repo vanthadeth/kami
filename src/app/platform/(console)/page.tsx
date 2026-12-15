@@ -1,4 +1,5 @@
 import { requirePlatformStaff } from "@/lib/platform";
+import { cardClass } from "@/components/kit/card";
 
 export default async function PlatformHome() {
   const me = await requirePlatformStaff();
@@ -13,7 +14,7 @@ export default async function PlatformHome() {
         {me.isSuperadmin && " A superadmin has every permission."}
       </p>
 
-      <section className="mt-8 rounded-2xl bg-(--k-card) p-5 shadow-sm" aria-labelledby="perm-h">
+      <section className={`mt-8 ${cardClass("md")}`} aria-labelledby="perm-h">
         <h2 id="perm-h" className="text-lg font-semibold">What you can do</h2>
         <div className="mt-4 flex flex-col gap-4">
           {groups.map((g) => (

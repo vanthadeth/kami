@@ -11,6 +11,7 @@ import { OrgTree, type PositionItem } from "./position-tree";
 import { UsersTabs } from "./users-tabs";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
+import { chipClass, type ChipTone } from "@/components/kit/chip";
 
 export type MemberRow = {
   userId: string; name: string; jobTitle: string; department: string; role: string; status: string;
@@ -21,13 +22,8 @@ export type InviteRow = {
   role: string; expiresAt: string | null;
 };
 
-const pill = "inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold";
-const rolePill: Record<string, string> = {
-  owner: "bg-(--k-btn) text-(--k-btn-text)", manager: "bg-(--k-tint) text-(--k-link)",
-};
-const statusPill: Record<string, string> = {
-  active: "bg-(--k-ok-bg) text-(--k-ok-text)", suspended: "bg-(--k-warn-bg) text-(--k-warn-text)", discharged: "bg-(--k-ro-bg) text-(--k-ro-text)",
-};
+const roleTone: Record<string, ChipTone> = { owner: "solid", manager: "info" };
+const statusTone: Record<string, ChipTone> = { active: "ok", suspended: "warn", discharged: "readonly" };
 
 export function UsersView({
   lang, t, theme, header, businessId, members, invites, roleOptions, rolesData, departments, positions,
@@ -68,16 +64,16 @@ export function UsersView({
                   <div className="flex flex-col">
                     <span className="flex flex-wrap items-center gap-2 text-base font-semibold leading-6">
                       <span className={`break-words ${m.status === "active" ? "" : "text-(--k-muted)"}`}>{m.name || "—"}</span>
-                      {m.isYou && <span className={`${pill} bg-(--k-line2) text-(--k-muted)`}>{t.you}</span>}
+                      {m.isYou && <span className={`${chipClass("neutral")}`}>{t.you}</span>}
                     </span>
                     {sub(m.jobTitle, m.department) && <span className="text-sm leading-5 text-(--k-muted)">{sub(m.jobTitle, m.department)}</span>}
                     <span className="text-xs leading-5 text-(--k-muted)">{m.lastSignIn ? fill(t.signedIn, { d: fmt(m.lastSignIn) }) : t.never}</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`${pill} ${rolePill[m.role] ?? "bg-(--k-line2) text-(--k-text)"}`}>{roleName(m.role)}</span>
-                    <span className={`${pill} ${statusPill[m.status] ?? ""}`}>{t.status[m.status] ?? m.status}</span>
-                    {levelOf(m.jobTitle) !== undefined && <span className={`${pill} border border-(--k-line) text-(--k-text)`}>{`L${levelOf(m.jobTitle)} · ${t.tree.levels[levelOf(m.jobTitle) as number]}`}</span>}
-                    {m.overrides > 0 && <span className={`${pill} bg-(--k-grace-bg) text-(--k-grace-text)`}>{fill(plural(m.overrides, t.overrides_one, t.overrides), { n: m.overrides })}</span>}
+                    <span className={`${chipClass(roleTone[m.role] ?? "neutral")}`}>{roleName(m.role)}</span>
+                    <span className={`${chipClass(statusTone[m.status] ?? "neutral")}`}>{t.status[m.status] ?? m.status}</span>
+                    {levelOf(m.jobTitle) !== undefined && <span className={`${chipClass("outline")}`}>{`L${levelOf(m.jobTitle)} · ${t.tree.levels[levelOf(m.jobTitle) as number]}`}</span>}
+                    {m.overrides > 0 && <span className={`${chipClass("grace")}`}>{fill(plural(m.overrides, t.overrides_one, t.overrides), { n: m.overrides })}</span>}
                   </div>
                 </div>
                 {!m.isYou && (
@@ -105,8 +101,8 @@ export function UsersView({
                       <span className="text-sm leading-5 text-(--k-muted)">{[i.kind === "kami_id" ? t.viaId : t.viaLink, sub(i.jobTitle, i.department)].filter(Boolean).join(" · ")}</span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`${pill} ${rolePill[i.role] ?? "bg-(--k-line2) text-(--k-text)"}`}>{roleName(i.role)}</span>
-                      <span className={`${pill} ${expired ? "bg-(--k-warn-bg) text-(--k-warn-text)" : "bg-(--k-tint) text-(--k-link)"}`}>
+                      <span className={`${chipClass(roleTone[i.role] ?? "neutral")}`}>{roleName(i.role)}</span>
+                      <span className={`${chipClass(expired ? "warn" : "info")}`}>
                         {i.kind === "kami_id" ? t.waiting : expired ? t.expired : fill(plural(left, t.linkLeft_one, t.linkLeft), { n: left })}
                       </span>
                     </div>

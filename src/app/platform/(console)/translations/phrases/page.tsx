@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { TranslationTabs } from "../tabs";
 import { PhraseRow, type PhraseData } from "./phrase-row";
 import { focus } from "@/components/kit/styles";
+import { cardClass } from "@/components/kit/card";
 
 const FILTERS: [string, string][] = [["all", "All"], ["review", "Needs review"], ["missing", "Missing"], ["suggestions", "Has suggestions"]];
 type Params = { lang?: string; group?: string; filter?: string; q?: string };
@@ -95,7 +96,7 @@ export default async function Phrases({ searchParams }: { searchParams: Promise<
               {rows.length === 0 ? (
                 <p className="rounded-2xl bg-(--k-card) p-6 text-center text-(--k-muted)">No phrases match.</p>
               ) : (
-                <ul className="overflow-hidden rounded-2xl bg-(--k-card) shadow-sm">
+                <ul className={`overflow-hidden ${cardClass("none")}`}>
                   {rows.map((r) => <PhraseRow key={`${lang}:${r.key}:${r.source}:${r.text}`} lang={lang} row={r} />)}
                 </ul>
               )}
