@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { LANGUAGE_LIST } from "@/lib/language-list";
 import { AddLanguage } from "./add-language";
 import { LanguageStatusButton } from "./language-form";
+import { TranslationTabs } from "./tabs";
 
 export const maxDuration = 60;   // adding a language translates in batches, each can take a while
 
@@ -38,7 +39,8 @@ export default async function Translations() {
         </div>
         <PendingLink href="/platform" status="Opening, please wait." iconAt="end" className="inline-flex min-h-11 items-center text-sm text-(--k-muted) underline">← Console</PendingLink>
       </div>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-(--k-line2) pb-2">
+      <TranslationTabs current="languages" />
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Languages</h2>
         {allowed && <AddLanguage total={phraseCount} options={LANGUAGE_LIST.filter((o) => !(langs ?? []).some((l) => l.code === o[0]))} />}
       </div>
