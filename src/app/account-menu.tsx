@@ -1,16 +1,14 @@
 "use client";
 
 import { Avatar, avatarClass } from "@/components/kit/avatar";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { PendingLink } from "@/components/pending-link";
-import { Select } from "@/components/select";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import { Flag } from "./login/provider-logos";
 import { type LangId, type LanguageOption } from "./login/strings";
 import { focus } from "@/components/kit/styles";
-import { Switch } from "@/components/kit/switch";
 import { MenuPanel, useMenu } from "@/components/kit/menu";
-import { useLanguageSwitch, useThemeToggle } from "@/components/kit/preferences";
+import { PreferenceMenu } from "@/components/kit/preference-menu";
 
 export type MenuText = {
   account: string; openProfile: string; preferences: string; lightMode: string; darkMode: string; toLight: string; toDark: string;
@@ -18,7 +16,6 @@ export type MenuText = {
 };
 
 const row = `flex h-11 items-center gap-2.5 rounded-lg px-3 text-[15px] font-medium text-(--k-text) hover:bg-(--k-hover) ${focus}`;
-const heading = "px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.4px] text-(--k-muted)";
 const icon = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
 const mark = "shrink-0 text-(--k-muted)";
@@ -26,64 +23,45 @@ const ShieldIcon = () => <svg {...icon} width={18} height={18} strokeWidth="2" c
 const GlobeIcon = () => <svg {...icon} width={18} height={18} strokeWidth="2" className={mark}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.500 18.400 12 21c-2.500-2.600-3.800-5.600-3.800-9S9.500 5.600 12 3z" /></svg>;
 const SignOutIcon = () => <svg {...icon} width={18} height={18} strokeWidth="2" className={mark}><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9" /></svg>;
 
-// Name, KAMI ID with a copy button. Tapping the avatar or name opens My profile.
-function Header({ t, name, initials, kamiId }: { t: MenuText; name: string; initials: string; kamiId: string }) {
+// Avatar, name and position. Tapping it opens My profile.
+function Header({ t, name, initials, subtitle }: { t: MenuText; name: string; initials: string; subtitle: string }) {
+  return (
+    <div className="mb-1 border-b border-(--k-line2) pb-2">
+      <PendingLink href="/profile" status={t.opening} aria-label={`${t.openProfile}: ${name}`}
+        className={`flex min-w-0 items-center gap-3 rounded-lg px-3 py-2 hover:bg-(--k-hover) ${focus}`}>
+        <Avatar>{initials}</Avatar>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[15px] font-bold text-(--k-text)">{name}</span>
+          {subtitle && <span className="truncate text-[13px] font-medium text-(--k-muted)">{subtitle}</span>}
+        </span>
+      </PendingLink>
+    </div>
+  );
+}
+
+// The KAMI ID as its own menu row: ID icon in front, copy button at the end.
+function IdRow({ t, kamiId }: { t: MenuText; kamiId: string }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
     try { await navigator.clipboard.writeText(kamiId); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { setCopied(false); }
   }
   return (
-    <div className="mb-1 flex items-center gap-1 border-b border-(--k-line2) pb-2">
-      <PendingLink href="/profile" status={t.opening} aria-label={`${t.openProfile}: ${name}`}
-        className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 hover:bg-(--k-hover) ${focus}`}>
-        <Avatar>{initials}</Avatar>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[15px] font-bold text-(--k-text)">{name}</span>
-          {kamiId && <span className="font-mono text-[13px] font-semibold tracking-widest text-(--k-muted)">{kamiId}</span>}
-        </span>
-      </PendingLink>
-      {kamiId && (
-        <button type="button" onClick={copy} aria-label={`${t.copy} ${t.kamiId}`} title={copied ? t.copied : t.copy}
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-(--k-link) hover:bg-(--k-hover) ${focus}`}>
-          {copied
-            ? <svg {...icon} strokeWidth="2.4"><path d="M20 6L9 17l-5-5" /></svg>
-            : <svg {...icon} strokeWidth="2"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg>}
-          <span role="status" aria-live="polite" className="sr-only">{copied ? t.copied : ""}</span>
-        </button>
-      )}
-    </div>
-  );
-}
-
-// Light/dark switch. The colours are CSS variables on the page, so it changes instantly.
-function ThemeRow({ t, theme }: { t: MenuText; theme: "light" | "dark" }) {
-  const { dark, toggle } = useThemeToggle(theme);
-  return (
-    <div className="flex min-h-12 items-center gap-3 px-3 py-1">
-      <span className="flex-1 text-[15px] font-medium text-(--k-text)">{dark ? t.darkMode : t.lightMode}</span>
-      <Switch checked={dark} onChange={(_next, e) => toggle(e)} label={dark ? t.toLight : t.toDark}
-        thumb={dark
-          ? <svg {...icon} stroke="#0B1F33" strokeWidth="2.2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
-          : <svg {...icon} stroke="#0B1F33" strokeWidth="2.2"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>} />
-    </div>
-  );
-}
-
-// The text on every page comes from the server, so a language change reloads it.
-function LanguageRow({ t, lang, languages, onBusy }: { t: MenuText; lang: LangId; languages: LanguageOption[]; onBusy: (busy: boolean) => void }) {
-  const { switching, pick } = useLanguageSwitch(lang);
-  useEffect(() => onBusy(switching), [switching, onBusy]);
-  return (
-    <div className="flex flex-col gap-1.5 px-3 pb-2 pt-1">
-      <span className="text-[15px] font-medium text-(--k-text)">{t.language}</span>
-      <Select size="sm" ariaLabel={t.language} value={lang} onChange={(id) => pick(id as LangId)} disabled={switching}
-        options={languages.map((l) => ({ value: l.id, label: l.label, icon: <Flag id={l.id} /> }))} />
+    <div className="mb-0.5 flex min-h-11 items-center gap-2.5 px-3">
+      <svg {...icon} width={18} height={18} strokeWidth="2" className="shrink-0 text-(--k-muted)"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="M6.5 16c.6-1.4 1.6-2 2.5-2s1.9.6 2.5 2M14 10h4M14 14h3" /></svg>
+      <span className="flex-1 font-mono text-sm font-semibold tracking-widest text-(--k-text)" aria-label={t.kamiId}>{kamiId}</span>
+      <button type="button" onClick={copy} aria-label={`${t.copy} ${t.kamiId}`} title={copied ? t.copied : t.copy}
+        className={`-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-(--k-link) hover:bg-(--k-hover) ${focus}`}>
+        {copied
+          ? <svg {...icon} strokeWidth="2.4"><path d="M20 6L9 17l-5-5" /></svg>
+          : <svg {...icon} strokeWidth="2"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg>}
+        <span role="status" aria-live="polite" className="sr-only">{copied ? t.copied : ""}</span>
+      </button>
     </div>
   );
 }
 
 // The avatar button at the top right and the list it opens.
-export function AccountMenu({ lang, languages, theme, t, name, initials, kamiId }: { lang: LangId; languages: LanguageOption[]; theme: "light" | "dark"; t: MenuText; name: string; initials: string; kamiId: string }) {
+export function AccountMenu({ lang, languages, theme, t, name, initials, kamiId, subtitle = "" }: { lang: LangId; languages: LanguageOption[]; theme: "light" | "dark"; t: MenuText; name: string; initials: string; kamiId: string; subtitle?: string }) {
   const { open, setOpen, wrap } = useMenu();
   const [langBusy, setLangBusy] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -100,10 +78,10 @@ export function AccountMenu({ lang, languages, theme, t, name, initials, kamiId 
       </button>
       {open && (
         <MenuPanel align="right" label={t.account} className="top-[52px] z-30 w-64">
-          <Header t={t} name={name} initials={initials} kamiId={kamiId} />
-          <span className={heading}>{t.preferences}</span>
-          <ThemeRow t={t} theme={theme} />
-          <LanguageRow t={t} lang={lang} languages={languages} onBusy={setLangBusy} />
+          <Header t={t} name={name} initials={initials} subtitle={subtitle} />
+          {kamiId && <IdRow t={t} kamiId={kamiId} />}
+          <PreferenceMenu t={{ heading: t.preferences, lightMode: t.lightMode, darkMode: t.darkMode, toLight: t.toLight, toDark: t.toDark, language: t.language }}
+            theme={theme} lang={lang} languages={languages} renderFlag={(id) => <Flag id={id} />} onBusy={setLangBusy} />
           <div className="my-1 h-px bg-(--k-line2)" />
           <PendingLink href="/security" status={t.opening} className={row}><ShieldIcon /><span className="flex-1 text-left">{t.security}</span></PendingLink>
           <PendingLink href="/translate" status={t.opening} className={row}><GlobeIcon /><span className="flex-1 text-left">{t.helpTranslate}</span></PendingLink>

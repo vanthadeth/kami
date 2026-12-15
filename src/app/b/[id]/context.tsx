@@ -24,7 +24,7 @@ export async function loadBusiness(id: string) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const [{ data: rows }, { data: sub }] = await Promise.all([
-    supabase.from("business_members").select("role, businesses(id, name)").eq("user_id", user?.id ?? "").eq("status", "active").order("created_at"),
+    supabase.from("business_members").select("role, position, businesses(id, name)").eq("user_id", user?.id ?? "").eq("status", "active").order("created_at"),
     supabase.from("subscriptions").select("status, created_at, trial_ends_at, grace_days").eq("business_id", id).maybeSingle(),
   ]);
 
@@ -44,9 +44,10 @@ export async function loadBusiness(id: string) {
   const roleText = (b: { id: string; role: string }) => roleNamesText[b.role] ?? roleNames.get(`${b.id}/${b.role}`) ?? b.role;
   const fullName = (user?.user_metadata?.full_name as string | undefined) ?? "";
   const email = user?.email ?? "";
+  const position = ((rows ?? []).find((r) => { const b = Array.isArray(r.businesses) ? r.businesses[0] : r.businesses; return b?.id === id; })?.position as string | null | undefined)?.trim() ?? "";
   const header = (
     <AppHeader
-      lang={lang} theme={theme} fullName={fullName} email={email}
+      lang={lang} theme={theme} fullName={fullName} email={email} position={position}
       center={<BusinessSwitcher currentId={id} businesses={list.map((b) => ({ id: b.id, name: b.name, roleText: roleText(b) }))} labels={{ switchBiz: t.switchBiz, yourBiz: t.yourBiz, allBiz: t.allBiz, opening: t.opening }} />}
     />
   );
