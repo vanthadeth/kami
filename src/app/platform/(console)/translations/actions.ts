@@ -78,3 +78,13 @@ export async function savePhrase(lang: string, key: string, text: string): Promi
   revalidatePath("/platform/translations/phrases");
   return { error: null };
 }
+
+// Publish a suggestion (it becomes the translation) or dismiss it. The database checks lang.manage and logs it.
+export async function decideSuggestion(id: string, publish: boolean): Promise<AddState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("platform_decide_suggestion", { p_id: id, p_publish: publish });
+  if (error) return { error: "You cannot do this, or someone already decided it." };
+  revalidateTag(I18N_CACHE_TAG);   // a published suggestion changes the page text
+  revalidatePath("/platform/translations/suggestions");
+  return { error: null };
+}
