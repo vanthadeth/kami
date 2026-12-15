@@ -8,7 +8,8 @@ import { useRouter } from "next/navigation";
 import type { LangId } from "../../../login/strings";
 import { createRole, deleteRole, setRolePermission, updateRole } from "./actions";
 import { Sheet, SheetCancel, btn, field, focus } from "./invite-ui";
-import { USERS_STRINGS } from "./users-strings";
+import { fill, plural } from "@/lib/fill";
+import type { UsersStrings } from "./users-strings";
 
 export type Row = { view: string; create: string; edit: string; del: string };
 export type RoleData = { key: string; name: string; description: string; builtin: boolean; count: number; perms: Record<string, Row> };
@@ -20,8 +21,7 @@ export const RANK: Record<string, number> = { none: 0, own: 1, team: 2, all: 3 }
 export const NONE: Row = { view: "none", create: "none", edit: "none", del: "none" };
 export const ALL: Row = { view: "all", create: "all", edit: "all", del: "all" };
 
-export function RolesPanel({ lang, businessId, roles }: { lang: LangId; businessId: string; roles: RoleData[] }) {
-  const t = USERS_STRINGS[lang];
+export function RolesPanel({ lang, t, businessId, roles }: { lang: LangId; t: UsersStrings; businessId: string; roles: RoleData[] }) {
   const router = useRouter();
   const [sel, setSel] = useState(roles.find((r) => r.key === "manager")?.key ?? roles[0]?.key ?? "owner");
   const [edits, setEdits] = useState<Record<string, Record<string, Row>>>({});   // changes not yet refreshed from the server
@@ -93,13 +93,13 @@ export function RolesPanel({ lang, businessId, roles }: { lang: LangId; business
       </div>
 
       <label className="flex flex-col gap-1.5 text-sm font-semibold"><span className="sr-only">{t.rolesHead}</span>
-        <Select value={role.key} onChange={(v) => { setSel(v); setErr(""); setStatus(""); }} options={roles.map((r) => ({ value: r.key, label: `${name(r)} · ${t.memberCount(r.count)}` }))} />
+        <Select value={role.key} onChange={(v) => { setSel(v); setErr(""); setStatus(""); }} options={roles.map((r) => ({ value: r.key, label: `${name(r)} · ${fill(plural(r.count, t.memberCount_one, t.memberCount), { n: r.count })}` }))} />
       </label>
 
       <section aria-labelledby="rp-h" className="flex flex-col gap-3.5 rounded-[18px] bg-(--k-card) p-4 shadow-[0_1px_2px_rgba(15,42,68,0.06)]">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h3 id="rp-h" className="text-[17px] font-bold">{name(role)}</h3>
-          <span className="text-[13px] text-(--k-muted)">{t.memberCount(role.count)}</span>
+          <span className="text-[13px] text-(--k-muted)">{fill(plural(role.count, t.memberCount_one, t.memberCount), { n: role.count })}</span>
           <span className="flex-1" />
           {!role.builtin && (
             <button type="button" onClick={() => setDialog("edit")} className={`h-11 rounded-xl border border-(--k-line) px-3.5 text-sm font-semibold ${focus}`}>{t.editRole}</button>
@@ -125,17 +125,16 @@ export function RolesPanel({ lang, businessId, roles }: { lang: LangId; business
       </section>
 
       {dialog && (
-        <RoleDialog key={dialog + role.key} lang={lang} businessId={businessId} mode={dialog} role={role} roles={roles}
+        <RoleDialog key={dialog + role.key} lang={lang} t={t} businessId={businessId} mode={dialog} role={role} roles={roles}
           close={() => setDialog("")} done={(key) => { setDialog(""); if (key) setSel(key); router.refresh(); }} />
       )}
     </div>
   );
 }
 
-function RoleDialog({ lang, businessId, mode, role, roles, close, done }: {
-  lang: LangId; businessId: string; mode: "create" | "edit"; role: RoleData; roles: RoleData[]; close: () => void; done: (key?: string) => void;
+function RoleDialog({ lang, t, businessId, mode, role, roles, close, done }: {
+  lang: LangId; t: UsersStrings; businessId: string; mode: "create" | "edit"; role: RoleData; roles: RoleData[]; close: () => void; done: (key?: string) => void;
 }) {
-  const t = USERS_STRINGS[lang];
   const [name, setName] = useState(mode === "edit" ? role.name : "");
   const [desc, setDesc] = useState(mode === "edit" ? role.description : "");
   const [from, setFrom] = useState(roles.find((r) => r.key === "staff")?.key ?? roles[0].key);
@@ -182,10 +181,10 @@ function RoleDialog({ lang, businessId, mode, role, roles, close, done }: {
       {mode === "edit" && (
         <div className="flex flex-col gap-2 border-t border-(--k-line2) pt-4">
           {role.count > 0 ? (
-            <p className="text-sm text-(--k-muted)">{t.delBlocked(role.count)}</p>
+            <p className="text-sm text-(--k-muted)">{fill(plural(role.count, t.delBlocked_one, t.delBlocked), { n: role.count })}</p>
           ) : confirm ? (
             <div className="flex flex-col gap-3 rounded-xl border border-(--k-warn-text) p-3.5">
-              <h3 className="text-base font-bold text-(--k-warn-text)">{t.delQ(role.name)}</h3>
+              <h3 className="text-base font-bold text-(--k-warn-text)">{fill(t.delQ, { n: role.name })}</h3>
               <div className="flex flex-wrap gap-2">
                 <button type="button" disabled={pending} aria-busy={pending} onClick={remove} className={`flex h-11 items-center gap-2 rounded-xl bg-[#B42318] px-4 text-sm font-bold text-white disabled:cursor-progress ${focus}`}>{pending && <Spinner />}{t.delYes}</button>
                 <button type="button" disabled={pending} onClick={() => setConfirm(false)} className={`h-11 rounded-xl border border-(--k-line) px-4 text-sm font-semibold ${focus}`}>{t.keep}</button>

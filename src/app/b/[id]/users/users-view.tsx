@@ -8,7 +8,8 @@ import { RolesPanel, type RoleData, type Row } from "./roles-panel";
 import type { ListItem } from "./named-list-panel";
 import { OrgTree, type PositionItem } from "./position-tree";
 import { UsersTabs } from "./users-tabs";
-import { USERS_STRINGS } from "./users-strings";
+import { fill, plural } from "@/lib/fill";
+import type { UsersStrings } from "./users-strings";
 
 export type MemberRow = {
   userId: string; name: string; jobTitle: string; department: string; role: string; status: string;
@@ -28,9 +29,8 @@ const statusPill: Record<string, string> = {
 };
 
 export function UsersView({
-  lang, theme, header, businessId, members, invites, roleOptions, rolesData, departments, positions,
-}: { lang: LangId; theme: "light" | "dark"; header: ReactNode; businessId: string; members: MemberRow[]; invites: InviteRow[]; roleOptions: RoleOption[]; rolesData: RoleData[]; departments: ListItem[]; positions: PositionItem[] }) {
-  const t = USERS_STRINGS[lang];
+  lang, t, theme, header, businessId, members, invites, roleOptions, rolesData, departments, positions,
+}: { lang: LangId; t: UsersStrings; theme: "light" | "dark"; header: ReactNode; businessId: string; members: MemberRow[]; invites: InviteRow[]; roleOptions: RoleOption[]; rolesData: RoleData[]; departments: ListItem[]; positions: PositionItem[] }) {
   const posOpts = positions.map((p) => ({ name: p.name, department: departments.find((d) => d.id === p.departmentId)?.name ?? "" }));
   const levelOf = (title: string) => positions.find((p) => p.name.toLowerCase() === title.toLowerCase())?.level;
   const now = Date.now();
@@ -49,9 +49,9 @@ export function UsersView({
         <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
           <div className="flex min-w-48 flex-1 flex-col gap-1">
             <h1 className="text-2xl font-bold leading-8">{t.title}</h1>
-            <p className="text-[15px] leading-[22px] text-(--k-muted)">{t.count(members.length, invites.length)}</p>
+            <p className="text-[15px] leading-[22px] text-(--k-muted)">{fill(plural(members.length, t.count_one, t.count), { m: members.length }) + (invites.length > 0 ? fill(t.countPending, { i: invites.length }) : "")}</p>
           </div>
-          <AddUserButton lang={lang} businessId={businessId} roles={roleOptions} departments={departments.map((d) => d.name)} positions={posOpts} />
+          <AddUserButton lang={lang} t={t} businessId={businessId} roles={roleOptions} departments={departments.map((d) => d.name)} positions={posOpts} />
         </div>
         <p className="rounded-xl bg-(--k-tint) px-4 py-3 text-sm leading-5 text-(--k-text)">{t.viewOnlyNote}</p>
 
@@ -70,17 +70,17 @@ export function UsersView({
                       {m.isYou && <span className={`${pill} bg-(--k-line2) text-(--k-muted)`}>{t.you}</span>}
                     </span>
                     {sub(m.jobTitle, m.department) && <span className="text-sm leading-5 text-(--k-muted)">{sub(m.jobTitle, m.department)}</span>}
-                    <span className="text-xs leading-5 text-(--k-muted)">{m.lastSignIn ? t.signedIn(fmt(m.lastSignIn)) : t.never}</span>
+                    <span className="text-xs leading-5 text-(--k-muted)">{m.lastSignIn ? fill(t.signedIn, { d: fmt(m.lastSignIn) }) : t.never}</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`${pill} ${rolePill[m.role] ?? "bg-(--k-line2) text-(--k-text)"}`}>{roleName(m.role)}</span>
                     <span className={`${pill} ${statusPill[m.status] ?? ""}`}>{t.status[m.status] ?? m.status}</span>
                     {levelOf(m.jobTitle) !== undefined && <span className={`${pill} border border-(--k-line) text-(--k-text)`}>{`L${levelOf(m.jobTitle)} · ${t.tree.levels[levelOf(m.jobTitle) as number]}`}</span>}
-                    {m.overrides > 0 && <span className={`${pill} bg-(--k-grace-bg) text-(--k-grace-text)`}>{t.overrides(m.overrides)}</span>}
+                    {m.overrides > 0 && <span className={`${pill} bg-(--k-grace-bg) text-(--k-grace-text)`}>{fill(plural(m.overrides, t.overrides_one, t.overrides), { n: m.overrides })}</span>}
                   </div>
                 </div>
                 {!m.isYou && (
-                  <ManageButton lang={lang} businessId={businessId} member={m} roles={roleOptions} departments={departments.map((d) => d.name)} positions={posOpts}
+                  <ManageButton lang={lang} t={t} businessId={businessId} member={m} roles={roleOptions} departments={departments.map((d) => d.name)} positions={posOpts}
                     basePerms={rolesData.find((r) => r.key === m.role)?.perms ?? {}} />
                 )}
               </li>
@@ -106,10 +106,10 @@ export function UsersView({
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`${pill} ${rolePill[i.role] ?? "bg-(--k-line2) text-(--k-text)"}`}>{roleName(i.role)}</span>
                       <span className={`${pill} ${expired ? "bg-(--k-warn-bg) text-(--k-warn-text)" : "bg-(--k-tint) text-(--k-link)"}`}>
-                        {i.kind === "kami_id" ? t.waiting : expired ? t.expired : t.linkLeft(left)}
+                        {i.kind === "kami_id" ? t.waiting : expired ? t.expired : fill(plural(left, t.linkLeft_one, t.linkLeft), { n: left })}
                       </span>
                     </div>
-                    <InviteActions lang={lang} businessId={businessId} invitationId={i.id} kind={i.kind} />
+                    <InviteActions lang={lang} t={t} businessId={businessId} invitationId={i.id} kind={i.kind} />
                   </li>
                 );
               })}
@@ -117,8 +117,8 @@ export function UsersView({
           )}
         </section>
           </> },
-          { key: "roles", label: t.tabRoles, content: <RolesPanel lang={lang} businessId={businessId} roles={rolesData} /> },
-          { key: "org", label: t.tabOrg, content: <OrgTree lang={lang} businessId={businessId} departments={departments} positions={positions} /> },
+          { key: "roles", label: t.tabRoles, content: <RolesPanel lang={lang} t={t} businessId={businessId} roles={rolesData} /> },
+          { key: "org", label: t.tabOrg, content: <OrgTree lang={lang} t={t} businessId={businessId} departments={departments} positions={positions} /> },
         ]} />
         <p className="text-xs text-(--k-muted)">{t.ownerNote}</p>
       </div>

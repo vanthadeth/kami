@@ -3,7 +3,8 @@
 import { PendingLink } from "@/components/pending-link";
 import type { SubPhase } from "@/lib/subscription";
 import type { LangId } from "../../../login/strings";
-import { SUB_STRINGS } from "./subscription-strings";
+import { fill, plural } from "@/lib/fill";
+import type { SubStrings } from "./subscription-strings";
 
 const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
@@ -23,8 +24,7 @@ export type SubData = {
   started: string; trialEnd: string; readOnlyFrom: string;
 };
 
-export function SubscriptionView({ lang, data }: { lang: LangId; data: SubData }) {
-  const t = SUB_STRINGS[lang];
+export function SubscriptionView({ lang, t, data }: { lang: LangId; t: SubStrings; data: SubData }) {
   const { phase, isOwner } = data;
   const tone = TONE[phase];
   const urgent = phase === "ending" || phase === "grace" || phase === "readonly";
@@ -32,15 +32,17 @@ export function SubscriptionView({ lang, data }: { lang: LangId; data: SubData }
   const pct = Math.round(data.progress * 100);
 
   const bannerText =
-    phase === "ending" ? t.bEnding(data.daysLeft) : phase === "grace" ? t.bGrace(data.daysLeft)
+    phase === "ending" ? fill(plural(data.daysLeft, t.bEnding_one, t.bEnding), { n: data.daysLeft }) : phase === "grace" ? fill(plural(data.daysLeft, t.bGrace_one, t.bGrace), { n: data.daysLeft })
     : phase === "readonly" ? t.bRO : phase === "paused" ? t.bPaused : "";
   const bigNum = inTrial || phase === "grace" ? String(data.daysLeft) : phase === "paid" ? "✓" : phase === "paused" ? "II" : "0";
   const bigSub = inTrial ? t.subTrial : phase === "grace" ? t.subGrace : phase === "paid" ? t.subPaid : phase === "paused" ? t.subPaused : t.subRO;
   const showBar = inTrial || phase === "grace";
-  const dayText = phase === "grace" ? t.graceOf(data.day, data.graceDays) : t.dayOf(data.day, data.trialDays);
+  const dayText = phase === "grace" ? fill(t.graceOf, { d: data.day, n: data.graceDays }) : fill(t.dayOf, { d: data.day, n: data.trialDays });
   const facts: [string, string][] = [[t.started, data.started], [t.trialEnds, data.trialEnd], [phase === "readonly" ? t.since : t.roFrom, data.readOnlyFrom]];
   const nowIdx = phase === "grace" ? 1 : phase === "readonly" ? 2 : 0;
-  const steps = t.steps(data.trialDays, data.graceDays);
+  const trial = data.trialDays, grace = data.graceDays;
+  const stepRange = [fill(t.steps[0].range, { end: trial }), fill(t.steps[1].range, { start: trial + 1, end: trial + grace }), fill(t.steps[2].range, { start: trial + grace + 1 })];
+  const steps = t.steps.map((x, i): [string, string, string] => [x.title, stepRange[i], x.desc]);
   const ctaText = phase === "paid" ? t.changePlan : phase === "readonly" ? t.editAgain : t.seePlans;
   const showPlans = phase !== "paused";
 
@@ -80,7 +82,7 @@ export function SubscriptionView({ lang, data }: { lang: LangId; data: SubData }
           {showBar && (
             <div className="flex flex-col gap-1.5">
               <div className="flex justify-between text-[13px] font-semibold">
-                <span>{dayText}</span><span className="text-(--k-muted)">{t.left(data.daysLeft)}</span>
+                <span>{dayText}</span><span className="text-(--k-muted)">{fill(plural(data.daysLeft, t.left_one, t.left), { n: data.daysLeft })}</span>
               </div>
               <div role="img" aria-label={dayText} className="h-2 overflow-hidden rounded-full bg-(--k-line2)">
                 <div style={{ width: `${pct}%`, background: tone[2] }} className="h-full rounded-full" />

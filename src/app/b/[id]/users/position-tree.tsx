@@ -9,7 +9,8 @@ import type { LangId } from "../../../login/strings";
 import { createPosition, updatePosition } from "./actions";
 import { Sheet, SheetCancel, btn, field, focus } from "./invite-ui";
 import { DeleteDialog, NameDialog, type ListItem } from "./named-list-panel";
-import { USERS_STRINGS } from "./users-strings";
+import { fill, plural } from "@/lib/fill";
+import type { UsersStrings } from "./users-strings";
 
 export type PositionItem = { id: string; name: string; count: number; departmentId: string; level: number };
 type Dept = ListItem;
@@ -18,9 +19,9 @@ const LEVELS = [6, 5, 4, 3, 2, 1];
 
 // Departments and their positions as one tree: each department is a container (positions from L6 down to L1),
 // every container ends with "Add position", and the list ends with an "Add department" card.
-export function OrgTree({ lang, businessId, departments, positions }: { lang: LangId; businessId: string; departments: Dept[]; positions: PositionItem[] }) {
-  const t = USERS_STRINGS[lang].tree;
-  const d = USERS_STRINGS[lang].lists.department;
+export function OrgTree({ lang, t: all, businessId, departments, positions }: { lang: LangId; t: UsersStrings; businessId: string; departments: Dept[]; positions: PositionItem[] }) {
+  const t = all.tree;
+  const d = all.lists.department;
   type Dlg = null | { k: "addPos"; deptId: string } | { k: "editPos" | "delPos"; item: PositionItem } | { k: "addDept" } | { k: "renDept" | "delDept"; item: Dept };
   const [dialog, setDialog] = useState<Dlg>(null);
 
@@ -34,7 +35,7 @@ export function OrgTree({ lang, businessId, departments, positions }: { lang: La
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-lg font-bold">{USERS_STRINGS[lang].tabOrg}</h2>
+      <h2 className="text-lg font-bold">{all.tabOrg}</h2>
       <p className="text-sm leading-5 text-(--k-muted)">{t.intro}</p>
 
       <div className="flex flex-col gap-4">
@@ -43,7 +44,7 @@ export function OrgTree({ lang, businessId, departments, positions }: { lang: La
             <header className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-(--k-line2) px-4 py-2.5 ${g.warn ? "bg-(--k-warn-bg) text-(--k-warn-text)" : "bg-(--k-hover)"}`}>
               <span className="flex min-w-[8rem] flex-1 flex-col">
                 <span className="break-words text-[15px] font-bold">{g.name}</span>
-                <span className="text-[13px] font-medium opacity-80">{[t.positionsIn(g.items.length), g.dept ? d.count(g.dept.count) : ""].filter(Boolean).join(" · ")}</span>
+                <span className="text-[13px] font-medium opacity-80">{[fill(plural(g.items.length, t.positionsIn_one, t.positionsIn), { n: g.items.length }), g.dept ? fill(plural(g.dept.count, d.count_one, d.count), { n: g.dept.count }) : ""].filter(Boolean).join(" · ")}</span>
               </span>
               {g.dept && (
                 <span className="flex gap-2">
@@ -65,7 +66,7 @@ export function OrgTree({ lang, businessId, departments, positions }: { lang: La
                       <li key={it.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 pl-4 pr-4">
                         <span className="flex min-w-[9rem] flex-1 flex-col">
                           <span className="break-words text-base font-semibold leading-6">{it.name}</span>
-                          <span className="text-[13px] leading-[18px] text-(--k-muted)">{t.count(it.count)}</span>
+                          <span className="text-[13px] leading-[18px] text-(--k-muted)">{fill(plural(it.count, t.count_one, t.count), { n: it.count })}</span>
                         </span>
                         <span className="flex gap-2">
                           <button type="button" onClick={() => setDialog({ k: "editPos", item: it })} aria-label={`${t.edit}: ${it.name}`} className={rowBtn}>{t.edit}</button>
@@ -95,24 +96,23 @@ export function OrgTree({ lang, businessId, departments, positions }: { lang: La
       </div>
 
       {dialog?.k === "delPos" ? (
-        <DeleteDialog key={`dp${dialog.item.id}`} lang={lang} businessId={businessId} kind="position" item={dialog.item satisfies ListItem} close={() => setDialog(null)} />
+        <DeleteDialog key={`dp${dialog.item.id}`} lang={lang} t={all} businessId={businessId} kind="position" item={dialog.item satisfies ListItem} close={() => setDialog(null)} />
       ) : dialog?.k === "delDept" ? (
-        <DeleteDialog key={`dd${dialog.item.id}`} lang={lang} businessId={businessId} kind="department" item={dialog.item} close={() => setDialog(null)} />
+        <DeleteDialog key={`dd${dialog.item.id}`} lang={lang} t={all} businessId={businessId} kind="department" item={dialog.item} close={() => setDialog(null)} />
       ) : dialog?.k === "renDept" ? (
-        <NameDialog key={`rd${dialog.item.id}`} lang={lang} businessId={businessId} kind="department" item={dialog.item} close={() => setDialog(null)} />
+        <NameDialog key={`rd${dialog.item.id}`} lang={lang} t={all} businessId={businessId} kind="department" item={dialog.item} close={() => setDialog(null)} />
       ) : dialog?.k === "addDept" ? (
-        <NameDialog key="ad" lang={lang} businessId={businessId} kind="department" close={() => setDialog(null)} />
+        <NameDialog key="ad" lang={lang} t={all} businessId={businessId} kind="department" close={() => setDialog(null)} />
       ) : dialog ? (
-        <PositionDialog key={dialog.k === "editPos" ? `e${dialog.item.id}` : "add"} lang={lang} businessId={businessId} departments={departments}
+        <PositionDialog key={dialog.k === "editPos" ? `e${dialog.item.id}` : "add"} lang={lang} t={all} businessId={businessId} departments={departments}
           item={dialog.k === "editPos" ? dialog.item : undefined} defaultDept={dialog.k === "addPos" ? dialog.deptId : undefined} close={() => setDialog(null)} />
       ) : null}
     </div>
   );
 }
 
-function PositionDialog({ lang, businessId, departments, item, defaultDept, close }: { lang: LangId; businessId: string; departments: Dept[]; item?: PositionItem; defaultDept?: string; close: () => void }) {
-  const t = USERS_STRINGS[lang].tree;
-  const c = USERS_STRINGS[lang];
+function PositionDialog({ lang, t: c, businessId, departments, item, defaultDept, close }: { lang: LangId; t: UsersStrings; businessId: string; departments: Dept[]; item?: PositionItem; defaultDept?: string; close: () => void }) {
+  const t = c.tree;
   const router = useRouter();
   const unplaced = !!item && !departments.some((d) => d.id === item.departmentId);
   const [name, setName] = useState(item?.name ?? "");

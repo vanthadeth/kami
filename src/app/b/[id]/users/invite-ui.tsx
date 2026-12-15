@@ -7,7 +7,8 @@ import { ProgressBar, Spinner } from "@/components/ui";
 import { Select } from "@/components/select";
 import type { LangId } from "../../../login/strings";
 import { createKamiIdInvite, createLinkInvite, renewLink, revokeInvite } from "./actions";
-import { USERS_STRINGS } from "./users-strings";
+import { fill, plural } from "@/lib/fill";
+import type { UsersStrings } from "./users-strings";
 
 export type RoleOption = { key: string; label: string };
 
@@ -79,8 +80,7 @@ export function Sheet({ title, close, closeLabel, children, wide = false, info =
   );
 }
 
-function LinkReady({ lang, token, done }: { lang: LangId; token: string; done: () => void }) {
-  const t = USERS_STRINGS[lang];
+function LinkReady({ lang, t, token, done }: { lang: LangId; t: UsersStrings; token: string; done: () => void }) {
   const [copied, setCopied] = useState(false);
   const url = typeof window === "undefined" ? "" : `${window.location.origin}/join/${token}`;
   const copy = async () => {
@@ -101,8 +101,7 @@ function LinkReady({ lang, token, done }: { lang: LangId; token: string; done: (
 
 export type PosOpt = { name: string; department: string };
 
-export function AddUserButton({ lang, businessId, roles, departments, positions }: { lang: LangId; businessId: string; roles: RoleOption[]; departments: string[]; positions: PosOpt[] }) {
-  const t = USERS_STRINGS[lang];
+export function AddUserButton({ lang, t, businessId, roles, departments, positions }: { lang: LangId; t: UsersStrings; businessId: string; roles: RoleOption[]; departments: string[]; positions: PosOpt[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [method, setMethod] = useState<"link" | "id">("link");
@@ -146,7 +145,7 @@ export function AddUserButton({ lang, businessId, roles, departments, positions 
       </button>
       {open && (
         <Sheet title={token ? t.linkReady : sent ? t.reqSent : t.addTitle} close={reset} closeLabel={t.close} info={Boolean(token || sent)} busy={pending}>
-          {token ? <LinkReady lang={lang} token={token} done={reset} />
+          {token ? <LinkReady lang={lang} t={t} token={token} done={reset} />
           : sent ? (
             <>
               <p className="text-[15px] leading-[22px] text-(--k-muted)">{t.reqSentSub}</p>
@@ -196,8 +195,7 @@ export function AddUserButton({ lang, businessId, roles, departments, positions 
   );
 }
 
-export function InviteActions({ lang, businessId, invitationId, kind }: { lang: LangId; businessId: string; invitationId: string; kind: "link" | "kami_id" }) {
-  const t = USERS_STRINGS[lang];
+export function InviteActions({ lang, t, businessId, invitationId, kind }: { lang: LangId; t: UsersStrings; businessId: string; invitationId: string; kind: "link" | "kami_id" }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [token, setToken] = useState("");
@@ -240,7 +238,7 @@ export function InviteActions({ lang, businessId, invitationId, kind }: { lang: 
       {err && <p role="alert" className="basis-full text-sm font-semibold text-(--k-warn-text)">{err}</p>}
       {token && (
         <Sheet title={t.linkReady} close={() => { setToken(""); router.refresh(); }} closeLabel={t.close} info>
-          <LinkReady lang={lang} token={token} done={() => { setToken(""); router.refresh(); }} />
+          <LinkReady lang={lang} t={t} token={token} done={() => { setToken(""); router.refresh(); }} />
         </Sheet>
       )}
     </>

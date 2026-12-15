@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { loadBusiness } from "../context";
-import { USERS_STRINGS } from "./users-strings";
+import { pageStrings } from "@/lib/i18n";
+import { USERS_EN, USERS_SHARED } from "./users-strings";
 import type { RoleData, Row } from "./roles-panel";
 import type { ListItem } from "./named-list-panel";
 import type { PositionItem } from "./position-tree";
@@ -32,7 +33,7 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
     overrides.set(uid, { ...overrides.get(uid), [o.app_key as string]: { view: o.can_view as string, create: o.can_create as string, edit: o.can_edit as string, del: o.can_delete as string } });
   });
   const reasons = new Map((reasonRows ?? []).map((r) => [r.user_id as string, (r.status_reason as string) ?? ""]));
-  const t = USERS_STRINGS[c.lang];
+  const t = await pageStrings("users", USERS_EN, c.lang, USERS_SHARED);
   const roleOptions = (roles ?? []).filter((r) => r.key !== "owner").map((r) => ({ key: r.key as string, label: t.roles[r.key as string] ?? (r.name as string) }));
 
   const memberRows: MemberRow[] = (members ?? []).map((m: Record<string, unknown>) => ({
@@ -62,5 +63,5 @@ export default async function UsersPage({ params }: { params: Promise<{ id: stri
     role: i.role_key as string, expiresAt: (i.expires_at as string | null) ?? null,
   }));
 
-  return <UsersView lang={c.lang} theme={c.theme} header={c.header} businessId={id} members={memberRows} invites={inviteRows} roleOptions={roleOptions} rolesData={rolesData} departments={departments} positions={positions} />;
+  return <UsersView lang={c.lang} t={t} theme={c.theme} header={c.header} businessId={id} members={memberRows} invites={inviteRows} roleOptions={roleOptions} rolesData={rolesData} departments={departments} positions={positions} />;
 }

@@ -7,16 +7,16 @@ import { ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../../../login/strings";
 import { createDepartment, deleteDepartment, deletePosition, renameDepartment } from "./actions";
 import { Sheet, SheetCancel, btn, field, focus } from "./invite-ui";
-import { USERS_STRINGS } from "./users-strings";
+import { fill, plural } from "@/lib/fill";
+import type { UsersStrings } from "./users-strings";
 
 export type ListKind = "department" | "position";
 export type ListItem = { id: string; name: string; count: number };
 
 const REMOVE = { department: deleteDepartment, position: deletePosition };
 
-export function NameDialog({ lang, businessId, kind, item, close }: { lang: LangId; businessId: string; kind: "department"; item?: ListItem; close: () => void }) {
-  const t = USERS_STRINGS[lang].lists[kind];
-  const c = USERS_STRINGS[lang];
+export function NameDialog({ lang, t: c, businessId, kind, item, close }: { lang: LangId; t: UsersStrings; businessId: string; kind: "department"; item?: ListItem; close: () => void }) {
+  const t = c.lists[kind];
   const router = useRouter();
   const [name, setName] = useState(item?.name ?? "");
   const [err, setErr] = useState("");
@@ -50,9 +50,8 @@ export function NameDialog({ lang, businessId, kind, item, close }: { lang: Lang
   );
 }
 
-export function DeleteDialog({ lang, businessId, kind, item, close }: { lang: LangId; businessId: string; kind: ListKind; item: ListItem; close: () => void }) {
-  const t = USERS_STRINGS[lang].lists[kind];
-  const c = USERS_STRINGS[lang];
+export function DeleteDialog({ lang, t: c, businessId, kind, item, close }: { lang: LangId; t: UsersStrings; businessId: string; kind: ListKind; item: ListItem; close: () => void }) {
+  const t = c.lists[kind];
   const router = useRouter();
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
@@ -67,9 +66,9 @@ export function DeleteDialog({ lang, businessId, kind, item, close }: { lang: La
   };
 
   return (
-    <Sheet title={t.delQ(item.name)} close={close} closeLabel={c.close} busy={pending}>
+    <Sheet title={fill(t.delQ, { n: item.name })} close={close} closeLabel={c.close} busy={pending}>
       {pending && <ProgressBar />}
-      <p className="text-[15px] leading-[22px]">{blocked ? t.delBlocked(item.count) : t.delSub}</p>
+      <p className="text-[15px] leading-[22px]">{blocked ? fill(plural(item.count, t.delBlocked_one, t.delBlocked), { n: item.count }) : t.delSub}</p>
       {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
       <div className="flex flex-wrap gap-3">
         {!blocked && (
