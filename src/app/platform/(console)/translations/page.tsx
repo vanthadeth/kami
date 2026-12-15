@@ -1,7 +1,11 @@
 import { PendingLink } from "@/components/pending-link";
 import { requirePlatformStaff } from "@/lib/platform";
 import { createClient } from "@/lib/supabase/server";
+import { LANGUAGE_LIST } from "@/lib/language-list";
+import { AddLanguage } from "./add-language";
 import { LanguageStatusButton } from "./language-form";
+
+export const maxDuration = 60;   // adding a language translates in batches, each can take a while
 
 // Languages: what is live, how much is translated and reviewed. Staff with lang.manage only.
 export default async function Translations() {
@@ -34,7 +38,10 @@ export default async function Translations() {
         </div>
         <PendingLink href="/platform" status="Opening, please wait." iconAt="end" className="inline-flex min-h-11 items-center text-sm text-(--k-muted) underline">← Console</PendingLink>
       </div>
-      <h2 className="mt-6 border-b border-(--k-line2) pb-2 text-lg font-semibold">Languages</h2>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-(--k-line2) pb-2">
+        <h2 className="text-lg font-semibold">Languages</h2>
+        {allowed && <AddLanguage total={phraseCount} options={LANGUAGE_LIST.filter((o) => !(langs ?? []).some((l) => l.code === o[0]))} />}
+      </div>
 
       {!allowed ? (
         <p className="mt-4 rounded-xl bg-(--k-card) p-4 text-(--k-muted)">Your role cannot manage translations.</p>
@@ -60,7 +67,7 @@ export default async function Translations() {
           ))}
         </ul>
       )}
-      <p className="mt-4 text-sm text-(--k-muted)">A draft language is visible to staff only. Adding languages, editing phrases and suggestions come in the next steps.</p>
+      <p className="mt-4 text-sm text-(--k-muted)">A draft language is visible to staff only. Editing phrases and suggestions come in the next steps.</p>
     </main>
   );
 }
