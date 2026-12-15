@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { subscriptionView, type SubRow } from "@/lib/subscription";
 import { AppHeader } from "../../../app-header";
 import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../../../login/strings";
+import { pageStrings } from "@/lib/i18n";
+import { SUB_EN, SUB_SHARED } from "./subscription-strings";
 import { SubscriptionView } from "./subscription-view";
 
 export default async function SubscriptionPage({ params }: { params: Promise<{ id: string }> }) {
@@ -12,6 +14,7 @@ export default async function SubscriptionPage({ params }: { params: Promise<{ i
   const lang = parseLang(jar.get(LANG_COOKIE)?.value);
   const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
 
+  const t = await pageStrings("subscription", SUB_EN, lang, SUB_SHARED);
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const [{ data: biz }, { data: sub }, { data: member }, { data: acc }] = await Promise.all([
@@ -34,6 +37,7 @@ export default async function SubscriptionPage({ params }: { params: Promise<{ i
       <div className="mx-auto w-full max-w-[960px] flex-1 px-4 pb-12 pt-6 md:px-10">
         <SubscriptionView
           lang={lang}
+          t={t}
           data={{
             businessId: id, businessName: biz.name, isOwner: member?.role === "owner",
             phase: v.phase, trialDays: v.trialDays, graceDays: v.graceDays, day: v.day, daysLeft: v.daysLeft, progress: v.progress,

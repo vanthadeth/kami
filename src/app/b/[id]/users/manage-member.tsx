@@ -10,7 +10,8 @@ import type { LangId } from "../../../login/strings";
 import { resetMemberPermissions, setMemberPermission, setMemberStatus, updateMember } from "./actions";
 import { Sheet, btn, field, focus, type PosOpt, type RoleOption } from "./invite-ui";
 import { ACTIONS, ADMIN, NONE, RANK, WORK, type Row } from "./roles-panel";
-import { USERS_STRINGS } from "./users-strings";
+import { fill, plural } from "@/lib/fill";
+import type { UsersStrings } from "./users-strings";
 import type { MemberRow } from "./users-view";
 
 const statusPill: Record<string, string> = {
@@ -18,24 +19,22 @@ const statusPill: Record<string, string> = {
 };
 const quiet = `flex h-11 items-center justify-center gap-2 rounded-xl border border-(--k-line) bg-(--k-card) px-4 text-sm font-semibold text-(--k-text) disabled:opacity-60 ${focus}`;
 
-export function ManageButton({ lang, businessId, member, roles, departments, positions, basePerms }: {
-  lang: LangId; businessId: string; member: MemberRow; roles: RoleOption[]; departments: string[]; positions: PosOpt[]; basePerms: Record<string, Row>;
+export function ManageButton({ lang, t, businessId, member, roles, departments, positions, basePerms }: {
+  lang: LangId; t: UsersStrings; businessId: string; member: MemberRow; roles: RoleOption[]; departments: string[]; positions: PosOpt[]; basePerms: Record<string, Row>;
 }) {
-  const t = USERS_STRINGS[lang];
   const [open, setOpen] = useState(false);
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={`${t.manage} ${member.name}`}
         className={`h-11 shrink-0 rounded-xl border border-(--k-line) bg-(--k-card) px-3.5 text-sm font-semibold text-(--k-text) ${focus}`}>{t.manage}</button>
-      {open && <ManageDialog lang={lang} businessId={businessId} member={member} roles={roles} departments={departments} positions={positions} basePerms={basePerms} close={() => setOpen(false)} />}
+      {open && <ManageDialog lang={lang} t={t} businessId={businessId} member={member} roles={roles} departments={departments} positions={positions} basePerms={basePerms} close={() => setOpen(false)} />}
     </>
   );
 }
 
-function ManageDialog({ lang, businessId, member, roles, departments, positions, basePerms, close }: {
-  lang: LangId; businessId: string; member: MemberRow; roles: RoleOption[]; departments: string[]; positions: PosOpt[]; basePerms: Record<string, Row>; close: () => void;
+function ManageDialog({ lang, t, businessId, member, roles, departments, positions, basePerms, close }: {
+  lang: LangId; t: UsersStrings; businessId: string; member: MemberRow; roles: RoleOption[]; departments: string[]; positions: PosOpt[]; basePerms: Record<string, Row>; close: () => void;
 }) {
-  const t = USERS_STRINGS[lang];
   const router = useRouter();
   const [tab, setTab] = useState<"details" | "access">("details");
   const [pos, setPos] = useState(member.jobTitle);
@@ -155,7 +154,7 @@ function ManageDialog({ lang, businessId, member, roles, departments, positions,
 
       {confirm ? (
         <div role="alertdialog" aria-labelledby="cf-h" className="flex flex-col gap-3 rounded-xl border border-(--k-warn-text) p-4">
-          <h3 id="cf-h" className="text-base font-bold text-(--k-warn-text)">{confirm === "suspend" ? t.suspendQ(member.name) : t.confirmQ(member.name)}</h3>
+          <h3 id="cf-h" className="text-base font-bold text-(--k-warn-text)">{confirm === "suspend" ? fill(t.suspendQ, { n: member.name }) : fill(t.confirmQ, { n: member.name })}</h3>
           <p className="text-sm leading-5">{confirm === "suspend" ? t.suspendSub : t.dischargeSub}</p>
           {confirm === "suspend" && (
             <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.reasonLbl}
@@ -177,7 +176,7 @@ function ManageDialog({ lang, businessId, member, roles, departments, positions,
             {(["details", "access"] as const).map((k) => (
               <button key={k} type="button" aria-pressed={tab === k} onClick={() => { setTab(k); setErr(""); setNote(""); }}
                 className={`min-h-11 flex-1 rounded-[10px] px-3.5 text-sm font-semibold ${focus} ${tab === k ? "bg-(--k-card) text-(--k-text) shadow-sm" : "text-(--k-muted)"}`}>
-                {k === "details" ? t.tDetails : <>{t.tAccess}{nOv > 0 && <> · {t.overridesN(nOv)}</>}</>}
+                {k === "details" ? t.tDetails : <>{t.tAccess}{nOv > 0 && <> · {fill(plural(nOv, t.overridesN_one, t.overridesN), { n: nOv })}</>}</>}
               </button>
             ))}
           </div>
@@ -208,7 +207,7 @@ function ManageDialog({ lang, businessId, member, roles, departments, positions,
                   <h3 id="st-h" className="flex-1 text-base font-bold">{t.fStatus}</h3>
                   <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold ${statusPill[member.status] ?? ""}`}>{t.status[member.status] ?? member.status}</span>
                 </span>
-                <p className="text-sm leading-5 text-(--k-muted)">{t.stDesc[member.status]}{member.reason && member.status !== "active" ? ` ${t.reasonIs(member.reason)}` : ""}</p>
+                <p className="text-sm leading-5 text-(--k-muted)">{t.stDesc[member.status]}{member.reason && member.status !== "active" ? ` ${fill(t.reasonIs, { r: member.reason })}` : ""}</p>
                 <div className="flex flex-wrap gap-2">
                   {member.status === "active" && (
                     <>
