@@ -1,4 +1,5 @@
 import { PendingLink } from "@/components/pending-link";
+import { dateLocale } from "@/lib/locale";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "../../app-header";
@@ -23,7 +24,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
   const { data } = /^[a-f0-9]{64}$/.test(token) ? await supabase.rpc("preview_invite_link", { p_token: token }) : { data: null };
   const inv = Array.isArray(data) ? data[0] : null;
   const roleName = inv ? ((home.roleNames as Record<string, string>)[inv.role_key as string] ?? (inv.role_name as string)) : "";
-  const fmt = (iso: string) => new Date(iso).toLocaleDateString(lang === "km" ? "km-KH" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
+  const fmt = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(lang), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
   const rows: [string, string][] = inv
     ? ([[t.business, inv.business_name], [t.role, roleName], [t.position, inv.job_title], [t.department, inv.department], [t.expires, fmt(inv.expires_at)]] as [string, string][]).filter(([, v]) => v)
     : [];

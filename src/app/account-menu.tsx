@@ -7,7 +7,7 @@ import { Select } from "@/components/select";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import { useOutsideDismiss } from "@/components/use-outside-dismiss";
 import { Flag } from "./login/provider-logos";
-import { LANGUAGES, LANG_COOKIE, THEME_COOKIE, type LangId } from "./login/strings";
+import { LANG_COOKIE, THEME_COOKIE, type LangId, type LanguageOption } from "./login/strings";
 
 export type MenuText = {
   account: string; openProfile: string; preferences: string; lightMode: string; darkMode: string; toLight: string; toDark: string;
@@ -79,7 +79,7 @@ function ThemeRow({ t, theme }: { t: MenuText; theme: "light" | "dark" }) {
 }
 
 // The text on every page comes from the server, so a language change reloads it.
-function LanguageRow({ t, lang, onBusy }: { t: MenuText; lang: LangId; onBusy: (busy: boolean) => void }) {
+function LanguageRow({ t, lang, languages, onBusy }: { t: MenuText; lang: LangId; languages: LanguageOption[]; onBusy: (busy: boolean) => void }) {
   const router = useRouter();
   const [switching, startSwitch] = useTransition();
   useEffect(() => onBusy(switching), [switching, onBusy]);
@@ -92,13 +92,13 @@ function LanguageRow({ t, lang, onBusy }: { t: MenuText; lang: LangId; onBusy: (
     <div className="flex flex-col gap-1.5 px-3 pb-2 pt-1">
       <span className="text-[15px] font-medium text-(--k-text)">{t.language}</span>
       <Select size="sm" ariaLabel={t.language} value={lang} onChange={pick} disabled={switching}
-        options={LANGUAGES.map((l) => ({ value: l.id, label: l.label, icon: <Flag id={l.id} /> }))} />
+        options={languages.map((l) => ({ value: l.id, label: l.label, icon: <Flag id={l.id} /> }))} />
     </div>
   );
 }
 
 // The avatar button at the top right and the list it opens.
-export function AccountMenu({ lang, theme, t, name, initials, kamiId }: { lang: LangId; theme: "light" | "dark"; t: MenuText; name: string; initials: string; kamiId: string }) {
+export function AccountMenu({ lang, languages, theme, t, name, initials, kamiId }: { lang: LangId; languages: LanguageOption[]; theme: "light" | "dark"; t: MenuText; name: string; initials: string; kamiId: string }) {
   const [open, setOpen] = useState(false);
   const [langBusy, setLangBusy] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -127,7 +127,7 @@ export function AccountMenu({ lang, theme, t, name, initials, kamiId }: { lang: 
           <Header t={t} name={name} initials={initials} kamiId={kamiId} />
           <span className={heading}>{t.preferences}</span>
           <ThemeRow t={t} theme={theme} />
-          <LanguageRow t={t} lang={lang} onBusy={setLangBusy} />
+          <LanguageRow t={t} lang={lang} languages={languages} onBusy={setLangBusy} />
           <div className="my-1 h-px bg-(--k-line2)" />
           <PendingLink href="/security" status={t.opening} className={row}><ShieldIcon /><span className="flex-1 text-left">{t.security}</span></PendingLink>
           <form action="/auth/signout" method="post" onSubmit={(e) => { if (signingOut) e.preventDefault(); else setSigningOut(true); }}>

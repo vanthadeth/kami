@@ -1,5 +1,6 @@
 import { createClient as createSupabase } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
+import { FALLBACK_LANGUAGES, type LanguageOption } from "@/app/login/strings";
 
 // Page text from the database.
 // English is the master text and lives in the code, so English never needs the database.
@@ -61,4 +62,29 @@ export async function pageStrings<T extends object>(
     return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, key ? `${key}_${k}` : k)]));
   };
   return walk(english as Text, "") as T;
+}
+
+// The live languages for the globe menu, in the order set in the console.
+const loadLive = unstable_cache(
+  async (): Promise<LanguageOption[]> => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    if (!url || !key) return FALLBACK_LANGUAGES;
+    const db = createSupabase(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await db.from("languages").select("code, name, native_name").eq("status", "live").order("sort_order").order("code");
+    if (error) throw error;
+    return (data ?? []).map((l) => ({ id: l.code, label: l.native_name === l.name ? l.name : `${l.native_name} (${l.name})` }));
+  },
+  ["i18n-languages"],
+  { revalidate: 300, tags: [I18N_CACHE_TAG] },
+);
+
+export async function liveLanguages(): Promise<LanguageOption[]> {
+  try {
+    const list = await loadLive();
+    return list.length ? list : FALLBACK_LANGUAGES;
+  } catch (e) {
+    console.error("[i18n] could not load languages, showing the default list", e);
+    return FALLBACK_LANGUAGES;
+  }
 }

@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { dateLocale } from "@/lib/locale";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { subscriptionView, type SubRow } from "@/lib/subscription";
@@ -29,7 +30,7 @@ export default async function SubscriptionPage({ params }: { params: Promise<{ i
   if (!mayOpen) notFound();
 
   const v = subscriptionView(sub as SubRow);
-  const fmt = (d: Date) => d.toLocaleDateString(lang === "km" ? "km-KH" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
+  const fmt = (d: Date) => d.toLocaleDateString(dateLocale(lang), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
 
   return (
     <main data-theme={theme} lang={lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
