@@ -16,7 +16,7 @@ export async function AccountMenuFor({ lang, theme, fullName, email }: { lang: L
     <AccountMenu
       lang={lang} languages={languages} theme={theme} name={displayName} initials={initials(displayName) || "K"}
       kamiId={(profile?.kami_id as string | undefined) ?? ""}
-      t={{ account: t.account, openProfile: t.myProfile, preferences: t.preferences, lightMode: t.lightMode, darkMode: t.darkMode, toLight: t.toLight, toDark: t.toDark, language: t.language, security: t.security, signOut: t.signOut, kamiId: t.kamiId, copy: t.copy, copied: t.copied, opening: t.opening, working: t.working }}
+      t={{ account: t.account, openProfile: t.myProfile, preferences: t.preferences, lightMode: t.lightMode, darkMode: t.darkMode, toLight: t.toLight, toDark: t.toDark, language: t.language, security: t.security, helpTranslate: t.helpTranslate, signOut: t.signOut, kamiId: t.kamiId, copy: t.copy, copied: t.copied, opening: t.opening, working: t.working }}
     />
   );
 }
@@ -35,7 +35,7 @@ export async function AppHeader({ lang, theme, fullName, email, center }: { lang
       <AccountMenu
         lang={lang} languages={languages} theme={theme} name={displayName} initials={initials(displayName) || "K"}
         kamiId={(profile?.kami_id as string | undefined) ?? ""}
-        t={{ account: t.account, openProfile: t.myProfile, preferences: t.preferences, lightMode: t.lightMode, darkMode: t.darkMode, toLight: t.toLight, toDark: t.toDark, language: t.language, security: t.security, signOut: t.signOut, kamiId: t.kamiId, copy: t.copy, copied: t.copied, opening: t.opening, working: t.working }}
+        t={{ account: t.account, openProfile: t.myProfile, preferences: t.preferences, lightMode: t.lightMode, darkMode: t.darkMode, toLight: t.toLight, toDark: t.toDark, language: t.language, security: t.security, helpTranslate: t.helpTranslate, signOut: t.signOut, kamiId: t.kamiId, copy: t.copy, copied: t.copied, opening: t.opening, working: t.working }}
       />
     </header>
   );
