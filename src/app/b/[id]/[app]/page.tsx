@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/kit/empty-state";
 import { notFound } from "next/navigation";
 import { APPS, appLabel, canOpen } from "@/lib/apps";
 import { loadBusiness } from "../context";
@@ -26,10 +27,7 @@ export default async function AppPlaceholder({ params }: { params: Promise<{ id:
           <h1 className="text-2xl font-bold leading-8">{name}</h1>
           {viewOnly && <span className="rounded-full bg-(--k-ro-bg) px-2 py-0.5 text-xs font-semibold text-(--k-ro-text)">{t.viewOnly}</span>}
         </div>
-        <div className="flex flex-col items-center gap-1.5 rounded-[18px] border border-dashed border-(--k-field) px-4 py-16 text-center">
-          <span className="text-base font-bold">{desc}</span>
-          <span className="text-sm text-(--k-muted)">{t.placeholder} {t.soon}.</span>
-        </div>
+        <EmptyState size="lg" title={desc}>{t.placeholder} {t.soon}.</EmptyState>
       </div>
     </PageShell>
   );

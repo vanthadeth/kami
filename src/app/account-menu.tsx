@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar, avatarClass } from "@/components/kit/avatar";
 import { useEffect, useState } from "react";
 import { PendingLink } from "@/components/pending-link";
 import { Select } from "@/components/select";
@@ -35,7 +36,7 @@ function Header({ t, name, initials, kamiId }: { t: MenuText; name: string; init
     <div className="mb-1 flex items-center gap-1 border-b border-(--k-line2) pb-2">
       <PendingLink href="/profile" status={t.opening} aria-label={`${t.openProfile}: ${name}`}
         className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 hover:bg-(--k-hover) ${focus}`}>
-        <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#22C55E] text-[15px] font-bold text-[#0F2A44]">{initials}</span>
+        <Avatar>{initials}</Avatar>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[15px] font-bold text-(--k-text)">{name}</span>
           {kamiId && <span className="font-mono text-[13px] font-semibold tracking-widest text-(--k-muted)">{kamiId}</span>}
@@ -94,7 +95,7 @@ export function AccountMenu({ lang, languages, theme, t, name, initials, kamiId 
       {busy && <ProgressBar />}
       <LiveStatus>{busy ? t.working : ""}</LiveStatus>
       <button type="button" onClick={() => setOpen(!open)} aria-label={t.account} aria-haspopup="true" aria-expanded={open}
-        className={`flex h-11 w-11 items-center justify-center rounded-full bg-[#22C55E] text-sm font-bold text-[#0F2A44] ${focus}`}>
+        className={`${avatarClass()} ${focus}`}>
         {initials}
       </button>
       {open && (
