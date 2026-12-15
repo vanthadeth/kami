@@ -5,7 +5,9 @@ import { AppHeader } from "../../app-header";
 import { HOME_STRINGS } from "../../home-strings";
 import { InviteButtons } from "../../invite-requests";
 import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../../login/strings";
-import { JOIN_STRINGS } from "./join-strings";
+import { fill } from "@/lib/fill";
+import { pageStrings } from "@/lib/i18n";
+import { JOIN_EN, JOIN_SHARED } from "./join-strings";
 
 // The page an invite link opens. Signed-out visitors are sent to sign in first (see the middleware).
 export default async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
@@ -13,7 +15,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
   const jar = await cookies();
   const lang = parseLang(jar.get(LANG_COOKIE)?.value);
   const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
-  const t = JOIN_STRINGS[lang];
+  const t = await pageStrings("join", JOIN_EN, lang, JOIN_SHARED);
   const home = HOME_STRINGS[lang];
 
   const supabase = await createClient();
@@ -33,8 +35,8 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
         {inv ? (
           <section aria-labelledby="join-h" className="flex flex-col gap-5 rounded-[20px] bg-(--k-card) p-5 shadow-[0_1px_2px_rgba(15,42,68,0.06)] md:p-6">
             <div className="flex flex-col gap-1">
-              <h1 id="join-h" className="text-[24px] font-bold leading-8">{t.title(inv.business_name as string)}</h1>
-              <p className="text-[15px] leading-[22px] text-(--k-muted)">{inv.already_member ? t.alreadySub : t.sub(roleName)}</p>
+              <h1 id="join-h" className="text-[24px] font-bold leading-8">{fill(t.title, { biz: inv.business_name as string })}</h1>
+              <p className="text-[15px] leading-[22px] text-(--k-muted)">{inv.already_member ? t.alreadySub : fill(t.sub, { role: roleName })}</p>
             </div>
             <dl className="flex flex-col overflow-hidden rounded-xl border border-(--k-line2)">
               {rows.map(([k, v], i) => (

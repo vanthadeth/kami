@@ -1,33 +1,24 @@
-// Text for the My profile page. The Khmer is a first draft; a native speaker should check it.
-export const PROFILE_STRINGS = {
-  en: {
-    opening: "Opening, please wait.", back: "Back", title: "My profile",
-    sub: "Only you can see these details.",
-    about: "About me", name: "Full name", namePh: "Your full name",
-    gender: "Gender", genderPh: "Choose", genders: { female: "Female", male: "Male", other: "Other", private: "Prefer not to say" } as Record<string, string>,
-    dob: "Date of birth", day: "Day", month: "Month", year: "Year",
-    months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-    showDob: "Show my date of birth to my team", showDobHint: "Off by default. Turn on to let owners and teammates see it.",
-    emergency: "Emergency contacts", emergencySub: "Who should we call if something happens? Add up to two.",
-    contact: (n: number) => `Contact ${n}`, cName: "Name", cNamePh: "Full name", cRel: "Relationship", relPh: "Choose", cPhone: "Phone number", cPhonePh: "e.g. 012 345 678",
-    rels: { mother: "Mother", father: "Father", spouse: "Spouse or partner", sibling: "Brother or sister", child: "Son or daughter", relative: "Other relative", friend: "Friend", other: "Other" } as Record<string, string>,
-    save: "Save changes", saving: "Saving, please wait.", saved: "Saved.", failed: "Something went wrong. Try again.",
-    needName: "Enter your name.", needBoth: "Enter a name, relationship and phone number for each contact.", badPhone: "Enter a real phone number.", badDob: "Choose a real date of birth.",
-    clear: "Clear",
-  },
-  km: {
-    opening: "កំពុងបើក សូមរង់ចាំ។", back: "ត្រឡប់ក្រោយ", title: "ព័ត៌មានផ្ទាល់ខ្លួន",
-    sub: "មានតែអ្នកប៉ុណ្ណោះដែលអាចមើលឃើញព័ត៌មាននេះ។",
-    about: "អំពីខ្ញុំ", name: "ឈ្មោះពេញ", namePh: "ឈ្មោះពេញរបស់អ្នក",
-    gender: "ភេទ", genderPh: "ជ្រើសរើស", genders: { female: "ស្រី", male: "ប្រុស", other: "ផ្សេងៗ", private: "មិនចង់ប្រាប់" } as Record<string, string>,
-    dob: "ថ្ងៃខែឆ្នាំកំណើត", day: "ថ្ងៃ", month: "ខែ", year: "ឆ្នាំ",
-    months: ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"],
-    showDob: "បង្ហាញថ្ងៃខែឆ្នាំកំណើតរបស់ខ្ញុំដល់ក្រុម", showDobHint: "បិទជាលំនាំដើម។ បើកដើម្បីឱ្យម្ចាស់ និងមិត្តរួមការងារអាចមើលឃើញ។",
-    emergency: "ទំនាក់ទំនងបន្ទាន់", emergencySub: "តើយើងគួរទូរស័ព្ទទៅនរណា ប្រសិនបើមានអ្វីកើតឡើង? អាចបន្ថែមបានពីរនាក់។",
-    contact: (n: number) => `អ្នកទំនាក់ទំនងទី ${n}`, cName: "ឈ្មោះ", cNamePh: "ឈ្មោះពេញ", cRel: "ទំនាក់ទំនង", relPh: "ជ្រើសរើស", cPhone: "លេខទូរស័ព្ទ", cPhonePh: "ឧ. 012 345 678",
-    rels: { mother: "ម្ដាយ", father: "ឪពុក", spouse: "ប្ដី ឬប្រពន្ធ", sibling: "បងប្អូន", child: "កូន", relative: "ញាតិផ្សេងទៀត", friend: "មិត្តភក្តិ", other: "ផ្សេងៗ" } as Record<string, string>,
-    save: "រក្សាទុកការផ្លាស់ប្ដូរ", saving: "កំពុងរក្សាទុក សូមរង់ចាំ។", saved: "បានរក្សាទុក។", failed: "មានបញ្ហាកើតឡើង។ សូមព្យាយាមម្ដងទៀត។",
-    needName: "សូមបញ្ចូលឈ្មោះរបស់អ្នក។", needBoth: "សូមបញ្ចូលឈ្មោះ ទំនាក់ទំនង និងលេខទូរស័ព្ទសម្រាប់អ្នកទំនាក់ទំនងនីមួយៗ។", badPhone: "សូមបញ្ចូលលេខទូរស័ព្ទពិតប្រាកដ។", badDob: "សូមជ្រើសរើសថ្ងៃខែឆ្នាំកំណើតពិតប្រាកដ។",
-    clear: "សម្អាត",
-  },
-} as const;
+// Text for the My profile page. {n} is filled in by the page. English is the master text; other languages come from the database (group "profile").
+export const PROFILE_EN = {
+  opening: "Opening, please wait.", back: "Back", title: "My profile",
+  sub: "Only you can see these details.",
+  about: "About me", name: "Full name", namePh: "Your full name",
+  gender: "Gender", genderPh: "Choose", genders: { female: "Female", male: "Male", other: "Other", private: "Prefer not to say" } as Record<string, string>,
+  dob: "Date of birth", day: "Day", month: "Month", year: "Year",
+  months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  showDob: "Show my date of birth to my team", showDobHint: "Off by default. Turn on to let owners and teammates see it.",
+  emergency: "Emergency contacts", emergencySub: "Who should we call if something happens? Add up to two.",
+  contact: "Contact {n}", cName: "Name", cNamePh: "Full name", cRel: "Relationship", relPh: "Choose", cPhone: "Phone number", cPhonePh: "e.g. 012 345 678",
+  rels: { mother: "Mother", father: "Father", spouse: "Spouse or partner", sibling: "Brother or sister", child: "Son or daughter", relative: "Other relative", friend: "Friend", other: "Other" } as Record<string, string>,
+  save: "Save changes", saving: "Saving, please wait.", saved: "Saved.", failed: "Something went wrong. Try again.",
+  needName: "Enter your name.", needBoth: "Enter a name, relationship and phone number for each contact.", badPhone: "Enter a real phone number.", badDob: "Choose a real date of birth.",
+  clear: "Clear",
+};
+
+export type ProfileStrings = typeof PROFILE_EN;
+
+// Words this page shares with other pages, translated once in the Common group.
+export const PROFILE_SHARED: Record<string, string> = {
+  opening: "common.opening", back: "common.back", title: "common.myProfile", cName: "common.name",
+  cPhone: "common.phone", saving: "common.saving", genders_other: "common.other", rels_other: "common.other",
+};

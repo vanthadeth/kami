@@ -8,7 +8,8 @@ import { Select } from "@/components/select";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../login/strings";
 import { saveProfile } from "./actions";
-import { PROFILE_STRINGS } from "./profile-strings";
+import { fill } from "@/lib/fill";
+import type { ProfileStrings } from "./profile-strings";
 
 const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3 text-base text-(--k-text) ${focus}`;
@@ -18,8 +19,7 @@ export type ProfileData = {
   e1Name: string; e1Rel: string; e1Phone: string; e2Name: string; e2Rel: string; e2Phone: string;
 };
 
-export function ProfileView({ lang, data }: { lang: LangId; data: ProfileData }) {
-  const t = PROFILE_STRINGS[lang];
+export function ProfileView({ lang, t, data }: { lang: LangId; t: ProfileStrings; data: ProfileData }) {
   const router = useRouter();
   const [saving, startSave] = useTransition();
   const [name, setName] = useState(data.name);
@@ -116,7 +116,7 @@ export function ProfileView({ lang, data }: { lang: LangId; data: ProfileData })
         <div className="grid gap-4 md:grid-cols-2">
           {c.map((x, i) => (
             <div key={i} className="flex flex-col gap-3 rounded-xl border border-(--k-line2) p-3.5">
-              <span className="text-sm font-bold text-(--k-muted)">{t.contact(i + 1)}</span>
+              <span className="text-sm font-bold text-(--k-muted)">{fill(t.contact, { n: i + 1 })}</span>
               <label className={label}>{t.cName}
                 <input value={x.name} onChange={(e) => setContact(i, { name: e.target.value })} maxLength={80} placeholder={t.cNamePh} autoComplete="off" className={`${field} font-normal`} />
               </label>
@@ -124,7 +124,7 @@ export function ProfileView({ lang, data }: { lang: LangId; data: ProfileData })
                 <input type="tel" inputMode="tel" value={x.phone} onChange={(e) => setContact(i, { phone: e.target.value })} maxLength={20} placeholder={t.cPhonePh} autoComplete="off" className={`${field} font-normal`} />
               </label>
               <div className={label}>{t.cRel}
-                <Select ariaLabel={`${t.contact(i + 1)} · ${t.cRel}`} value={x.rel} onChange={(v) => setContact(i, { rel: v })} options={relOptions} />
+                <Select ariaLabel={`${fill(t.contact, { n: i + 1 })} · ${t.cRel}`} value={x.rel} onChange={(v) => setContact(i, { rel: v })} options={relOptions} />
               </div>
             </div>
           ))}

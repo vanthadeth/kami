@@ -7,13 +7,12 @@ import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { FacebookLogo, GoogleLogo, TelegramLogo } from "../login/provider-logos";
 import type { LangId } from "../login/strings";
-import { SEC_STRINGS } from "./security-strings";
+import type { SecurityStrings } from "./security-strings";
 
 const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3 text-base text-(--k-text) ${focus}`;
 
-export function SecurityView({ lang, google, hasPassword }: { lang: LangId; google: string | boolean; hasPassword: boolean }) {
-  const t = SEC_STRINGS[lang];
+export function SecurityView({ lang, t, google, hasPassword }: { lang: LangId; t: SecurityStrings; google: string | boolean; hasPassword: boolean }) {
   const router = useRouter();
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
