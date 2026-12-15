@@ -6,7 +6,7 @@ import { PendingLink } from "@/components/pending-link";
 import { SignOutButton } from "@/components/signout-button";
 
 const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
-const LINKS: [string, string][] = [["/platform", "Overview"], ["/platform/businesses", "Businesses"], ["/platform/plans", "Plans"], ["/platform/log", "Platform log"]];
+const LINKS: [string, string][] = [["/platform", "Overview"], ["/platform/businesses", "Businesses"], ["/platform/plans", "Plans"], ["/platform/translations", "Translations"], ["/platform/log", "Platform log"]];
 
 // Top bar for every console page: brand, sections with the current one marked, sign out.
 export function ConsoleNav({ theme }: { theme: "light" | "dark" }) {
