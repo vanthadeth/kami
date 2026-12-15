@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { customRoleNames } from "@/lib/roles";
+import { pageStrings } from "@/lib/i18n";
+import { HOME_EN, HOME_SHARED } from "../home-strings";
 import { HomeView } from "../home-view";
 import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../login/strings";
 
@@ -10,6 +12,7 @@ export default async function Home() {
   const lang = parseLang(jar.get(LANG_COOKIE)?.value);
   const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
 
+  const t = await pageStrings("home", HOME_EN, lang, HOME_SHARED);
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const { data: rows } = await supabase
@@ -37,7 +40,7 @@ export default async function Home() {
 
   return (
     <HomeView
-      lang={lang} theme={theme} businesses={businesses} requests={requests}
+      lang={lang} theme={theme} t={t} businesses={businesses} requests={requests}
       fullName={(user?.user_metadata?.full_name as string | undefined) ?? ""} email={user?.email ?? ""}
     />
   );

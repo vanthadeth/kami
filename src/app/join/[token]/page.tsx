@@ -2,7 +2,7 @@ import { PendingLink } from "@/components/pending-link";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "../../app-header";
-import { HOME_STRINGS } from "../../home-strings";
+import { HOME_EN, HOME_SHARED } from "../../home-strings";
 import { InviteButtons } from "../../invite-requests";
 import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../../login/strings";
 import { fill } from "@/lib/fill";
@@ -16,13 +16,13 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
   const lang = parseLang(jar.get(LANG_COOKIE)?.value);
   const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
   const t = await pageStrings("join", JOIN_EN, lang, JOIN_SHARED);
-  const home = HOME_STRINGS[lang];
+  const home = await pageStrings("home", HOME_EN, lang, HOME_SHARED);
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const { data } = /^[a-f0-9]{64}$/.test(token) ? await supabase.rpc("preview_invite_link", { p_token: token }) : { data: null };
   const inv = Array.isArray(data) ? data[0] : null;
-  const roleName = inv ? (home.roleNames[inv.role_key as string] ?? (inv.role_name as string)) : "";
+  const roleName = inv ? ((home.roleNames as Record<string, string>)[inv.role_key as string] ?? (inv.role_name as string)) : "";
   const fmt = (iso: string) => new Date(iso).toLocaleDateString(lang === "km" ? "km-KH" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
   const rows: [string, string][] = inv
     ? ([[t.business, inv.business_name], [t.role, roleName], [t.position, inv.job_title], [t.department, inv.department], [t.expires, fmt(inv.expires_at)]] as [string, string][]).filter(([, v]) => v)

@@ -8,7 +8,8 @@ import { SignOutButton } from "@/components/signout-button";
 import type { AppDef } from "@/lib/apps";
 import type { SubPhase } from "@/lib/subscription";
 import type { LangId } from "../../login/strings";
-import { LAUNCH_STRINGS } from "./launcher-strings";
+import { fill } from "@/lib/fill";
+import type { LaunchStrings } from "./launcher-strings";
 
 const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 const TONE: Record<SubPhase, [string, string, string]> = {
@@ -30,8 +31,7 @@ export type LauncherData = {
   phase: SubPhase; daysLeft: number; apps: AppDef[];
 };
 
-export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData }) {
-  const t = LAUNCH_STRINGS[lang];
+export function LauncherView({ lang, t, data }: { lang: LangId; t: LaunchStrings; data: LauncherData }) {
   // Phone layout (2 columns, 3 columns or list), remembered for this person on this device.
   type View = "2" | "3" | "list";
   const [view, setView] = useState<View>("3");
@@ -78,7 +78,7 @@ export function LauncherView({ lang, data }: { lang: LangId; data: LauncherData 
   const manageApp: AppDef = { key: "manage", group: "admin", palette: 2, icon: "M3 7h18v13H3z M8 7V4h8v3 M3 13h18", en: [t.manage, t.manageSub], km: [t.manage, t.manageSub] };
   const showManage = data.apps.some((a) => a.group === "admin");
 
-  const chipText = t.chips[phase](data.daysLeft);
+  const chipText = fill(t.chips[phase], { n: data.daysLeft });
 
   // Wide layout: Sales is the big 2x2 tile and the others fill the cells beside it with no gaps.
   const hasBig = work[0]?.key === "sales" && work.length > 1;

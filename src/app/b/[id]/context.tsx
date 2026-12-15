@@ -7,7 +7,8 @@ import { subscriptionView, type SubRow } from "@/lib/subscription";
 import { AppHeader } from "../../app-header";
 import { BusinessSwitcher } from "../../business-switcher";
 import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../../login/strings";
-import { LAUNCH_STRINGS } from "./launcher-strings";
+import { pageStrings } from "@/lib/i18n";
+import { LAUNCH_EN, LAUNCH_SHARED } from "./launcher-strings";
 
 // Everything the launcher and the app pages need: who is signed in, which business, their role,
 // the subscription state, and the page frame (top bar with the business switcher).
@@ -15,7 +16,8 @@ export async function loadBusiness(id: string) {
   const jar = await cookies();
   const lang = parseLang(jar.get(LANG_COOKIE)?.value);
   const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
-  const t = LAUNCH_STRINGS[lang];
+  const t = await pageStrings("launcher", LAUNCH_EN, lang, LAUNCH_SHARED);
+  const roleNamesText: Record<string, string> = t.roles;
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -37,7 +39,7 @@ export async function loadBusiness(id: string) {
     customRoleNames(supabase, list),
   ]);
   const access: AppAccess = Object.fromEntries((acc ?? []).map((a: Record<string, string>) => [a.app_key, { view: a.can_view, create: a.can_create, edit: a.can_edit, del: a.can_delete }]));
-  const roleText = (b: { id: string; role: string }) => t.roles[b.role] ?? roleNames.get(`${b.id}/${b.role}`) ?? b.role;
+  const roleText = (b: { id: string; role: string }) => roleNamesText[b.role] ?? roleNames.get(`${b.id}/${b.role}`) ?? b.role;
   const fullName = (user?.user_metadata?.full_name as string | undefined) ?? "";
   const email = user?.email ?? "";
   const header = (
@@ -46,5 +48,5 @@ export async function loadBusiness(id: string) {
       center={<BusinessSwitcher currentId={id} businesses={list.map((b) => ({ id: b.id, name: b.name, roleText: roleText(b) }))} labels={{ switchBiz: t.switchBiz, yourBiz: t.yourBiz, allBiz: t.allBiz, opening: t.opening }} />}
     />
   );
-  return { userId: user?.id ?? "", lang, theme, fullName, email, role: current.role, roleText: roleText(current), isOwner: current.role === "owner", access, businessName: current.name, firstName: fullName.split(/\s+/)[0] || email.split("@")[0] || "", sub: subscriptionView(sub as SubRow), header };
+  return { t, userId: user?.id ?? "", lang, theme, fullName, email, role: current.role, roleText: roleText(current), isOwner: current.role === "owner", access, businessName: current.name, firstName: fullName.split(/\s+/)[0] || email.split("@")[0] || "", sub: subscriptionView(sub as SubRow), header };
 }
