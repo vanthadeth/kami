@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/kit/empty-state";
 import { dateLocale } from "@/lib/locale";
 import type { ReactNode } from "react";
 import { initials, logoColor } from "../../../home-strings";
@@ -87,7 +88,7 @@ export function UsersView({
         <section aria-labelledby="pending-h" className="flex flex-col gap-2">
           <h2 id="pending-h" className="text-base font-bold">{t.pendingTitle}</h2>
           {invites.length === 0 ? (
-            <p className="rounded-[18px] border border-dashed border-(--k-field) px-4 py-6 text-center text-sm text-(--k-muted)">{t.emptyPending}</p>
+            <EmptyState>{t.emptyPending}</EmptyState>
           ) : (
             <ul className="overflow-hidden rounded-[18px] bg-(--k-card) shadow-[0_1px_2px_rgba(15,42,68,0.06)]">
               {invites.map((i, n) => {
