@@ -20,7 +20,9 @@ insert into public.phrases (key, group_key, english) values
   ('signin.zzTitle', 'signin', 'Sign in or create an account'),
   ('common.zzSave',  'common', 'Save');
 insert into public.translations (phrase_key, lang_code, text) values ('signin.zzTitle', 'km', 'ចូល ឬ បង្កើតគណនី');
+select set_config('kami.audit_reason', 'Test setup', true);
 insert into public.languages (code, name, native_name) values ('th', 'Thai', 'ไทย');
+select set_config('kami.audit_reason', '', true);
 insert into public.translations (phrase_key, lang_code, text, source) values ('common.zzSave', 'th', 'Save', 'english_copy');
 
 create function pg_temp.login(p_user text, p_aal text default 'aal2') returns void language sql as $$
