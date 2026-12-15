@@ -7,12 +7,12 @@ import { Select } from "@/components/select";
 import { useRouter } from "next/navigation";
 import type { LangId } from "../../../login/strings";
 import { createRole, deleteRole, setRolePermission, updateRole } from "./actions";
-import { Sheet, SheetCancel } from "./invite-ui";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
 import { focus } from "@/components/kit/styles";
 import { buttonClass } from "@/components/kit/button";
 import { Input } from "@/components/kit/field";
+import { Sheet, SheetCancel } from "@/components/kit/sheet";
 
 export type Row = { view: string; create: string; edit: string; del: string };
 export type RoleData = { key: string; name: string; description: string; builtin: boolean; count: number; perms: Record<string, Row> };

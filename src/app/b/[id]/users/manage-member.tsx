@@ -8,7 +8,7 @@ import { Select } from "@/components/select";
 import { initials, logoColor } from "../../../home-strings";
 import type { LangId } from "../../../login/strings";
 import { resetMemberPermissions, setMemberPermission, setMemberStatus, updateMember } from "./actions";
-import { Sheet, type PosOpt, type RoleOption } from "./invite-ui";
+import { type PosOpt, type RoleOption } from "./invite-ui";
 import { ACTIONS, ADMIN, NONE, RANK, WORK, type Row } from "./roles-panel";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
@@ -17,6 +17,7 @@ import { focus } from "@/components/kit/styles";
 import { buttonClass } from "@/components/kit/button";
 import { chipClass, type ChipTone } from "@/components/kit/chip";
 import { Input } from "@/components/kit/field";
+import { Sheet } from "@/components/kit/sheet";
 
 const statusTone: Record<string, ChipTone> = { active: "ok", suspended: "warn", discharged: "readonly" };
 const quiet = `flex h-11 items-center justify-center gap-2 rounded-xl border border-(--k-line) bg-(--k-card) px-4 text-sm font-semibold text-(--k-text) disabled:opacity-60 ${focus}`;
