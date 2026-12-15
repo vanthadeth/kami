@@ -1,11 +1,11 @@
 "use client";
 
-import { PendingLink } from "@/components/pending-link";
 import type { SubPhase } from "@/lib/subscription";
 import type { LangId } from "../../../login/strings";
 import { fill, plural } from "@/lib/fill";
 import type { SubStrings } from "./subscription-strings";
 import { focus } from "@/components/kit/styles";
+import { BackLink } from "@/components/kit/back-link";
 
 
 // Colours for each phase: [chip/banner background, text, bar colour]
@@ -48,10 +48,7 @@ export function SubscriptionView({ lang, t, data }: { lang: LangId; t: SubString
 
   return (
     <div className="kami-enter flex flex-col gap-5">
-      <PendingLink href={`/b/${data.businessId}/manage`} status={t.opening} icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>}
-        className={`flex min-h-11 w-fit items-center gap-1 rounded-lg text-[15px] font-semibold text-(--k-link) ${focus}`}>
-        <span>{t.back}</span>
-      </PendingLink>
+      <BackLink href={`/b/${data.businessId}/manage`} label={t.back} status={t.opening} />
       <div className="flex flex-col gap-1">
         <h1 className="text-[26px] font-bold leading-[34px]">{t.title}</h1>
         <p className="text-[15px] text-(--k-muted)">{data.businessName} · {isOwner ? t.owner : ""}</p>

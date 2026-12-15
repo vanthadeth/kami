@@ -7,6 +7,7 @@ import { ErrorsProvider } from "@/lib/errors-provider";
 import { pageStrings } from "@/lib/i18n";
 import { PROFILE_EN, PROFILE_SHARED } from "./profile-strings";
 import { ProfileView, type ProfileData } from "./profile-view";
+import { PageShell } from "@/components/kit/page-shell";
 
 // My profile: the signed-in person's own details.
 export default async function ProfilePage() {
@@ -27,11 +28,11 @@ export default async function ProfilePage() {
     e2Name: (p?.emergency2_name as string | null) ?? "", e2Rel: (p?.emergency2_rel as string | null) ?? "", e2Phone: (p?.emergency2_phone as string | null) ?? "",
   };
   return (
-    <main data-theme={theme} lang={lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
+    <PageShell theme={theme} lang={lang}>
       <AppHeader lang={lang} theme={theme} fullName={data.name} email={user.email ?? ""} />
       <div className="mx-auto w-full max-w-[720px] flex-1 px-4 pb-12 pt-6 md:px-10">
         <ErrorsProvider lang={lang}><ProfileView lang={lang} t={t} data={data} /></ErrorsProvider>
       </div>
-    </main>
+    </PageShell>
   );
 }

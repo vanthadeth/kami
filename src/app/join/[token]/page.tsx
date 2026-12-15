@@ -9,6 +9,7 @@ import { LANG_COOKIE, THEME_COOKIE, parseLang, parseTheme } from "../../login/st
 import { fill } from "@/lib/fill";
 import { pageStrings } from "@/lib/i18n";
 import { JOIN_EN, JOIN_SHARED } from "./join-strings";
+import { PageShell } from "@/components/kit/page-shell";
 
 // The page an invite link opens. Signed-out visitors are sent to sign in first (see the middleware).
 export default async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
@@ -30,7 +31,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
     : [];
 
   return (
-    <main data-theme={theme} lang={lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
+    <PageShell theme={theme} lang={lang}>
       <AppHeader lang={lang} theme={theme} fullName={(user?.user_metadata?.full_name as string | undefined) ?? ""} email={user?.email ?? ""} />
       <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col gap-5 px-4 pb-12 pt-8 md:px-6">
         {inv ? (
@@ -61,6 +62,6 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
           </section>
         )}
       </div>
-    </main>
+    </PageShell>
   );
 }

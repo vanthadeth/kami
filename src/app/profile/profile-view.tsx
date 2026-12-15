@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { useLocalizeError } from "@/lib/errors-context";
 import { useRouter } from "next/navigation";
-import { PendingLink } from "@/components/pending-link";
 import { Select } from "@/components/select";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../login/strings";
@@ -13,6 +12,7 @@ import type { ProfileStrings } from "./profile-strings";
 import { focus } from "@/components/kit/styles";
 import { Input } from "@/components/kit/field";
 import { Switch } from "@/components/kit/switch";
+import { BackLink } from "@/components/kit/back-link";
 
 
 export type ProfileData = {
@@ -70,10 +70,7 @@ export function ProfileView({ lang, t, data }: { lang: LangId; t: ProfileStrings
     <div className="kami-enter flex flex-col gap-5">
       {saving && <ProgressBar />}
       <LiveStatus>{saving ? t.saving : msg?.text ?? ""}</LiveStatus>
-      <PendingLink href="/" status={t.opening} icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>}
-        className={`flex min-h-11 w-fit items-center gap-1 rounded-lg text-[15px] font-semibold text-(--k-link) ${focus}`}>
-        <span>{t.back}</span>
-      </PendingLink>
+      <BackLink href="/" label={t.back} status={t.opening} />
       <div className="flex flex-col gap-1">
         <h1 className="text-[26px] font-bold leading-[34px]">{t.title}</h1>
         <p className="text-[15px] text-(--k-muted)">{t.sub}</p>

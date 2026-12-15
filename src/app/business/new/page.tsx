@@ -7,6 +7,7 @@ import { ErrorsProvider } from "@/lib/errors-provider";
 import { pageStrings } from "@/lib/i18n";
 import { WIZARD_EN, WIZARD_SHARED } from "./wizard-strings";
 import { Wizard } from "./wizard";
+import { PageShell } from "@/components/kit/page-shell";
 
 export default async function NewBusiness() {
   const jar = await cookies();
@@ -22,11 +23,11 @@ export default async function NewBusiness() {
   const fmt = (d: Date) => d.toLocaleDateString(dateLocale(lang), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh" });
 
   return (
-    <main data-theme={theme} lang={lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
+    <PageShell theme={theme} lang={lang}>
       <AppHeader lang={lang} theme={theme} fullName={(user?.user_metadata?.full_name as string | undefined) ?? ""} email={user?.email ?? ""} />
       <div className="mx-auto flex w-full max-w-[720px] flex-1 flex-col px-4 pb-12 pt-8 md:px-10">
         <ErrorsProvider lang={lang}><Wizard lang={lang} t={t} trialStart={fmt(start)} trialEnd={fmt(end)} /></ErrorsProvider>
       </div>
-    </main>
+    </PageShell>
   );
 }
