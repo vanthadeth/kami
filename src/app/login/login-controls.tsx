@@ -1,43 +1,25 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import { LiveStatus, ProgressBar } from "@/components/ui";
-import { useRouter } from "next/navigation";
 import { Flag } from "./provider-logos";
-import { LANG_COOKIE, MAX_LANGUAGES_SHOWN, THEME_COOKIE, type LangId, type LanguageOption, type Strings } from "./strings";
+import { MAX_LANGUAGES_SHOWN, type LangId, type LanguageOption, type Strings } from "./strings";
 import { MenuPanel, useMenu } from "@/components/kit/menu";
+import { useLanguageSwitch, useThemeToggle } from "@/components/kit/preferences";
 
-const YEAR = 60 * 60 * 24 * 365;
-
-function saveCookie(name: string, value: string) {
-  document.cookie = `${name}=${value}; path=/; max-age=${YEAR}; samesite=lax`;
-}
 
 const iconBtn =
   "flex h-11 w-11 items-center justify-center rounded-xl border border-(--k-line) bg-(--k-card) text-(--k-text) focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
 // Top-right of the sign-in page: light/dark button and the language globe with its list.
 export function LoginControls({ lang, languages, theme, t }: { lang: LangId; languages: LanguageOption[]; theme: "light" | "dark"; t: Strings }) {
-  const router = useRouter();
-  const [dark, setDark] = useState(theme === "dark");
+  const { dark, toggle: toggleTheme } = useThemeToggle(theme);
   const { open, setOpen, wrap } = useMenu();
   // Switching language reloads the page text from the server: show the top bar until it arrives.
-  const [switching, startSwitch] = useTransition();
-
-
-  function toggleTheme(e: React.MouseEvent<HTMLButtonElement>) {
-    const next = dark ? "light" : "dark";
-    setDark(!dark);
-    saveCookie(THEME_COOKIE, next);
-    // Switch right away; the page element carries the colours.
-    e.currentTarget.closest("[data-theme]")?.setAttribute("data-theme", next);
-  }
+  const { switching, pick } = useLanguageSwitch(lang);
 
   function pickLang(id: LangId) {
     setOpen(false);
-    if (id === lang) return;
-    saveCookie(LANG_COOKIE, id);
-    startSwitch(() => router.refresh());
+    pick(id);
   }
 
   const shown = languages.length > MAX_LANGUAGES_SHOWN ? languages.slice(0, MAX_LANGUAGES_SHOWN) : languages;

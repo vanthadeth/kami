@@ -1,23 +1,21 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { PendingLink } from "@/components/pending-link";
 import { Select } from "@/components/select";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import { Flag } from "./login/provider-logos";
-import { LANG_COOKIE, THEME_COOKIE, type LangId, type LanguageOption } from "./login/strings";
+import { type LangId, type LanguageOption } from "./login/strings";
 import { focus } from "@/components/kit/styles";
 import { Switch } from "@/components/kit/switch";
 import { MenuPanel, useMenu } from "@/components/kit/menu";
+import { useLanguageSwitch, useThemeToggle } from "@/components/kit/preferences";
 
 export type MenuText = {
   account: string; openProfile: string; preferences: string; lightMode: string; darkMode: string; toLight: string; toDark: string;
   language: string; security: string; helpTranslate: string; signOut: string; kamiId: string; copy: string; copied: string; opening: string; working: string;
 };
 
-const YEAR = 60 * 60 * 24 * 365;
-const saveCookie = (name: string, value: string) => { document.cookie = `${name}=${value}; path=/; max-age=${YEAR}; samesite=lax`; };
 const row = `flex h-11 items-center gap-2.5 rounded-lg px-3 text-[15px] font-medium text-(--k-text) hover:bg-(--k-hover) ${focus}`;
 const heading = "px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.4px] text-(--k-muted)";
 const icon = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
@@ -58,13 +56,7 @@ function Header({ t, name, initials, kamiId }: { t: MenuText; name: string; init
 
 // Light/dark switch. The colours are CSS variables on the page, so it changes instantly.
 function ThemeRow({ t, theme }: { t: MenuText; theme: "light" | "dark" }) {
-  const [dark, setDark] = useState(theme === "dark");
-  function toggle(e: React.MouseEvent<HTMLButtonElement>) {
-    const next = dark ? "light" : "dark";
-    setDark(!dark);
-    saveCookie(THEME_COOKIE, next);
-    e.currentTarget.closest("[data-theme]")?.setAttribute("data-theme", next);
-  }
+  const { dark, toggle } = useThemeToggle(theme);
   return (
     <div className="flex min-h-12 items-center gap-3 px-3 py-1">
       <span className="flex-1 text-[15px] font-medium text-(--k-text)">{dark ? t.darkMode : t.lightMode}</span>
@@ -78,18 +70,12 @@ function ThemeRow({ t, theme }: { t: MenuText; theme: "light" | "dark" }) {
 
 // The text on every page comes from the server, so a language change reloads it.
 function LanguageRow({ t, lang, languages, onBusy }: { t: MenuText; lang: LangId; languages: LanguageOption[]; onBusy: (busy: boolean) => void }) {
-  const router = useRouter();
-  const [switching, startSwitch] = useTransition();
+  const { switching, pick } = useLanguageSwitch(lang);
   useEffect(() => onBusy(switching), [switching, onBusy]);
-  function pick(id: string) {
-    if (id === lang) return;
-    saveCookie(LANG_COOKIE, id);
-    startSwitch(() => router.refresh());
-  }
   return (
     <div className="flex flex-col gap-1.5 px-3 pb-2 pt-1">
       <span className="text-[15px] font-medium text-(--k-text)">{t.language}</span>
-      <Select size="sm" ariaLabel={t.language} value={lang} onChange={pick} disabled={switching}
+      <Select size="sm" ariaLabel={t.language} value={lang} onChange={(id) => pick(id as LangId)} disabled={switching}
         options={languages.map((l) => ({ value: l.id, label: l.label, icon: <Flag id={l.id} /> }))} />
     </div>
   );
