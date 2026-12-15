@@ -6,6 +6,7 @@ import { addLanguage, translateNext } from "./actions";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import { focus } from "@/components/kit/styles";
 import { TextArea } from "@/components/kit/field";
+import { Sheet, SheetCancel } from "@/components/kit/sheet";
 
 type Step = "pick" | "check" | "work" | "done";
 
@@ -51,18 +52,10 @@ export function AddLanguage({ options, total }: { options: [string, string, stri
     <>
       <button type="button" onClick={() => setOpen(true)} className={`min-h-11 rounded-xl bg-(--k-btn) px-5 text-sm font-semibold text-(--k-btn-text) ${focus}`}>Add language</button>
       {open && (
-        <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/50 sm:items-center" onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="addlang-h" className="flex max-h-[92dvh] w-full max-w-lg flex-col gap-3 overflow-y-auto rounded-t-3xl bg-(--k-card) p-5 text-(--k-text) shadow-xl sm:rounded-3xl">
+        <Sheet title={step === "pick" ? "Choose a language" : step === "check" ? "Check and start" : step === "work" ? "Translating…" : `${pick?.[1]} is ready as a draft`} close={close} closeLabel="Close" busy={busy}>
+          <div className="flex flex-col gap-3">
             {busy && <ProgressBar />}
             <LiveStatus>{busy ? `Translating. ${done} of ${total} phrases.` : error ?? ""}</LiveStatus>
-            <div className="flex items-center justify-between gap-3">
-              <h2 id="addlang-h" className="text-xl font-bold">
-                {step === "pick" ? "Choose a language" : step === "check" ? "Check and start" : step === "work" ? "Translating…" : `${pick?.[1]} is ready as a draft`}
-              </h2>
-              <button type="button" onClick={close} disabled={busy} aria-label="Close" className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--k-line2) disabled:opacity-40 ${focus}`}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg>
-              </button>
-            </div>
 
             {step === "pick" && (
               <>
@@ -79,7 +72,7 @@ export function AddLanguage({ options, total }: { options: [string, string, stri
                   {shown.length === 0 && <p className="py-2 text-sm text-(--k-muted)">No language matches.</p>}
                 </div>
                 <div className="flex justify-end gap-2">
-                  <button type="button" onClick={close} className={`min-h-12 rounded-xl border border-(--k-field) px-5 text-base font-semibold ${focus}`}>Cancel</button>
+                  <SheetCancel label="Cancel" className={`min-h-12 rounded-xl border border-(--k-field) px-5 text-base font-semibold ${focus}`} />
                   <button type="button" disabled={!pick} onClick={() => { setError(null); setStep("check"); }}
                     className={`min-h-12 rounded-xl bg-(--k-btn) px-5 text-base font-semibold text-(--k-btn-text) disabled:opacity-40 ${focus}`}>Next</button>
                 </div>
@@ -113,11 +106,11 @@ export function AddLanguage({ options, total }: { options: [string, string, stri
             {step === "done" && (
               <>
                 <p className="rounded-xl bg-(--k-ok-bg) p-3.5 text-[15px] leading-relaxed text-(--k-ok-text)">{total - kept} phrases translated. {kept} kept in English.</p>
-                <div className="flex justify-end"><button type="button" onClick={close} className={`min-h-12 rounded-xl bg-(--k-btn) px-6 text-base font-semibold text-(--k-btn-text) ${focus}`}>Done</button></div>
+                <div className="flex justify-end"><SheetCancel label="Done" className={`min-h-12 rounded-xl bg-(--k-btn) px-6 text-base font-semibold text-(--k-btn-text) ${focus}`} /></div>
               </>
             )}
           </div>
-        </div>
+        </Sheet>
       )}
     </>
   );
