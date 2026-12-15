@@ -1,0 +1,58 @@
+import { createClient as createSupabase } from "@supabase/supabase-js";
+import { unstable_cache } from "next/cache";
+
+// Page text from the database.
+// English is the master text and lives in the code, so English never needs the database.
+// Other languages come from the translations table. Anything missing, or the database
+// being unreachable, falls back to the English text, so a page never breaks.
+
+export const I18N_CACHE_TAG = "i18n";
+
+type Flat = Record<string, string>;
+
+// All live translations of one language for the given groups, keyed "group.name".
+// Cached for 5 minutes; publishing in the console clears it early (revalidateTag).
+const loadGroups = unstable_cache(
+  async (lang: string, groups: string[]): Promise<Flat> => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    if (!url || !key) return {};
+    // No session needed: live translations are public, and a cookie-free client can be cached.
+    const db = createSupabase(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await db
+      .from("translations")
+      .select("phrase_key, text, phrases!inner(group_key)")
+      .eq("lang_code", lang)
+      .in("phrases.group_key", groups);
+    if (error) throw error; // not cached; the caller falls back to English
+    return Object.fromEntries((data ?? []).map((r) => [r.phrase_key, r.text]));
+  },
+  ["i18n-groups"],
+  { revalidate: 300, tags: [I18N_CACHE_TAG] },
+);
+
+/**
+ * Returns the page's strings in `lang`.
+ * `english` is the page's English strings object (flat, string values only).
+ * `shared` maps a page key to its Common phrase, for words several pages share.
+ */
+export async function pageStrings<T extends Flat>(
+  group: string,
+  english: T,
+  lang: string,
+  shared: Partial<Record<keyof T, string>> = {},
+): Promise<{ [K in keyof T]: string }> {
+  if (lang === "en") return english;
+  let found: Flat = {};
+  try {
+    found = await loadGroups(lang, [group, "common"].sort());
+  } catch (e) {
+    console.error(`[i18n] could not load ${lang}/${group}, showing English`, e);
+  }
+  const out = { ...english } as { [K in keyof T]: string };
+  for (const k of Object.keys(english) as (keyof T & string)[]) {
+    const text = found[shared[k] ?? `${group}.${k}`];
+    if (text) out[k] = text;
+  }
+  return out;
+}
