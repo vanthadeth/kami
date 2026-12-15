@@ -6,9 +6,9 @@ import { ConsoleNav } from "./console-nav";
 export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <div data-theme={theme} className="min-h-dvh bg-(--k-bg) text-(--k-text)">
+    <div data-theme={theme} className="min-h-dvh bg-(--k-bg) text-(--k-text) lg:flex">
       <ConsoleNav theme={theme} />
-      {children}
+      <div className="min-w-0 lg:flex-1">{children}</div>
     </div>
   );
 }
