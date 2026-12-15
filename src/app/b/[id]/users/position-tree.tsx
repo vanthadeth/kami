@@ -7,11 +7,12 @@ import { Select } from "@/components/select";
 import { ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../../../login/strings";
 import { createPosition, updatePosition } from "./actions";
-import { Sheet, SheetCancel, btn } from "./invite-ui";
+import { Sheet, SheetCancel } from "./invite-ui";
 import { DeleteDialog, NameDialog, type ListItem } from "./named-list-panel";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
 import { field, focus } from "@/components/kit/styles";
+import { buttonClass } from "@/components/kit/button";
 
 export type PositionItem = { id: string; name: string; count: number; departmentId: string; level: number };
 type Dept = ListItem;
@@ -154,8 +155,8 @@ function PositionDialog({ lang, t: c, businessId, departments, item, defaultDept
         {item && <p className="text-[13px] leading-[18px] text-(--k-muted)">{t.renameNote} {t.moveNote}</p>}
         {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
         <div className="flex flex-wrap gap-3">
-          <button type="submit" disabled={pending} aria-busy={pending} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{pending && <Spinner />}{item ? t.save : t.add}</button>
-          <SheetCancel label={c.cancel} disabled={pending} className={`${btn} border border-(--k-line) text-(--k-text)`} />
+          <button type="submit" disabled={pending} aria-busy={pending} className={`${buttonClass("primary")} flex-1`}>{pending && <Spinner />}{item ? t.save : t.add}</button>
+          <SheetCancel label={c.cancel} disabled={pending} className={`${buttonClass("secondary")}`} />
         </div>
       </form>
     </Sheet>

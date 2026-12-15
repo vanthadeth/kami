@@ -6,10 +6,11 @@ import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../../../login/strings";
 import { createDepartment, deleteDepartment, deletePosition, renameDepartment } from "./actions";
-import { Sheet, SheetCancel, btn } from "./invite-ui";
+import { Sheet, SheetCancel } from "./invite-ui";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
 import { field, focus } from "@/components/kit/styles";
+import { buttonClass } from "@/components/kit/button";
 
 export type ListKind = "department" | "position";
 export type ListItem = { id: string; name: string; count: number };
@@ -44,8 +45,8 @@ export function NameDialog({ lang, t: c, businessId, kind, item, close }: { lang
         {item && <p className="text-[13px] leading-[18px] text-(--k-muted)">{t.renameNote}</p>}
         {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
         <div className="flex flex-wrap gap-3">
-          <button type="submit" disabled={pending} aria-busy={pending} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{pending && <Spinner />}{item ? t.saveName : t.add}</button>
-          <SheetCancel label={c.cancel} disabled={pending} className={`${btn} border border-(--k-line) text-(--k-text)`} />
+          <button type="submit" disabled={pending} aria-busy={pending} className={`${buttonClass("primary")} flex-1`}>{pending && <Spinner />}{item ? t.saveName : t.add}</button>
+          <SheetCancel label={c.cancel} disabled={pending} className={`${buttonClass("secondary")}`} />
         </div>
       </form>
     </Sheet>
@@ -77,7 +78,7 @@ export function DeleteDialog({ lang, t: c, businessId, kind, item, close }: { la
         {!blocked && (
           <button type="button" disabled={pending} aria-busy={pending} onClick={remove} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#B42318] px-5 text-base font-bold text-white disabled:cursor-progress ${focus}`}>{pending && <Spinner />}{t.delYes}</button>
         )}
-        <SheetCancel label={blocked ? c.close : c.cancel} disabled={pending} className={`${btn} ${blocked ? "flex-1 bg-(--k-btn) text-(--k-btn-text)" : "border border-(--k-line) text-(--k-text)"}`} />
+        <SheetCancel label={blocked ? c.close : c.cancel} disabled={pending} className={`${buttonClass(blocked ? "primary" : "secondary")} ${blocked ? "flex-1" : ""}`} />
       </div>
     </Sheet>
   );

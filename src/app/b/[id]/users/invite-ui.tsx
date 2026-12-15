@@ -10,10 +10,10 @@ import { createKamiIdInvite, createLinkInvite, renewLink, revokeInvite } from ".
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
 import { field, focus } from "@/components/kit/styles";
+import { buttonClass } from "@/components/kit/button";
 
 export type RoleOption = { key: string; label: string };
 
-export const btn = `flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold disabled:opacity-60 ${focus}`;
 
 // A bottom sheet: slides up from the bottom on phones (pops in centred on wider screens) and
 // slides back down when closed with its X button or Escape. The backdrop is dark; a tap on it only
@@ -90,8 +90,8 @@ function LinkReady({ lang, t, token, done }: { lang: LangId; t: UsersStrings; to
       <p className="text-[15px] leading-[22px] text-(--k-muted)">{t.linkReadySub}</p>
       <input readOnly value={url} aria-label={t.linkReady} onFocus={(e) => e.currentTarget.select()} className={`${field} text-sm`} />
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={copy} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{copied ? t.copied : t.copyLink}</button>
-        <button type="button" onClick={done} className={`${btn} border border-(--k-line) text-(--k-text)`}>{t.done}</button>
+        <button type="button" onClick={copy} className={`${buttonClass("primary")} flex-1`}>{copied ? t.copied : t.copyLink}</button>
+        <button type="button" onClick={done} className={`${buttonClass("secondary")}`}>{t.done}</button>
       </div>
       <span role="status" className="sr-only">{copied ? t.copied : ""}</span>
     </>
@@ -139,7 +139,7 @@ export function AddUserButton({ lang, t, businessId, roles, departments, positio
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={`${btn} w-full gap-2 bg-(--k-btn) text-(--k-btn-text) sm:w-auto`}>
+      <button type="button" onClick={() => setOpen(true)} className={`${buttonClass("primary")} w-full sm:w-auto`}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         <span>{t.addUser}</span>
       </button>
@@ -149,7 +149,7 @@ export function AddUserButton({ lang, t, businessId, roles, departments, positio
           : sent ? (
             <>
               <p className="text-[15px] leading-[22px] text-(--k-muted)">{t.reqSentSub}</p>
-              <button type="button" onClick={reset} className={`${btn} bg-(--k-btn) text-(--k-btn-text)`}>{t.done}</button>
+              <button type="button" onClick={reset} className={`${buttonClass("primary")}`}>{t.done}</button>
             </>
           ) : (
             <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
@@ -184,8 +184,8 @@ export function AddUserButton({ lang, t, businessId, roles, departments, positio
               {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
               <div className="flex flex-wrap gap-3">
                 {pending && <ProgressBar />}
-                <button type="submit" disabled={pending} aria-busy={pending} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{pending && <Spinner />}{pending ? t.sending : method === "link" ? t.createLink : t.sendReq}</button>
-                <SheetCancel label={t.cancel} disabled={pending} className={`${btn} border border-(--k-line) text-(--k-text)`} />
+                <button type="submit" disabled={pending} aria-busy={pending} className={`${buttonClass("primary")} flex-1`}>{pending && <Spinner />}{pending ? t.sending : method === "link" ? t.createLink : t.sendReq}</button>
+                <SheetCancel label={t.cancel} disabled={pending} className={`${buttonClass("secondary")}`} />
               </div>
             </form>
           )}
