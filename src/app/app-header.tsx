@@ -5,10 +5,10 @@ import { liveLanguages, pageStrings } from "@/lib/i18n";
 import { HOME_EN, HOME_SHARED, initials } from "./home-strings";
 import type { LangId } from "./login/strings";
 
-type Who = { lang: LangId; theme: "light" | "dark"; fullName: string; email: string };
+type Who = { lang: LangId; theme: "light" | "dark"; fullName: string; email: string; position?: string };
 
 // The account menu with everything it needs: the person's name and KAMI ID, the language list and the text.
-async function accountMenu({ lang, theme, fullName, email }: Who) {
+async function accountMenu({ lang, theme, fullName, email, position }: Who) {
   const t = await pageStrings("home", HOME_EN, lang, HOME_SHARED);
   const languages = await liveLanguages();
   const supabase = await createClient();
@@ -17,7 +17,7 @@ async function accountMenu({ lang, theme, fullName, email }: Who) {
   return (
     <AccountMenu
       lang={lang} languages={languages} theme={theme} name={displayName} initials={initials(displayName) || "K"}
-      kamiId={(profile?.kami_id as string | undefined) ?? ""}
+      kamiId={(profile?.kami_id as string | undefined) ?? ""} subtitle={position ?? ""}
       t={{ account: t.account, openProfile: t.myProfile, preferences: t.preferences, lightMode: t.lightMode, darkMode: t.darkMode, toLight: t.toLight, toDark: t.toDark, language: t.language, security: t.security, helpTranslate: t.helpTranslate, signOut: t.signOut, kamiId: t.kamiId, copy: t.copy, copied: t.copied, opening: t.opening, working: t.working }}
     />
   );
