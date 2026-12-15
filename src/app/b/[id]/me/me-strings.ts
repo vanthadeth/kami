@@ -12,6 +12,23 @@ export const ME_EN = {
   lettersDesc: "Warning letters, appreciation letters and rewards from the business.",
   payslipsDesc: "See your payslips by month.",
   notBuilt: "This part is not built yet.",
+  sample: "Sample data. Nothing here is saved yet.",
+  dateToday: "Today",
+  notIn: "You have not checked in yet.", workStarts: "Work starts at {time}",
+  checkIn: "Check in", checkOut: "Check out", doneDay: "Done for today. See you tomorrow.",
+  inAt: "Checked in at {time}", outAt: "Checked out at {time}", worked: "Worked {hours}",
+  late: "Late {m} min", onTime: "On time", location: "Location: Main office",
+  checkedInToast: "Checked in at {time}. Have a good day.", checkedOutToast: "Checked out at {time}.",
+  month: "December 2026", workHours: "Work hours {from} to {to}",
+  statPresent: "Days at work", statLate: "Late", statLeave: "On leave", statFix: "Need a fix",
+  colDay: "Day", colIn: "In", colOut: "Out", colHours: "Hours", colNotes: "Notes",
+  tagToday: "Today", tagLeave: "Annual leave", tagMissed: "No check-out", tagFixWait: "Fix waiting",
+  fix: "Fix", fixIntro: "You did not check out. Tell your manager when you left.",
+  fixTime: "Check-out time", fixReason: "Reason", fixPlaceholder: "e.g. Phone battery died",
+  fixSend: "Send to manager", fixSent: "Sent to your manager for approval.", cancel: "Cancel",
+  waiting: "Needs your attention", leaveLeftLabel: "Annual leave left", daysThisYear: "days this year",
+  kpiLabel: "KPI score", kpiSub: "December so far", lastPay: "Last payslip", lastPaySub: "November, net pay",
+  myJob: "My job", readJd: "Read my JD", lettersNew: "{n} new", allRead: "All read",
 };
 
 export type MeStrings = typeof ME_EN;
