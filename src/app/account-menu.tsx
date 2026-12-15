@@ -8,6 +8,7 @@ import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import { useOutsideDismiss } from "@/components/use-outside-dismiss";
 import { Flag } from "./login/provider-logos";
 import { LANG_COOKIE, THEME_COOKIE, type LangId, type LanguageOption } from "./login/strings";
+import { focus } from "@/components/kit/styles";
 
 export type MenuText = {
   account: string; openProfile: string; preferences: string; lightMode: string; darkMode: string; toLight: string; toDark: string;
@@ -16,7 +17,6 @@ export type MenuText = {
 
 const YEAR = 60 * 60 * 24 * 365;
 const saveCookie = (name: string, value: string) => { document.cookie = `${name}=${value}; path=/; max-age=${YEAR}; samesite=lax`; };
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 const row = `flex h-11 items-center gap-2.5 rounded-lg px-3 text-[15px] font-medium text-(--k-text) hover:bg-(--k-hover) ${focus}`;
 const heading = "px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.4px] text-(--k-muted)";
 const icon = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;

@@ -1,6 +1,6 @@
 import { PendingLink } from "@/components/pending-link";
+import { focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
 // Tabs for the Translations section: Languages, Phrases and Suggestions.
 export function TranslationTabs({ current }: { current: "languages" | "phrases" | "suggestions" }) {

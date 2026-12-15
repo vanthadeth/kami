@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
 export type TabDef = { key: string; label: string; content: ReactNode };
 

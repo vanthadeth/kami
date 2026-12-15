@@ -4,8 +4,8 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { PendingLink } from "@/components/pending-link";
 import { SignOutButton } from "@/components/signout-button";
+import { focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 const LINKS: [string, string][] = [["/platform", "Overview"], ["/platform/businesses", "Businesses"], ["/platform/plans", "Plans"], ["/platform/translations", "Translations"], ["/platform/log", "Platform log"]];
 
 // Navigation for every console page: a left sidebar on wide screens, a top bar on phones and tablets.

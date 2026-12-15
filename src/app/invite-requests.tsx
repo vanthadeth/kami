@@ -4,8 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
 import { acceptInviteLink, acceptKamiIdInvite, declineKamiIdInvite } from "./invite-actions";
+import { focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 const btn = `flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold disabled:opacity-60 ${focus}`;
 
 export type RequestLabels = { accept: string; decline: string; failed: string };

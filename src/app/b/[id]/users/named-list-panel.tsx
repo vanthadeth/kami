@@ -6,9 +6,10 @@ import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../../../login/strings";
 import { createDepartment, deleteDepartment, deletePosition, renameDepartment } from "./actions";
-import { Sheet, SheetCancel, btn, field, focus } from "./invite-ui";
+import { Sheet, SheetCancel, btn } from "./invite-ui";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
+import { field, focus } from "@/components/kit/styles";
 
 export type ListKind = "department" | "position";
 export type ListItem = { id: string; name: string; count: number };

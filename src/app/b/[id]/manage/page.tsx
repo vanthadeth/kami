@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { Spinner } from "@/components/ui";
 import { APPS, appLabel, canOpen } from "@/lib/apps";
 import { loadBusiness } from "../context";
+import { focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
 // The one place for managing the business: Users & roles, Settings and Subscription, as far as this person's role allows.
 export default async function ManageBusiness({ params }: { params: Promise<{ id: string }> }) {

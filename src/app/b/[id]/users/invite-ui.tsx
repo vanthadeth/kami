@@ -9,11 +9,10 @@ import type { LangId } from "../../../login/strings";
 import { createKamiIdInvite, createLinkInvite, renewLink, revokeInvite } from "./actions";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
+import { field, focus } from "@/components/kit/styles";
 
 export type RoleOption = { key: string; label: string };
 
-export const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
-export const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3 text-base text-(--k-text) ${focus}`;
 export const btn = `flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold disabled:opacity-60 ${focus}`;
 
 // A bottom sheet: slides up from the bottom on phones (pops in centred on wider screens) and

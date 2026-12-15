@@ -4,8 +4,8 @@ import { fill, plural } from "@/lib/fill";
 import { initials, logoColor, type HomeStrings } from "./home-strings";
 import { InviteButtons } from "./invite-requests";
 import type { LangId } from "./login/strings";
+import { focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
 export type HomeRequest = { id: string; businessName: string; roleKey: string; roleName: string };
 export type HomeBusiness = { id: string; name: string; role: string; isNew: boolean };

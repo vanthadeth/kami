@@ -10,9 +10,8 @@ import type { LangId } from "../login/strings";
 import { saveProfile } from "./actions";
 import { fill } from "@/lib/fill";
 import type { ProfileStrings } from "./profile-strings";
+import { field, focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
-const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3 text-base text-(--k-text) ${focus}`;
 
 export type ProfileData = {
   name: string; gender: string; dob: string; dobVisible: boolean;

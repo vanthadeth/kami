@@ -8,9 +8,8 @@ import { createClient } from "@/lib/supabase/client";
 import { FacebookLogo, GoogleLogo, TelegramLogo } from "../login/provider-logos";
 import type { LangId } from "../login/strings";
 import type { SecurityStrings } from "./security-strings";
+import { field, focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
-const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3 text-base text-(--k-text) ${focus}`;
 
 export function SecurityView({ lang, t, google, hasPassword }: { lang: LangId; t: SecurityStrings; google: string | boolean; hasPassword: boolean }) {
   const router = useRouter();

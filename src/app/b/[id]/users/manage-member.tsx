@@ -8,11 +8,12 @@ import { Select } from "@/components/select";
 import { initials, logoColor } from "../../../home-strings";
 import type { LangId } from "../../../login/strings";
 import { resetMemberPermissions, setMemberPermission, setMemberStatus, updateMember } from "./actions";
-import { Sheet, btn, field, focus, type PosOpt, type RoleOption } from "./invite-ui";
+import { Sheet, btn, type PosOpt, type RoleOption } from "./invite-ui";
 import { ACTIONS, ADMIN, NONE, RANK, WORK, type Row } from "./roles-panel";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
 import type { MemberRow } from "./users-view";
+import { field, focus } from "@/components/kit/styles";
 
 const statusPill: Record<string, string> = {
   active: "bg-(--k-ok-bg) text-(--k-ok-text)", suspended: "bg-(--k-warn-bg) text-(--k-warn-text)", discharged: "bg-(--k-ro-bg) text-(--k-ro-text)",

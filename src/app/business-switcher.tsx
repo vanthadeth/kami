@@ -5,10 +5,10 @@ import { PendingLink } from "@/components/pending-link";
 import { useEffect, useRef, useState } from "react";
 import { useOutsideDismiss } from "@/components/use-outside-dismiss";
 import { initials } from "./home-strings";
+import { focus } from "@/components/kit/styles";
 
 export type SwitcherBusiness = { id: string; name: string; roleText: string };
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 
 // The business name in the top bar. Tap it to jump to another business or back to the full list.
 export function BusinessSwitcher({

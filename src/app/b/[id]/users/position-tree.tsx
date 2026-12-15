@@ -7,10 +7,11 @@ import { Select } from "@/components/select";
 import { ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../../../login/strings";
 import { createPosition, updatePosition } from "./actions";
-import { Sheet, SheetCancel, btn, field, focus } from "./invite-ui";
+import { Sheet, SheetCancel, btn } from "./invite-ui";
 import { DeleteDialog, NameDialog, type ListItem } from "./named-list-panel";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
+import { field, focus } from "@/components/kit/styles";
 
 export type PositionItem = { id: string; name: string; count: number; departmentId: string; level: number };
 type Dept = ListItem;
