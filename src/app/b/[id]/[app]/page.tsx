@@ -4,6 +4,7 @@ import { APPS, appLabel, canOpen } from "@/lib/apps";
 import { loadBusiness } from "../context";
 import { PageShell } from "@/components/kit/page-shell";
 import { BackLink } from "@/components/kit/back-link";
+import { StatusChip } from "@/components/status-chip";
 
 // Placeholder for an app. Each app gets its own page here once it is built.
 export default async function AppPlaceholder({ params }: { params: Promise<{ id: string; app: string }> }) {
@@ -25,8 +26,10 @@ export default async function AppPlaceholder({ params }: { params: Promise<{ id:
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={def.icon} /></svg>
           </span>
           <h1 className="text-2xl font-bold leading-8">{name}</h1>
+          <StatusChip status={def.status} label={t.st[def.status]} />
           {viewOnly && <span className="rounded-full bg-(--k-ro-bg) px-2 py-0.5 text-xs font-semibold text-(--k-ro-text)">{t.viewOnly}</span>}
         </div>
+        {(def.status === "preview" || def.status === "beta") && <p className="rounded-xl bg-(--k-tint) px-3.5 py-2.5 text-sm leading-5">{t.st[def.status]}: {t.stHelp[def.status]}</p>}
         <EmptyState size="lg" title={desc}>{t.placeholder} {t.soon}.</EmptyState>
       </div>
     </PageShell>
