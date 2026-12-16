@@ -15,7 +15,7 @@ export type PlatformAccess = {
 export async function requirePlatformStaff(): Promise<PlatformAccess> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/platform/login");
 
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (aal?.currentLevel !== "aal2") {
