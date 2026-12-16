@@ -11,9 +11,6 @@ export const FALLBACK_LANGUAGES: LanguageOption[] = [
   { id: "km", label: "ខ្មែរ (Khmer)" },
 ];
 
-// When more than this many languages exist, the list shows this many plus a "More languages" button.
-export const MAX_LANGUAGES_SHOWN = 5;
-
 // English is the master text. Other languages come from the database (group "signin"),
 // see src/lib/i18n.ts. A missing translation shows the English line.
 export const SIGNIN_EN = {
@@ -31,8 +28,9 @@ export const SIGNIN_EN = {
   agree: "By continuing you agree to the Terms and the Privacy Policy.",
   error: "Sign-in did not work. Please try again.",
   language: "Language",
-  chooseLanguage: "Choose a language",
-  moreLanguages: "More languages",
+  preferences: "Preferences",
+  lightMode: "Light mode",
+  darkMode: "Dark mode",
   toDark: "Switch to dark mode",
   toLight: "Switch to light mode",
   working: "Working, please wait.",
@@ -42,6 +40,9 @@ export const SIGNIN_EN = {
 export const SIGNIN_SHARED: Partial<Record<keyof typeof SIGNIN_EN, string>> = {
   soon: "common.soon",
   language: "common.language",
+  preferences: "common.preferences",
+  lightMode: "common.lightMode",
+  darkMode: "common.darkMode",
   toDark: "common.toDark",
   toLight: "common.toLight",
   working: "common.working",
