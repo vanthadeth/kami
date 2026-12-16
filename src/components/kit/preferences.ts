@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LANG_COOKIE, THEME_COOKIE, type LangId } from "@/app/login/strings";
 
@@ -13,6 +13,11 @@ export const saveCookie = (name: string, value: string) => { document.cookie = `
 // Pass the click event so the page element that holds `data-theme` can be found.
 export function useThemeToggle(initial: "light" | "dark") {
   const [dark, setDark] = useState(initial === "dark");
+  // A menu that opens later starts from the page's real theme, not the one the server first sent.
+  useEffect(() => {
+    const now = document.querySelector("[data-theme]")?.getAttribute("data-theme");
+    if (now === "dark" || now === "light") setDark(now === "dark");
+  }, []);
   function toggle(e: React.MouseEvent<HTMLElement>) {
     const next = dark ? "light" : "dark";
     setDark(!dark);
