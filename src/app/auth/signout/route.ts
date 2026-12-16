@@ -5,5 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  return NextResponse.redirect(new URL("/login", request.url), { status: 303 });
+  // Staff signing out of the console go back to the console sign-in.
+  const fromConsole = new URL(request.headers.get("referer") ?? request.url).pathname.startsWith("/platform");
+  return NextResponse.redirect(new URL(fromConsole ? "/platform/login" : "/login", request.url), { status: 303 });
 }
