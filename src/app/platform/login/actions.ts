@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export const CONSOLE_NEXT_COOKIE = "kami-console-next";
+const CONSOLE_NEXT_COOKIE = "kami-console-next";
 
 // Starts Google sign-in for the platform console. A short-lived cookie tells /auth/callback
 // to open the console afterwards (a cookie, so the Supabase redirect address stays unchanged).
