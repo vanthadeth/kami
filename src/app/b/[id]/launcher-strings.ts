@@ -12,7 +12,7 @@ export const LAUNCH_EN = {
   bRO: "This business is read-only. You can open apps to view and export, but not edit.",
   bPaused: "This business is paused. Contact KAMI support to turn it back on.",
   seePlans: "See plans",
-  statusGuide: "App status",
+  statusGuide: "App status", pinned: "Pinned", pin: "Pin {name}", unpin: "Unpin {name}",
   st: { published: "Published", preview: "Preview", beta: "Beta", future: "Future" },
   stHelp: { published: "Ready to use.", preview: "Early look. Sample data, it may reset.", beta: "Works, but still being tested. Tell us what to fix.", future: "Coming later. Not open yet." },
   allApps: "All apps", placeholder: "This app is not built yet.", soon: "Coming soon",
