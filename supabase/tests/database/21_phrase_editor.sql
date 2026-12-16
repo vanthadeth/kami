@@ -29,7 +29,7 @@ set local role authenticated;
 select is((select count(*)::int from public.platform_phrase_rows('th', 'common', 'all', '') where key like 'common.zz%'), 3, 'a page lists its phrases');
 select is((select count(*)::int from public.platform_phrase_rows('th', 'common', 'review', '') where key like 'common.zz%'), 1, 'review shows machine text only');
 select is((select count(*)::int from public.platform_phrase_rows('th', 'common', 'missing', '') where key like 'common.zz%'), 2, 'missing shows no text and kept English');
-select is((select count(*)::int from public.platform_phrase_rows('th', 'home', 'all', 'beta')), 1, 'a search looks in every page and in English');
+select is((select count(*)::int from public.platform_phrase_rows('th', 'home', 'all', 'beta') where key like 'common.zz%'), 1, 'a search looks in every page and in English');
 select is((select count(*)::int from public.platform_phrase_rows('th', 'common', 'all', 'อัลฟา')), 1, 'a search also looks in the translation');
 select is((select review from public.platform_phrase_group_counts('th') where group_key = 'common'), 1, 'counts show what is left to review');
 
