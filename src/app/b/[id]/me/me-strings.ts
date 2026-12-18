@@ -12,6 +12,10 @@ export const ME_EN = {
   r2: "Appreciation letter", r2s: "From Chan Vicheka · tap to read",
   r3: "Always on time", r3s: "3 months in a row. Well done!",
   m0: "Jul", m1: "Aug", m2: "Sep", m3: "Oct", m4: "Nov", m5: "Dec",
+  cTitle: "Clock in / out", cWeek: "This week", clockIn: "Clock in", clockOut: "Clock out", cDone: "Done for today",
+  sOut: "Not clocked in", sIn: "Working from {time}", sDone: "Day complete", shift: "Shift {from} to {to}",
+  locNote: "Location is not required for this business.", todayWord: "Today", yesterdayWord: "Yesterday", working: "working", times: "{a} to {b}",
+  tagLate: "Late", tagA: "Absent", tagAL: "Annual leave", tagAL12: "Annual leave, half day", tagSL: "Sick leave", tagUL: "Unpaid leave",
   soonT: "This page is coming soon", soonS: "It is not built yet. Home is ready to look at.", backHome: "Back to Home",
 };
 

@@ -6,7 +6,7 @@ import { MeShell } from "../me-shell";
 import { ME_EN, ME_SHARED, type MeStrings } from "../me-strings";
 
 // The other Me pages (Role, Clock, Leave, Menu) are built one at a time. Until then each shows a short note.
-const SECTIONS = ["role", "clock", "leave", "menu"];
+const SECTIONS = ["role", "leave", "menu"];
 
 export default async function MeSectionPage({ params }: { params: Promise<{ id: string; section: string }> }) {
   const { id, section } = await params;
