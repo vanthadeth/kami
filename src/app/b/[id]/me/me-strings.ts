@@ -16,6 +16,11 @@ export const ME_EN = {
   sOut: "Not clocked in", sIn: "Working from {time}", sDone: "Day complete", shift: "Shift {from} to {to}",
   locNote: "Location is not required for this business.", todayWord: "Today", yesterdayWord: "Yesterday", working: "working", times: "{a} to {b}",
   tagLate: "Late", tagA: "Absent", tagAL: "Annual leave", tagAL12: "Annual leave, half day", tagSL: "Sick leave", tagUL: "Unpaid leave",
+  jobT: "My job", dept: "Sales department", purpose: "Help customers find the right products, grow our regular customers and keep every sale friendly and accurate.",
+  fReports: "Reports to", fJoined: "Joined", fShift: "Work hours", fType: "Type", vJoined: "3 Mar 2024", vType: "Full time",
+  kpiT: "Latest KPI score", kpiScore: "November, scored on 5 Dec", dutiesT: "What you do",
+  k1: "Monthly sales", k1n: "Almost there, $600 to go", k2: "New customers", k2n: "Target reached. Great job!", k3: "Follow-ups done", k3n: "Above target", k4: "On time", k4n: "Perfect so far",
+  d1: "Greet customers and help them choose products.", d2: "Record every sale correctly in the system.", d3: "Follow up with regular customers each week.", d4: "Keep the shelves tidy and tell the team when stock is low.", d5: "Share customer feedback with your manager.",
   soonT: "This page is coming soon", soonS: "It is not built yet. Home is ready to look at.", backHome: "Back to Home",
 };
 
