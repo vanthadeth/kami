@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import { decideSuggestion } from "../actions";
 import { LiveStatus, Spinner } from "@/components/ui";
+import { focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 export type SuggestionData = {
   id: string; phrase_key: string; lang_code: string; english: string; current_text: string | null; text: string;
   author: string; up: number; down: number;

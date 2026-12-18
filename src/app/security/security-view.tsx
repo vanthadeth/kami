@@ -2,15 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { PendingLink } from "@/components/pending-link";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { FacebookLogo, GoogleLogo, TelegramLogo } from "../login/provider-logos";
 import type { LangId } from "../login/strings";
 import type { SecurityStrings } from "./security-strings";
+import { focus } from "@/components/kit/styles";
+import { chipClass } from "@/components/kit/chip";
+import { Input } from "@/components/kit/field";
+import { BackLink } from "@/components/kit/back-link";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
-const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3 text-base text-(--k-text) ${focus}`;
 
 export function SecurityView({ lang, t, google, hasPassword }: { lang: LangId; t: SecurityStrings; google: string | boolean; hasPassword: boolean }) {
   const router = useRouter();
@@ -40,13 +41,12 @@ export function SecurityView({ lang, t, google, hasPassword }: { lang: LangId; t
 
   const card = "flex flex-col gap-3 rounded-2xl border border-(--k-line) bg-(--k-card) p-4 md:p-6";
   const row = "flex min-h-14 items-center gap-3 rounded-xl border border-(--k-line2) px-3.5 py-2";
-  const chip = "inline-flex h-[22px] items-center rounded-full px-2 text-xs font-semibold";
   const phoneIcon = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5" /><path d="M11 18h2" /></svg>;
   const soon = (icon: React.ReactNode, name: string) => (
     <li className={`${row} opacity-80`}>
       <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center text-(--k-muted)">{icon}</span>
       <span className="flex-1 text-[15px] font-semibold">{name}</span>
-      <span className={`${chip} bg-(--k-ro-bg) text-(--k-ro-text)`}>{t.soon}</span>
+      <span className={chipClass("readonly", "sm")}>{t.soon}</span>
     </li>
   );
 
@@ -54,10 +54,7 @@ export function SecurityView({ lang, t, google, hasPassword }: { lang: LangId; t
     <div className="kami-enter flex flex-col gap-5">
       {saving && <ProgressBar />}
       <LiveStatus>{saving ? t.working : msg?.text ?? ""}</LiveStatus>
-      <PendingLink href="/" status={t.opening} icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>}
-        className={`flex min-h-11 w-fit items-center gap-1 rounded-lg text-[15px] font-semibold text-(--k-link) ${focus}`}>
-        <span>{t.back}</span>
-      </PendingLink>
+      <BackLink href="/" label={t.back} status={t.opening} />
       <div className="flex flex-col gap-1">
         <h1 className="text-[26px] font-bold leading-[34px]">{t.title}</h1>
         <p className="text-[15px] text-(--k-muted)">{t.sub}</p>
@@ -75,7 +72,7 @@ export function SecurityView({ lang, t, google, hasPassword }: { lang: LangId; t
               <span className="text-[15px] font-semibold">{t.google}</span>
               {typeof google === "string" && google && <span className="truncate text-[13px] text-(--k-muted)">{google}</span>}
             </span>
-            {google ? <span className={`${chip} bg-(--k-ok-bg) text-(--k-ok-text)`}>{t.connected}</span> : <span className={`${chip} bg-(--k-ro-bg) text-(--k-ro-text)`}>{t.soon}</span>}
+            {google ? <span className={chipClass("ok", "sm")}>{t.connected}</span> : <span className={chipClass("readonly", "sm")}>{t.soon}</span>}
           </li>
           {soon(<FacebookLogo />, t.facebook)}
           {soon(<TelegramLogo />, t.telegram)}
@@ -90,12 +87,12 @@ export function SecurityView({ lang, t, google, hasPassword }: { lang: LangId; t
         </div>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.newPw}
           <span className="flex gap-2">
-            <input type={show ? "text" : "password"} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" maxLength={72} className={`${field} font-normal`} />
+            <Input type={show ? "text" : "password"} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" maxLength={72} />
             <button type="button" onClick={() => setShow(!show)} aria-pressed={show} className={`h-12 shrink-0 rounded-xl px-3 text-sm font-semibold text-(--k-link) hover:bg-(--k-hover) ${focus}`}>{show ? t.hide : t.show}</button>
           </span>
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.confirmPw}
-          <input type={show ? "text" : "password"} value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" maxLength={72} className={`${field} font-normal`} />
+          <Input type={show ? "text" : "password"} value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" maxLength={72} />
         </label>
         {msg && <p role={msg.ok ? "status" : "alert"} className={`rounded-lg px-3 py-2 text-sm font-semibold ${msg.ok ? "bg-(--k-ok-bg) text-(--k-ok-text)" : "bg-(--k-warn-bg) text-(--k-warn-text)"}`}>{msg.text}</p>}
         <button type="button" onClick={save} disabled={saving} aria-busy={saving}

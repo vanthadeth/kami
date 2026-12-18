@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useLocalizeError } from "@/lib/errors-context";
 import { useRouter } from "next/navigation";
 import { ProgressBar, Spinner } from "@/components/ui";
@@ -9,76 +9,13 @@ import type { LangId } from "../../../login/strings";
 import { createKamiIdInvite, createLinkInvite, renewLink, revokeInvite } from "./actions";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
+import { field, focus } from "@/components/kit/styles";
+import { buttonClass } from "@/components/kit/button";
+import { Input } from "@/components/kit/field";
+import { Sheet, SheetCancel } from "@/components/kit/sheet";
 
 export type RoleOption = { key: string; label: string };
 
-export const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
-export const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3 text-base text-(--k-text) ${focus}`;
-export const btn = `flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold disabled:opacity-60 ${focus}`;
-
-// A bottom sheet: slides up from the bottom on phones (pops in centred on wider screens) and
-// slides back down when closed with its X button or Escape. The backdrop is dark; a tap on it only
-// closes information-only sheets (`info`). Forms and decisions ignore it so nothing is lost by accident.
-// Buttons inside a sheet (Cancel) use this so they slide the sheet away like the X does.
-const SheetClose = createContext<() => void>(() => {});
-export const useSheetClose = () => useContext(SheetClose);
-export function SheetCancel({ label, disabled, className }: { label: string; disabled?: boolean; className: string }) {
-  const dismiss = useSheetClose();
-  return <button type="button" onClick={dismiss} disabled={disabled} className={className}>{label}</button>;
-}
-
-export function Sheet({ title, close, closeLabel, children, wide = false, info = false, busy = false }: { title: string; close: () => void; closeLabel: string; children: React.ReactNode; wide?: boolean; info?: boolean; busy?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [closing, setClosing] = useState(false);
-  const finished = useRef(false);
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    ref.current?.querySelector<HTMLElement>("input, button")?.focus();
-    return () => prev?.focus();
-  }, []);
-
-  // Keep Tab inside the sheet: from the last control it wraps to the first, and the other way round.
-  const trap = (e: React.KeyboardEvent) => {
-    const items = Array.from(ref.current?.querySelectorAll<HTMLElement>("a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [role=listbox], [tabindex]:not([tabindex='-1'])") ?? []).filter((el) => el.offsetParent !== null);
-    if (items.length === 0) return;
-    const first = items[0], last = items[items.length - 1];
-    const active = document.activeElement;
-    if (!ref.current?.contains(active)) { e.preventDefault(); first.focus(); }
-    else if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
-  };
-
-  const finish = () => { if (!finished.current) { finished.current = true; close(); } };
-  const dismiss = () => {
-    if (closing || busy) return;   // while saving, nothing closes the sheet
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
-    setClosing(true);
-  };
-  // Safety net: if the animation event never arrives, still close.
-  useEffect(() => {
-    if (!closing) return;
-    const id = setTimeout(finish, 400);
-    return () => clearTimeout(id);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [closing]);
-
-  return (
-    <div className="kami-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center md:p-6" onClick={info ? dismiss : undefined}
-      data-closing={closing || undefined} onKeyDown={(e) => { if (e.key === "Escape") dismiss(); else if (e.key === "Tab") trap(e); }}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
-        data-closing={closing || undefined} onAnimationEnd={(e) => { if (closing && e.target === e.currentTarget) finish(); }}
-        className={`kami-sheet flex max-h-[92dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-[24px] bg-(--k-card) p-5 text-(--k-text) shadow-xl ${wide ? "md:max-w-[560px]" : "md:max-w-[480px]"} md:rounded-[24px]`}>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">{title}</h2>
-          <button type="button" onClick={dismiss} aria-label={closeLabel} className={`flex h-11 w-11 items-center justify-center rounded-full text-(--k-muted) hover:bg-(--k-hover) ${focus}`}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-        <SheetClose.Provider value={dismiss}>{children}</SheetClose.Provider>
-      </div>
-    </div>
-  );
-}
 
 function LinkReady({ lang, t, token, done }: { lang: LangId; t: UsersStrings; token: string; done: () => void }) {
   const [copied, setCopied] = useState(false);
@@ -91,8 +28,8 @@ function LinkReady({ lang, t, token, done }: { lang: LangId; t: UsersStrings; to
       <p className="text-[15px] leading-[22px] text-(--k-muted)">{t.linkReadySub}</p>
       <input readOnly value={url} aria-label={t.linkReady} onFocus={(e) => e.currentTarget.select()} className={`${field} text-sm`} />
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={copy} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{copied ? t.copied : t.copyLink}</button>
-        <button type="button" onClick={done} className={`${btn} border border-(--k-line) text-(--k-text)`}>{t.done}</button>
+        <button type="button" onClick={copy} className={`${buttonClass("primary")} flex-1`}>{copied ? t.copied : t.copyLink}</button>
+        <button type="button" onClick={done} className={`${buttonClass("secondary")}`}>{t.done}</button>
       </div>
       <span role="status" className="sr-only">{copied ? t.copied : ""}</span>
     </>
@@ -140,7 +77,7 @@ export function AddUserButton({ lang, t, businessId, roles, departments, positio
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={`${btn} w-full gap-2 bg-(--k-btn) text-(--k-btn-text) sm:w-auto`}>
+      <button type="button" onClick={() => setOpen(true)} className={`${buttonClass("primary")} w-full sm:w-auto`}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         <span>{t.addUser}</span>
       </button>
@@ -150,7 +87,7 @@ export function AddUserButton({ lang, t, businessId, roles, departments, positio
           : sent ? (
             <>
               <p className="text-[15px] leading-[22px] text-(--k-muted)">{t.reqSentSub}</p>
-              <button type="button" onClick={reset} className={`${btn} bg-(--k-btn) text-(--k-btn-text)`}>{t.done}</button>
+              <button type="button" onClick={reset} className={`${buttonClass("primary")}`}>{t.done}</button>
             </>
           ) : (
             <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
@@ -161,7 +98,7 @@ export function AddUserButton({ lang, t, businessId, roles, departments, positio
               {method === "link" ? (
                 <>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblName}
-                    <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.phName} maxLength={80} className={`${field} font-normal`} />
+                    <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.phName} maxLength={80} />
                   </label>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblDept}
                     <Select value={dept} onChange={(v) => { setDept(v); setPos(""); setErr(""); }} options={[{ value: "", label: departments.length > 0 ? t.chooseDept : t.noDept }, ...departments.map((d) => ({ value: d, label: d }))]} />
@@ -173,8 +110,8 @@ export function AddUserButton({ lang, t, businessId, roles, departments, positio
                 </>
               ) : (
                 <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.lblId}
-                  <input value={kamiId} onChange={(e) => setKamiId(e.target.value.toUpperCase())} maxLength={10} autoCapitalize="characters" autoComplete="off" spellCheck={false}
-                    className={`${field} font-mono font-normal tracking-widest`} />
+                  <Input value={kamiId} onChange={(e) => setKamiId(e.target.value.toUpperCase())} maxLength={10} autoCapitalize="characters" autoComplete="off" spellCheck={false}
+                    className="font-mono tracking-widest" />
                   <span className="text-[13px] font-normal leading-5 text-(--k-muted)">{t.idHint}</span>
                 </label>
               )}
@@ -185,8 +122,8 @@ export function AddUserButton({ lang, t, businessId, roles, departments, positio
               {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
               <div className="flex flex-wrap gap-3">
                 {pending && <ProgressBar />}
-                <button type="submit" disabled={pending} aria-busy={pending} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{pending && <Spinner />}{pending ? t.sending : method === "link" ? t.createLink : t.sendReq}</button>
-                <SheetCancel label={t.cancel} disabled={pending} className={`${btn} border border-(--k-line) text-(--k-text)`} />
+                <button type="submit" disabled={pending} aria-busy={pending} className={`${buttonClass("primary")} flex-1`}>{pending && <Spinner />}{pending ? t.sending : method === "link" ? t.createLink : t.sendReq}</button>
+                <SheetCancel label={t.cancel} disabled={pending} className={`${buttonClass("secondary")}`} />
               </div>
             </form>
           )}

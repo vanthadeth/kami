@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Keeps the sign-in session fresh on every request and sends signed-out visitors to /login.
-const PUBLIC_PATHS = ["/login", "/auth"];
+const PUBLIC_PATHS = ["/login", "/auth", "/platform/login"];
 const JOIN_COOKIE = "kami-join";
 const JOIN_PATH = /^\/join\/[a-f0-9]{64}$/;
 
@@ -31,7 +31,8 @@ export async function middleware(request: NextRequest) {
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    // Console pages have their own staff sign-in, separate from the customer one.
+    url.pathname = pathname.startsWith("/platform") ? "/platform/login" : "/login";
     url.search = "";
     const redirect = NextResponse.redirect(url);
     // An invite link: remember it so the person lands back on it after signing in.
@@ -46,6 +47,11 @@ export async function middleware(request: NextRequest) {
     const redirect = NextResponse.redirect(url);
     redirect.cookies.delete(JOIN_COOKIE);
     return redirect;
+  }
+  if (user && pathname === "/platform/login") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/platform";
+    return NextResponse.redirect(url);
   }
   if (user && pathname === "/login") {
     const url = request.nextUrl.clone();

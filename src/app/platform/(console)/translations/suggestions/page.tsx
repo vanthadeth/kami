@@ -3,6 +3,7 @@ import { requirePlatformStaff } from "@/lib/platform";
 import { createClient } from "@/lib/supabase/server";
 import { TranslationTabs } from "../tabs";
 import { SuggestionRow, type SuggestionData } from "./suggestion-row";
+import { cardClass } from "@/components/kit/card";
 
 // Suggestions queue: what people suggested. Publish makes it the translation; Not now dismisses it.
 export default async function Suggestions() {
@@ -29,7 +30,7 @@ export default async function Suggestions() {
       ) : (
         <>
           <p className="mt-4 text-sm text-(--k-muted)">{rows.length} waiting. Sorted by votes.</p>
-          <ul className="mt-2 overflow-hidden rounded-2xl bg-(--k-card) shadow-sm">
+          <ul className={`mt-2 overflow-hidden ${cardClass("none")}`}>
             {rows.map((r) => <SuggestionRow key={r.id} row={r} />)}
           </ul>
         </>

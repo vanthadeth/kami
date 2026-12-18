@@ -7,9 +7,12 @@ import { Select } from "@/components/select";
 import { useRouter } from "next/navigation";
 import type { LangId } from "../../../login/strings";
 import { createRole, deleteRole, setRolePermission, updateRole } from "./actions";
-import { Sheet, SheetCancel, btn, field, focus } from "./invite-ui";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
+import { focus } from "@/components/kit/styles";
+import { buttonClass } from "@/components/kit/button";
+import { Input } from "@/components/kit/field";
+import { Sheet, SheetCancel } from "@/components/kit/sheet";
 
 export type Row = { view: string; create: string; edit: string; del: string };
 export type RoleData = { key: string; name: string; description: string; builtin: boolean; count: number; perms: Record<string, Row> };
@@ -164,10 +167,10 @@ function RoleDialog({ lang, t, businessId, mode, role, roles, close, done }: {
       {pending && <ProgressBar />}
       <form onSubmit={save} className="flex flex-col gap-4" noValidate>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.roleNameL}
-          <input value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} maxLength={40} className={`${field} font-normal`} />
+          <Input value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} maxLength={40} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.roleDescL}
-          <input value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} className={`${field} font-normal`} />
+          <Input value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} />
         </label>
         {mode === "create" && (
           <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.startFrom}
@@ -176,8 +179,8 @@ function RoleDialog({ lang, t, businessId, mode, role, roles, close, done }: {
         )}
         {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
         <div className="flex flex-wrap gap-3">
-          <button type="submit" disabled={pending} aria-busy={pending && !confirm} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}>{pending && !confirm && <Spinner />}{mode === "create" ? t.createRole : t.saveRole}</button>
-          <SheetCancel label={t.cancel} disabled={pending} className={`${btn} border border-(--k-line) text-(--k-text)`} />
+          <button type="submit" disabled={pending} aria-busy={pending && !confirm} className={`${buttonClass("primary")} flex-1`}>{pending && !confirm && <Spinner />}{mode === "create" ? t.createRole : t.saveRole}</button>
+          <SheetCancel label={t.cancel} disabled={pending} className={`${buttonClass("secondary")}`} />
         </div>
       </form>
       {mode === "edit" && (

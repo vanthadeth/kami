@@ -1,4 +1,4 @@
-import { PendingLink } from "@/components/pending-link";
+import { EmptyState } from "@/components/kit/empty-state";
 import { dateLocale } from "@/lib/locale";
 import type { ReactNode } from "react";
 import { initials, logoColor } from "../../../home-strings";
@@ -11,6 +11,9 @@ import { OrgTree, type PositionItem } from "./position-tree";
 import { UsersTabs } from "./users-tabs";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
+import { chipClass, type ChipTone } from "@/components/kit/chip";
+import { PageShell } from "@/components/kit/page-shell";
+import { BackLink } from "@/components/kit/back-link";
 
 export type MemberRow = {
   userId: string; name: string; jobTitle: string; department: string; role: string; status: string;
@@ -21,13 +24,8 @@ export type InviteRow = {
   role: string; expiresAt: string | null;
 };
 
-const pill = "inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold";
-const rolePill: Record<string, string> = {
-  owner: "bg-(--k-btn) text-(--k-btn-text)", manager: "bg-(--k-tint) text-(--k-link)",
-};
-const statusPill: Record<string, string> = {
-  active: "bg-(--k-ok-bg) text-(--k-ok-text)", suspended: "bg-(--k-warn-bg) text-(--k-warn-text)", discharged: "bg-(--k-ro-bg) text-(--k-ro-text)",
-};
+const roleTone: Record<string, ChipTone> = { owner: "solid", manager: "info" };
+const statusTone: Record<string, ChipTone> = { active: "ok", suspended: "warn", discharged: "readonly" };
 
 export function UsersView({
   lang, t, theme, header, businessId, members, invites, roleOptions, rolesData, departments, positions,
@@ -40,12 +38,10 @@ export function UsersView({
   const sub = (job: string, dept: string) => [job, dept].filter(Boolean).join(" · ");
 
   return (
-    <main data-theme={theme} lang={lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
+    <PageShell theme={theme} lang={lang}>
       {header}
       <div className="mx-auto flex w-full max-w-[960px] flex-1 flex-col gap-5 px-4 pb-12 pt-6 md:px-10">
-        <PendingLink href={`/b/${businessId}/manage`} status={t.opening} icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>} className="flex min-h-11 w-fit items-center gap-1 rounded-lg text-[15px] font-semibold text-(--k-link) focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]">
-          <span>{t.backManage}</span>
-        </PendingLink>
+        <BackLink href={`/b/${businessId}/manage`} label={t.backManage} status={t.opening} />
 
         <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
           <div className="flex min-w-48 flex-1 flex-col gap-1">
@@ -68,16 +64,16 @@ export function UsersView({
                   <div className="flex flex-col">
                     <span className="flex flex-wrap items-center gap-2 text-base font-semibold leading-6">
                       <span className={`break-words ${m.status === "active" ? "" : "text-(--k-muted)"}`}>{m.name || "—"}</span>
-                      {m.isYou && <span className={`${pill} bg-(--k-line2) text-(--k-muted)`}>{t.you}</span>}
+                      {m.isYou && <span className={`${chipClass("neutral")}`}>{t.you}</span>}
                     </span>
                     {sub(m.jobTitle, m.department) && <span className="text-sm leading-5 text-(--k-muted)">{sub(m.jobTitle, m.department)}</span>}
                     <span className="text-xs leading-5 text-(--k-muted)">{m.lastSignIn ? fill(t.signedIn, { d: fmt(m.lastSignIn) }) : t.never}</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`${pill} ${rolePill[m.role] ?? "bg-(--k-line2) text-(--k-text)"}`}>{roleName(m.role)}</span>
-                    <span className={`${pill} ${statusPill[m.status] ?? ""}`}>{t.status[m.status] ?? m.status}</span>
-                    {levelOf(m.jobTitle) !== undefined && <span className={`${pill} border border-(--k-line) text-(--k-text)`}>{`L${levelOf(m.jobTitle)} · ${t.tree.levels[levelOf(m.jobTitle) as number]}`}</span>}
-                    {m.overrides > 0 && <span className={`${pill} bg-(--k-grace-bg) text-(--k-grace-text)`}>{fill(plural(m.overrides, t.overrides_one, t.overrides), { n: m.overrides })}</span>}
+                    <span className={`${chipClass(roleTone[m.role] ?? "neutral")}`}>{roleName(m.role)}</span>
+                    <span className={`${chipClass(statusTone[m.status] ?? "neutral")}`}>{t.status[m.status] ?? m.status}</span>
+                    {levelOf(m.jobTitle) !== undefined && <span className={`${chipClass("outline")}`}>{`L${levelOf(m.jobTitle)} · ${t.tree.levels[levelOf(m.jobTitle) as number]}`}</span>}
+                    {m.overrides > 0 && <span className={`${chipClass("grace")}`}>{fill(plural(m.overrides, t.overrides_one, t.overrides), { n: m.overrides })}</span>}
                   </div>
                 </div>
                 {!m.isYou && (
@@ -92,7 +88,7 @@ export function UsersView({
         <section aria-labelledby="pending-h" className="flex flex-col gap-2">
           <h2 id="pending-h" className="text-base font-bold">{t.pendingTitle}</h2>
           {invites.length === 0 ? (
-            <p className="rounded-[18px] border border-dashed border-(--k-field) px-4 py-6 text-center text-sm text-(--k-muted)">{t.emptyPending}</p>
+            <EmptyState>{t.emptyPending}</EmptyState>
           ) : (
             <ul className="overflow-hidden rounded-[18px] bg-(--k-card) shadow-[0_1px_2px_rgba(15,42,68,0.06)]">
               {invites.map((i, n) => {
@@ -105,8 +101,8 @@ export function UsersView({
                       <span className="text-sm leading-5 text-(--k-muted)">{[i.kind === "kami_id" ? t.viaId : t.viaLink, sub(i.jobTitle, i.department)].filter(Boolean).join(" · ")}</span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`${pill} ${rolePill[i.role] ?? "bg-(--k-line2) text-(--k-text)"}`}>{roleName(i.role)}</span>
-                      <span className={`${pill} ${expired ? "bg-(--k-warn-bg) text-(--k-warn-text)" : "bg-(--k-tint) text-(--k-link)"}`}>
+                      <span className={`${chipClass(roleTone[i.role] ?? "neutral")}`}>{roleName(i.role)}</span>
+                      <span className={`${chipClass(expired ? "warn" : "info")}`}>
                         {i.kind === "kami_id" ? t.waiting : expired ? t.expired : fill(plural(left, t.linkLeft_one, t.linkLeft), { n: left })}
                       </span>
                     </div>
@@ -123,6 +119,6 @@ export function UsersView({
         ]} />
         <p className="text-xs text-(--k-muted)">{t.ownerNote}</p>
       </div>
-    </main>
+    </PageShell>
   );
 }

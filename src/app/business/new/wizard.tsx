@@ -11,8 +11,8 @@ import type { LangId } from "../../login/strings";
 import { createBusiness } from "../actions";
 import { fill } from "@/lib/fill";
 import { TYPE_ICONS, type WizardStrings } from "./wizard-strings";
+import { focus } from "@/components/kit/styles";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 const field = "h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3.5 text-base text-(--k-text)";
 const Check = ({ size = 18 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>

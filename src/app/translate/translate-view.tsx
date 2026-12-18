@@ -9,15 +9,16 @@ import { fill } from "@/lib/fill";
 import { createClient } from "@/lib/supabase/client";
 import type { LanguageOption } from "../login/strings";
 import type { TranslateStrings } from "./translate-strings";
+import { focus } from "@/components/kit/styles";
+import { chipClass } from "@/components/kit/chip";
 
 export type PhraseRow = { key: string; english: string; current: string; sent: boolean };
 export type VoteRow = { id: string; key: string; english: string; current: string; text: string; up: number; down: number; mine: number };
 export type MineRow = { id: string; key: string; english: string; text: string; status: "open" | "published" | "dismissed"; up: number; down: number };
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
 const card = "flex flex-col gap-3 rounded-2xl border border-(--k-line) bg-(--k-card) p-4";
 const btn = `inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-semibold disabled:opacity-60 ${focus}`;
-const chipBase = "inline-flex h-[22px] items-center rounded-full px-2 text-xs font-semibold";
+const chipBase = "inline-flex h-[22px] items-center rounded-full px-2 text-xs font-semibold";   // used only by the "not yet" tag, whose colour (--k-chip) is not a kit tone
 
 export function TranslateView({ t, langs, target, tab, groups, group, phrases, votes, mine }: {
   t: TranslateStrings; langs: LanguageOption[]; target: string; tab: "suggest" | "vote" | "mine";
@@ -55,8 +56,8 @@ export function TranslateView({ t, langs, target, tab, groups, group, phrases, v
   const published = mine.filter((r) => r.status === "published").length;
   const tabs: [typeof tab, string][] = [["suggest", t.tSuggest], ["vote", t.tVote], ["mine", t.tMine]];
   const statusChip = (s: MineRow["status"]) => s === "published"
-    ? <span className={`${chipBase} bg-(--k-ok-bg) text-(--k-ok-text)`}>{t.stOk}</span>
-    : s === "open" ? <span className={`${chipBase} bg-(--k-tint) text-(--k-link)`}>{t.stWait}</span>
+    ? <span className={chipClass("ok", "sm")}>{t.stOk}</span>
+    : s === "open" ? <span className={chipClass("info", "sm")}>{t.stWait}</span>
     : <span className={`${chipBase} bg-(--k-chip) text-(--k-muted)`}>{t.stNo}</span>;
 
   return (
@@ -100,7 +101,7 @@ export function TranslateView({ t, langs, target, tab, groups, group, phrases, v
                   <li key={p.key} className={card}>
                     <div className="flex flex-col gap-0.5"><span className="text-xs font-semibold text-(--k-muted)">{t.english}</span><span className="text-[15px]">{p.english}</span></div>
                     <div className="flex flex-col gap-0.5"><span className="text-xs font-semibold text-(--k-muted)">{t.now}</span><span className="text-[15px] font-semibold">{p.current}</span></div>
-                    {p.sent ? <span className={`${chipBase} w-fit bg-(--k-tint) text-(--k-link)`}>{t.sent}</span>
+                    {p.sent ? <span className={`${chipClass("info", "sm")} w-fit`}>{t.sent}</span>
                       : editing === p.key ? (
                         <div className="flex flex-col gap-2">
                           <label className="text-sm font-semibold" htmlFor={`s-${p.key}`}>{t.yours}</label>

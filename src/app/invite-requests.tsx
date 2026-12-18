@@ -2,11 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ProgressBar, Spinner } from "@/components/ui";
+import { ProgressBar } from "@/components/ui";
+import { Button } from "@/components/kit/button";
 import { acceptInviteLink, acceptKamiIdInvite, declineKamiIdInvite } from "./invite-actions";
-
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
-const btn = `flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold disabled:opacity-60 ${focus}`;
 
 export type RequestLabels = { accept: string; decline: string; failed: string };
 
@@ -32,10 +30,10 @@ export function InviteButtons({ id, token, labels, canDecline = true }: { id?: s
     <div className="flex flex-col gap-2">
       {busy && <ProgressBar />}
       <div className="flex flex-wrap gap-3">
-        <button type="button" disabled={busy} aria-busy={busy && which === "accept"} className={`${btn} flex-1 bg-(--k-btn) text-(--k-btn-text)`}
-          onClick={() => go("accept", () => (token ? acceptInviteLink(token) : acceptKamiIdInvite(id!)))}>{busy && which === "accept" && <Spinner />}{labels.accept}</button>
+        <Button disabled={busy} busy={busy && which === "accept"} className="flex-1"
+          onClick={() => go("accept", () => (token ? acceptInviteLink(token) : acceptKamiIdInvite(id!)))}>{labels.accept}</Button>
         {canDecline && id && (
-          <button type="button" disabled={busy} aria-busy={busy && which === "decline"} className={`${btn} border border-(--k-line) text-(--k-text)`} onClick={() => go("decline", () => declineKamiIdInvite(id))}>{busy && which === "decline" && <Spinner />}{labels.decline}</button>
+          <Button tone="secondary" disabled={busy} busy={busy && which === "decline"} onClick={() => go("decline", () => declineKamiIdInvite(id))}>{labels.decline}</Button>
         )}
       </div>
       {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}

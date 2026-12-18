@@ -1,18 +1,17 @@
-import Image from "next/image";
 import { APPS, canOpen } from "@/lib/apps";
 import { loadBusiness } from "./context";
 import { LauncherView } from "./launcher-view";
+import { PageShell } from "@/components/kit/page-shell";
 
-// The app switcher: a full page with no top bar. The only things to do here are pick an app,
-// choose another business, or sign out.
+// The app switcher: the shared top bar (logo, business switcher, account menu), then the apps to pick from.
 export default async function BusinessHome({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const c = await loadBusiness(id);
 
   return (
-    <main data-theme={c.theme} lang={c.lang} className="relative flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
-      <div className="mx-auto w-full max-w-[920px] flex-1 px-4 pb-6 pt-7 md:px-10 md:pb-12 md:pt-14">
-        <Image src="/icons/icon.svg" alt="KAMI" width={40} height={40} priority className="mb-5 md:mb-7" />
+    <PageShell theme={c.theme} lang={c.lang} className="relative">
+      {c.header}
+      <div className="mx-auto w-full max-w-[920px] flex-1 px-4 pb-6 pt-6 md:px-10 md:pb-12 md:pt-10">
         <LauncherView
           lang={c.lang}
           t={c.t}
@@ -22,6 +21,6 @@ export default async function BusinessHome({ params }: { params: Promise<{ id: s
           }}
         />
       </div>
-    </main>
+    </PageShell>
   );
 }

@@ -3,16 +3,17 @@
 import { useState, useTransition } from "react";
 import { useLocalizeError } from "@/lib/errors-context";
 import { useRouter } from "next/navigation";
-import { PendingLink } from "@/components/pending-link";
 import { Select } from "@/components/select";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import type { LangId } from "../login/strings";
 import { saveProfile } from "./actions";
 import { fill } from "@/lib/fill";
 import type { ProfileStrings } from "./profile-strings";
+import { focus } from "@/components/kit/styles";
+import { Input } from "@/components/kit/field";
+import { Switch } from "@/components/kit/switch";
+import { BackLink } from "@/components/kit/back-link";
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]";
-const field = `h-12 w-full rounded-xl border border-(--k-field) bg-(--k-card) px-3 text-base text-(--k-text) ${focus}`;
 
 export type ProfileData = {
   name: string; gender: string; dob: string; dobVisible: boolean;
@@ -69,10 +70,7 @@ export function ProfileView({ lang, t, data }: { lang: LangId; t: ProfileStrings
     <div className="kami-enter flex flex-col gap-5">
       {saving && <ProgressBar />}
       <LiveStatus>{saving ? t.saving : msg?.text ?? ""}</LiveStatus>
-      <PendingLink href="/" status={t.opening} icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>}
-        className={`flex min-h-11 w-fit items-center gap-1 rounded-lg text-[15px] font-semibold text-(--k-link) ${focus}`}>
-        <span>{t.back}</span>
-      </PendingLink>
+      <BackLink href="/" label={t.back} status={t.opening} />
       <div className="flex flex-col gap-1">
         <h1 className="text-[26px] font-bold leading-[34px]">{t.title}</h1>
         <p className="text-[15px] text-(--k-muted)">{t.sub}</p>
@@ -81,7 +79,7 @@ export function ProfileView({ lang, t, data }: { lang: LangId; t: ProfileStrings
       <section className={card} aria-labelledby="p-about">
         <h2 id="p-about" className="text-lg font-bold">{t.about}</h2>
         <label className={label}>{t.name}
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t.namePh} autoComplete="name" className={`${field} font-normal`} />
+          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t.namePh} autoComplete="name" />
         </label>
         <div className={label}>{t.gender}
           <Select ariaLabel={t.gender} value={gender} onChange={setGender} options={genderOptions} />
@@ -102,10 +100,7 @@ export function ProfileView({ lang, t, data }: { lang: LangId; t: ProfileStrings
             <span id="dob-vis" className="text-[15px] font-semibold">{t.showDob}</span>
             <span className="text-[13px] text-(--k-muted)">{t.showDobHint}</span>
           </div>
-          <button type="button" role="switch" aria-checked={dobVisible} aria-labelledby="dob-vis" onClick={() => setDobVisible(!dobVisible)}
-            className={`flex h-8 w-[58px] shrink-0 items-center rounded-full p-[3px] ${dobVisible ? "bg-[#00A8FF]" : "bg-(--k-field)"} ${focus}`}>
-            <span className={`h-[26px] w-[26px] rounded-full bg-white shadow-[0_1px_3px_rgba(15,42,68,0.3)] ${dobVisible ? "ml-[26px]" : ""}`} />
-          </button>
+          <Switch checked={dobVisible} onChange={setDobVisible} labelledBy="dob-vis" />
         </div>
       </section>
 
@@ -119,10 +114,10 @@ export function ProfileView({ lang, t, data }: { lang: LangId; t: ProfileStrings
             <div key={i} className="flex flex-col gap-3 rounded-xl border border-(--k-line2) p-3.5">
               <span className="text-sm font-bold text-(--k-muted)">{fill(t.contact, { n: i + 1 })}</span>
               <label className={label}>{t.cName}
-                <input value={x.name} onChange={(e) => setContact(i, { name: e.target.value })} maxLength={80} placeholder={t.cNamePh} autoComplete="off" className={`${field} font-normal`} />
+                <Input value={x.name} onChange={(e) => setContact(i, { name: e.target.value })} maxLength={80} placeholder={t.cNamePh} autoComplete="off" />
               </label>
               <label className={label}>{t.cPhone}
-                <input type="tel" inputMode="tel" value={x.phone} onChange={(e) => setContact(i, { phone: e.target.value })} maxLength={20} placeholder={t.cPhonePh} autoComplete="off" className={`${field} font-normal`} />
+                <Input type="tel" inputMode="tel" value={x.phone} onChange={(e) => setContact(i, { phone: e.target.value })} maxLength={20} placeholder={t.cPhonePh} autoComplete="off" />
               </label>
               <div className={label}>{t.cRel}
                 <Select ariaLabel={`${fill(t.contact, { n: i + 1 })} · ${t.cRel}`} value={x.rel} onChange={(v) => setContact(i, { rel: v })} options={relOptions} />

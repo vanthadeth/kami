@@ -8,15 +8,18 @@ import { Select } from "@/components/select";
 import { initials, logoColor } from "../../../home-strings";
 import type { LangId } from "../../../login/strings";
 import { resetMemberPermissions, setMemberPermission, setMemberStatus, updateMember } from "./actions";
-import { Sheet, btn, field, focus, type PosOpt, type RoleOption } from "./invite-ui";
+import { type PosOpt, type RoleOption } from "./invite-ui";
 import { ACTIONS, ADMIN, NONE, RANK, WORK, type Row } from "./roles-panel";
 import { fill, plural } from "@/lib/fill";
 import type { UsersStrings } from "./users-strings";
 import type { MemberRow } from "./users-view";
+import { focus } from "@/components/kit/styles";
+import { buttonClass } from "@/components/kit/button";
+import { chipClass, type ChipTone } from "@/components/kit/chip";
+import { Input } from "@/components/kit/field";
+import { Sheet } from "@/components/kit/sheet";
 
-const statusPill: Record<string, string> = {
-  active: "bg-(--k-ok-bg) text-(--k-ok-text)", suspended: "bg-(--k-warn-bg) text-(--k-warn-text)", discharged: "bg-(--k-ro-bg) text-(--k-ro-text)",
-};
+const statusTone: Record<string, ChipTone> = { active: "ok", suspended: "warn", discharged: "readonly" };
 const quiet = `flex h-11 items-center justify-center gap-2 rounded-xl border border-(--k-line) bg-(--k-card) px-4 text-sm font-semibold text-(--k-text) disabled:opacity-60 ${focus}`;
 
 export function ManageButton({ lang, t, businessId, member, roles, departments, positions, basePerms }: {
@@ -116,7 +119,7 @@ function ManageDialog({ lang, t, businessId, member, roles, departments, positio
           <span className="flex-1 text-[15px] font-semibold">{t.appNames[app]}</span>
           {isOv && !locked && (
             <>
-              <span className="inline-flex h-[22px] items-center rounded-full bg-(--k-grace-bg) px-2 text-xs font-semibold text-(--k-grace-text)">{t.override}</span>
+              <span className={chipClass("grace", "sm")}>{t.override}</span>
               <button type="button" disabled={pending} onClick={() => useRoleDefault(app)} aria-label={`${t.useRole}: ${t.appNames[app]}`}
                 className={`h-9 rounded-lg px-1.5 text-[13px] font-semibold text-(--k-link) ${focus}`}>{t.useRole}</button>
             </>
@@ -150,7 +153,7 @@ function ManageDialog({ lang, t, businessId, member, roles, departments, positio
           <span className="break-words text-base font-semibold leading-6">{member.name || "—"}</span>
           {sub && <span className="text-sm leading-5 text-(--k-muted)">{sub}</span>}
         </span>
-        <span className={`inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-xs font-semibold ${statusPill[member.status] ?? ""}`}>{t.status[member.status] ?? member.status}</span>
+        <span className={`${chipClass(statusTone[member.status] ?? "neutral")} shrink-0`}>{t.status[member.status] ?? member.status}</span>
       </div>
 
       {confirm ? (
@@ -159,7 +162,7 @@ function ManageDialog({ lang, t, businessId, member, roles, departments, positio
           <p className="text-sm leading-5">{confirm === "suspend" ? t.suspendSub : t.dischargeSub}</p>
           {confirm === "suspend" && (
             <label className="flex flex-col gap-1.5 text-sm font-semibold">{t.reasonLbl}
-              <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder={t.reasonPh} autoComplete="off" className={`${field} font-normal`} />
+              <Input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder={t.reasonPh} autoComplete="off" />
             </label>
           )}
           {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
@@ -198,7 +201,7 @@ function ManageDialog({ lang, t, businessId, member, roles, departments, positio
                   {t.roleDesc[role] && <span className="text-[13px] font-normal leading-[18px] text-(--k-muted)">{t.roleDesc[role]}</span>}
                 </label>
                 <p className="text-[13px] leading-[18px] text-(--k-muted)">{t.saveHint}</p>
-                <button type="submit" disabled={pending} aria-busy={pending && which === "save"} className={`${btn} bg-(--k-btn) text-(--k-btn-text)`}>
+                <button type="submit" disabled={pending} aria-busy={pending && which === "save"} className={`${buttonClass("primary")}`}>
                   {pending && which === "save" && <Spinner />}{t.save}
                 </button>
               </form>
@@ -206,7 +209,7 @@ function ManageDialog({ lang, t, businessId, member, roles, departments, positio
               <section aria-labelledby="st-h" className="flex flex-col gap-2.5 border-t border-(--k-line2) pt-4">
                 <span className="flex items-center gap-2">
                   <h3 id="st-h" className="flex-1 text-base font-bold">{t.fStatus}</h3>
-                  <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold ${statusPill[member.status] ?? ""}`}>{t.status[member.status] ?? member.status}</span>
+                  <span className={chipClass(statusTone[member.status] ?? "neutral")}>{t.status[member.status] ?? member.status}</span>
                 </span>
                 <p className="text-sm leading-5 text-(--k-muted)">{t.stDesc[member.status]}{member.reason && member.status !== "active" ? ` ${fill(t.reasonIs, { r: member.reason })}` : ""}</p>
                 <div className="flex flex-wrap gap-2">
