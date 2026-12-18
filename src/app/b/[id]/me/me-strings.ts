@@ -1,39 +1,21 @@
 // Text for the Me app (each person's own page). English is the master text; other languages come from the database (group "me").
 export const ME_EN = {
-  title: "Me", allApps: "All apps", opening: "Opening, please wait.", soon: "Coming soon", menu: "Me sections",
-  home: "Home", attendance: "Attendance", attendanceShort: "Time", leave: "Leave", jd: "My JD", jdLong: "My job description",
-  kpis: "My KPIs", kpisShort: "KPIs", letters: "Letters", payslips: "Payslips", payslipsShort: "Pay",
-  hello: "Hello, {name}", noPosition: "No position yet",
-  today: "Today", checkSoon: "Check in and check out will be here soon.",
-  attendanceDesc: "Check in and out, and see your attendance history.",
-  leaveDesc: "Request leave, see your balance and your past requests.",
-  jdDesc: "Read the duties and requirements of your position.",
-  kpisDesc: "See your KPI targets, results and history.",
-  lettersDesc: "Warning letters, appreciation letters and rewards from the business.",
-  payslipsDesc: "See your payslips by month.",
-  notBuilt: "This part is not built yet.",
-  sample: "Sample data. Nothing here is saved yet.",
-  dateToday: "Today",
-  notIn: "You have not checked in yet.", workStarts: "Work starts at {time}",
-  checkIn: "Check in", checkOut: "Check out", doneDay: "Done for today. See you tomorrow.",
-  inAt: "Checked in at {time}", outAt: "Checked out at {time}", worked: "Worked {hours}",
-  late: "Late {m} min", onTime: "On time", location: "Location: Main office",
-  checkedInToast: "Checked in at {time}. Have a good day.", checkedOutToast: "Checked out at {time}.",
-  month: "December 2026", workHours: "Work hours {from} to {to}",
-  statPresent: "Days at work", statLate: "Late", statLeave: "On leave", statFix: "Need a fix",
-  colDay: "Day", colIn: "In", colOut: "Out", colHours: "Hours", colNotes: "Notes",
-  tagToday: "Today", tagLeave: "Annual leave", tagMissed: "No check-out", tagFixWait: "Fix waiting",
-  fix: "Fix", fixIntro: "You did not check out. Tell your manager when you left.",
-  fixTime: "Check-out time", fixReason: "Reason", fixPlaceholder: "e.g. Phone battery died",
-  fixSend: "Send to manager", fixSent: "Sent to your manager for approval.", cancel: "Cancel",
-  waiting: "Needs your attention", leaveLeftLabel: "Annual leave left", daysThisYear: "days this year",
-  kpiLabel: "KPI score", kpiSub: "December so far", lastPay: "Last payslip", lastPaySub: "November, net pay",
-  myJob: "My job", readJd: "Read my JD", lettersNew: "{n} new", allRead: "All read",
+  title: "Me", menuLabel: "Me sections", opening: "Opening, please wait.",
+  home: "Home", role: "Role", leave: "Leave", menu: "Menu", clockPage: "Clock in or out",
+  noPosition: "No position yet", sample: "Sample data. Nothing here is saved yet.",
+  perfT: "Your performance", perfOf: "out of 100 this month", perfDelta: "{n} up from November", perfTarget: "Target {n}", seeAll: "See all",
+  perfAlt: "KPI score, July to December: {values}",
+  leaveT: "Leave balance", leaveBtn: "Request leave", annual: "Annual leave", sick: "Sick leave", leaveOf: "days left of {n}",
+  leaveNote: "You have time to rest. Your request for 22 to 24 Dec is waiting for your manager.",
+  rewT: "Your rewards", newTag: "New",
+  r1: "Employee of the month", r1s: "November · Sales team",
+  r2: "Appreciation letter", r2s: "From Chan Vicheka · tap to read",
+  r3: "Always on time", r3s: "3 months in a row. Well done!",
+  m0: "Jul", m1: "Aug", m2: "Sep", m3: "Oct", m4: "Nov", m5: "Dec",
+  soonT: "This page is coming soon", soonS: "It is not built yet. Home is ready to look at.", backHome: "Back to Home",
 };
 
 export type MeStrings = typeof ME_EN;
 
 // Words this page shares with other pages, translated once in the Common group.
-export const ME_SHARED: Record<string, string> = {
-  opening: "common.opening", allApps: "common.allApps", soon: "common.comingSoon",
-};
+export const ME_SHARED: Record<string, string> = { opening: "common.opening" };
