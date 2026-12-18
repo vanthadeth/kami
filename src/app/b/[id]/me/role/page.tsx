@@ -16,7 +16,7 @@ export default async function MeRolePage({ params }: { params: Promise<{ id: str
     <main data-theme={c.theme} lang={c.lang} className="flex min-h-dvh flex-col bg-(--k-bg) text-(--k-text)">
       {c.header}
       <MeShell t={t} businessId={id}>
-        <RoleView t={t} position={me?.position || t.noPosition} department={me?.department || t.dept} />
+        <RoleView t={t} position={me?.position || t.noPosition} department={me?.department || t.dept} businessId={id} />
       </MeShell>
     </main>
   );

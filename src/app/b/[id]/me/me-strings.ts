@@ -21,6 +21,9 @@ export const ME_EN = {
   kpiT: "Latest KPI score", kpiScore: "November, scored on 5 Dec", dutiesT: "What you do",
   k1: "Monthly sales", k1n: "Almost there, $600 to go", k2: "New customers", k2n: "Target reached. Great job!", k3: "Follow-ups done", k3n: "Above target", k4: "On time", k4n: "Perfect so far",
   d1: "Greet customers and help them choose products.", d2: "Record every sale correctly in the system.", d3: "Follow up with regular customers each week.", d4: "Keep the shelves tidy and tell the team when stock is low.", d5: "Share customer feedback with your manager.",
+  kHistT: "KPI history", kHistSub: "Scored on the 5th of every month", kBack: "My job", kChart: "Your score this year", kAlt: "KPI score, January to November: {values}",
+  kLast: "Last year (2025)", kLow: "Lowest", kBest: "Best", kAvg: "Average", kMonths: "Month by month", kInProg: "In progress · scored on 5 Jan",
+  kExc: "Excellent", kGreat: "Great", kGood: "Good progress", kScored: "scored on 5 {month}", kHist: "KPI history",
   soonT: "This page is coming soon", soonS: "It is not built yet. Home is ready to look at.", backHome: "Back to Home",
 };
 
