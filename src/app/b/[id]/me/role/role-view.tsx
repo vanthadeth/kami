@@ -1,7 +1,8 @@
+import { PendingLink } from "@/components/pending-link";
 import type { MeStrings } from "../me-strings";
 
 // Role page body: a server component with no state.
-export function RoleView({ t, position, department }: { t: MeStrings; position: string; department: string }) {
+export function RoleView({ t, position, department, businessId }: { t: MeStrings; position: string; department: string; businessId: string }) {
   const facts: [string, string][] = [[t.fReports, "Chan Vicheka"], [t.fJoined, t.vJoined], [t.fShift, "08:00 to 17:00"], [t.fType, t.vType]];
   const kpis = [
     { name: t.k1, val: "$8.4k", of: "/ $9k", pct: 93, color: "#00A8FF", note: t.k1n },
@@ -28,7 +29,7 @@ export function RoleView({ t, position, department }: { t: MeStrings; position: 
 
       <div className="grid gap-4 md:grid-cols-2 md:items-start">
         <section aria-labelledby="kp" className={`${card} flex flex-col gap-4`}>
-          <h2 id="kp" className="text-[17px] font-bold">{t.kpiT}</h2>
+          <div className="flex items-center gap-2.5"><h2 id="kp" className="flex-1 text-[17px] font-bold">{t.kpiT}</h2><PendingLink href={`/b/${businessId}/me/role/kpi`} status={t.opening} className="flex min-h-11 items-center text-sm font-semibold text-(--k-link)">{t.kHist}</PendingLink></div>
           <div className="flex items-end gap-2.5"><span className="text-[40px] font-bold leading-none tracking-[-1px]">86</span><span className="pb-1 text-[15px] text-(--k-muted)">{t.kpiScore}</span></div>
           {kpis.map((k) => (
             <div key={k.name} className="flex flex-col gap-2">
