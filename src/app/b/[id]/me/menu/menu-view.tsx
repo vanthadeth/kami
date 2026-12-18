@@ -52,7 +52,7 @@ export function MenuView({ t, fullName, job, businessId }: { t: MeStrings; fullN
   const me = `/b/${businessId}/me`;
   const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
   const records: Row[] = [
-    { icon: "M7 3v3 M17 3v3 M4 8h16v13H4z M8 14l3 3 5-6", title: t.mAtt, sub: t.mAttS, href: null, tone: "blue" },
+    { icon: "M7 3v3 M17 3v3 M4 8h16v13H4z M8 14l3 3 5-6", title: t.mAtt, sub: t.mAttS, href: `${me}/menu/attendance`, tone: "blue" },
     { icon: "M3 7h18v12H3z M3 11h18 M7 15h3", title: t.mPay, sub: t.mPayS, href: null, tone: "green" },
     { icon: "M4 6h16v12H4z M4 7l8 6 8-6", title: t.mLet, sub: t.mLetS, href: null, tone: "green" },
     { icon: "M5 20V11 M11 20V5 M17 20v-7 M3 20h18", title: t.mKpi, sub: t.mKpiS, href: `${me}/role/kpi`, tone: "blue" },

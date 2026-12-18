@@ -35,6 +35,8 @@ export const ME_EN = {
   lvTl: "Timeline", lvTlSent: "Request sent", lvTlSeen: "Seen by Chan Vicheka", lvTlAppr: "Approved by Chan Vicheka", lvTlWait: "Waiting for Chan Vicheka", lvTlWaitSub: "We will tell you when they answer", lvTlDec: "Decision", lvTlVoid: "You voided this request", lvNow: "Just now",
   lvEditBtn: "Edit", lvVoidBtn: "Void", lvVoidQ: "Void this request? Chan Vicheka will not see it any more.", lvKeep: "Keep it", lvVoidYes: "Yes, void", lvBack: "Leave", lvTo2: "to",
   wd0: "Mon", wd1: "Tue", wd2: "Wed", wd3: "Thu", wd4: "Fri", wd5: "Sat", wd6: "Sun", dm: "Dec",
+  atT: "Attendance history", atPrev: "Previous month", atNext: "Next month", atOnTime: "On time", atLeave: "Leave", atAbsent: "Absent",
+  atPresent: "Present", atFullDay: "Full day", atMin: "Minutes late", atLateN: "Late {n} min", atIn: "In", atOut: "Out", atBack: "Menu",
   mnT: "Menu", mnRec: "My records", mnAcc: "More", soonTag: "Soon",
   mAtt: "Attendance history", mAttS: "On time 10 of 13 days this month", mPay: "Payslips", mPayS: "Your November payslip is ready",
   mLet: "Letters", mLetS: "Appreciation and other letters", mKpi: "KPI history", mKpiS: "Latest score 86", mJob: "Job description",
