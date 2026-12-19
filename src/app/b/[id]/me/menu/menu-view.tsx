@@ -65,10 +65,11 @@ export function MenuView({ t, fullName, job, businessId }: { t: MeStrings; fullN
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-4">
       <h1 className="text-2xl font-bold">{t.mnT}</h1>
-      <div className="flex items-center gap-3.5 rounded-[20px] border border-(--k-line2) bg-(--k-card) p-4">
+      <PendingLink href={`${me}/profile`} status={t.opening} className={`flex items-center gap-3.5 rounded-[20px] border border-(--k-line2) bg-(--k-card) p-4 ${focus}`}>
         <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#22C55E] text-lg font-bold text-[#0F2A44]">{initials}</span>
         <div className="flex min-w-0 flex-1 flex-col"><span className="truncate text-lg font-bold">{fullName}</span><span className="truncate text-sm text-(--k-muted)">{job}</span></div>
-      </div>
+        {chev}
+      </PendingLink>
       <List id="rc" title={t.mnRec} rows={records} t={t} />
       <List id="ac" title={t.mnAcc} rows={more} t={t} last={
         <div className="border-t border-(--k-line2) px-4 py-3">
