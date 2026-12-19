@@ -24,13 +24,13 @@ export function HomeView({ t, firstName, fullName, job, businessId }: { t: MeStr
 
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-4 md:max-w-[960px]">
-      <section aria-label={fullName || firstName} className="flex items-center gap-4 rounded-3xl bg-gradient-to-br from-[#0F2A44] to-[#1B6FA8] px-5 py-6 text-white shadow-[0_8px_24px_rgba(15,42,68,0.25)]">
+      <PendingLink href={`/b/${businessId}/me/profile`} status={t.opening} className="flex items-center gap-4 rounded-3xl bg-gradient-to-br from-[#0F2A44] to-[#1B6FA8] px-5 py-6 text-white shadow-[0_8px_24px_rgba(15,42,68,0.25)]">
         <span aria-hidden="true" className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-white/90 bg-[#22C55E] text-[28px] font-bold text-[#0F2A44]">{initials}</span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <h1 className="truncate text-2xl font-bold leading-tight">{fullName || firstName}</h1>
           <span className="text-[15px] opacity-90">{job}</span>
         </span>
-      </section>
+      </PendingLink>
 
       <div className="grid gap-4 md:grid-cols-2">
         <section aria-labelledby="perf" className={`${card} flex flex-col gap-3 p-4`}>
