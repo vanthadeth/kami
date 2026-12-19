@@ -2,7 +2,7 @@
 export const ME_EN = {
   title: "Me", menuLabel: "Me sections", opening: "Opening, please wait.",
   home: "Home", role: "Role", leave: "Leave", menu: "Menu", clockPage: "Clock in or out",
-  noPosition: "No position yet", sample: "Sample data. Nothing here is saved yet.",
+  noPosition: "No position yet", sampleChip: "Sample", sample: "Sample data. Nothing here is saved yet.",
   perfT: "Your performance", perfOf: "out of 100 this month", perfDelta: "{n} up from November", perfTarget: "Target {n}", seeAll: "See all",
   perfAlt: "KPI score, July to December: {values}",
   leaveT: "Leave balance", leaveBtn: "Request leave", annual: "Annual leave", sick: "Sick leave", leaveOf: "days left of {n}",

@@ -2,19 +2,22 @@ import { PendingLink } from "@/components/pending-link";
 import { fill } from "@/lib/fill";
 import type { MeStrings } from "./me-strings";
 
-// Home: who you are, how you are doing, your leave and your rewards. Sample numbers until the database is connected.
+// Home: who you are, how you are doing, your leave and your rewards. Your leave balance is real; performance and rewards are still sample numbers.
 const VALUES = [74, 78, 77, 82, 82, 86];
 const TARGET = 80;
 const W = 318, H = 112, colW = W / 6;
 const yOf = (v: number) => 8 + ((90 - v) / 20) * 84;
 
-export function HomeView({ t, firstName, fullName, job, businessId }: { t: MeStrings; firstName: string; fullName: string; job: string; businessId: string }) {
+type LeaveBal = { annual: { left: number; of: number }; sick: { left: number; of: number }; waiting: number };
+const chip = "inline-flex min-h-6 items-center rounded-full bg-(--k-hover) px-2.5 text-xs font-semibold text-(--k-muted)";
+
+export function HomeView({ t, firstName, fullName, job, businessId, leave }: { t: MeStrings; firstName: string; fullName: string; job: string; businessId: string; leave: LeaveBal }) {
   const pts = VALUES.map((v, i) => [Math.round((i + 0.5) * colW * 10) / 10, Math.round(yOf(v) * 10) / 10] as const);
   const line = pts.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join(" ");
   const area = `${line} L${pts[5][0]} 110 L${pts[0][0]} 110 Z`;
   const months = [t.m0, t.m1, t.m2, t.m3, t.m4, t.m5];
   const initials = (fullName || firstName).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
-  const leaves = [{ name: t.annual, left: 12, of: 18, color: "#00A8FF" }, { name: t.sick, left: 6, of: 6, color: "#22C55E" }];
+  const leaves = [{ name: t.annual, ...leave.annual, color: "#00A8FF" }, { name: t.sick, ...leave.sick, color: "#22C55E" }];
   const rewards = [
     { title: t.r1, sub: t.r1s, icon: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", cls: "bg-(--k-warn-bg) text-(--k-warn-text)", isNew: true },
     { title: t.r2, sub: t.r2s, icon: "M4 6h16v12H4z M4 7l8 6 8-6", cls: "bg-(--k-ok-bg) text-(--k-ok-text)", isNew: true },
@@ -34,7 +37,7 @@ export function HomeView({ t, firstName, fullName, job, businessId }: { t: MeStr
 
       <div className="grid gap-4 md:grid-cols-2">
         <section aria-labelledby="perf" className={`${card} flex flex-col gap-3 p-4`}>
-          <div className="flex items-center gap-2.5"><h2 id="perf" className="flex-1 text-[17px] font-bold">{t.perfT}</h2><PendingLink href={`/b/${businessId}/me/role/kpi`} status={t.opening} className="flex min-h-11 items-center text-sm font-semibold text-(--k-link)">{t.seeAll}</PendingLink></div>
+          <div className="flex items-center gap-2.5"><h2 id="perf" className="flex-1 text-[17px] font-bold">{t.perfT}</h2><span className={chip}>{t.sampleChip}</span><PendingLink href={`/b/${businessId}/me/role/kpi`} status={t.opening} className="flex min-h-11 items-center text-sm font-semibold text-(--k-link)">{t.seeAll}</PendingLink></div>
           <div className="flex items-baseline gap-2"><span className="text-5xl font-bold leading-none">{VALUES[5]}</span><span className="text-[15px] text-(--k-muted)">{t.perfOf}</span></div>
           <span className="inline-flex w-fit min-h-6 items-center rounded-full bg-(--k-ok-bg) px-2.5 text-xs font-bold text-(--k-ok-text)">{fill(t.perfDelta, { n: VALUES[5] - VALUES[4] })}</span>
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={fill(t.perfAlt, { values: VALUES.join(", ") })} className="h-auto w-full">
@@ -53,15 +56,15 @@ export function HomeView({ t, firstName, fullName, job, businessId }: { t: MeStr
             {leaves.map((l) => (
               <div key={l.name} className="flex flex-col gap-1.5">
                 <div className="flex items-baseline justify-between gap-2"><span className="text-[15px] font-semibold">{l.name}</span><span className="text-sm text-(--k-muted)"><b className="text-base text-(--k-text)">{l.left}</b> {fill(t.leaveOf, { n: l.of })}</span></div>
-                <div className="h-2 overflow-hidden rounded-full bg-(--k-line2)"><div style={{ width: `${(l.left / l.of) * 100}%`, background: l.color }} className="h-full rounded-full" /></div>
+                <div className="h-2 overflow-hidden rounded-full bg-(--k-line2)"><div style={{ width: `${l.of > 0 ? Math.max(0, Math.min(100, (l.left / l.of) * 100)) : 0}%`, background: l.color }} className="h-full rounded-full" /></div>
               </div>
             ))}
-            <span className="text-[13px] leading-[18px] text-(--k-muted)">{t.leaveNote}</span>
+            {leave.waiting > 0 && <span className="text-[13px] leading-[18px] text-(--k-muted)">{fill(t.lvNote, { n: leave.waiting })}</span>}
             <PendingLink href={`/b/${businessId}/me/leave`} status={t.opening} className="flex min-h-12 items-center justify-center rounded-[14px] bg-[#22C55E] text-[17px] font-bold text-[#0F2A44]">{t.leaveBtn}</PendingLink>
           </section>
 
           <section aria-labelledby="rw" className={`${card} overflow-hidden`}>
-            <div className="flex items-center gap-2.5 px-4 pb-2 pt-4"><h2 id="rw" className="flex-1 text-[17px] font-bold">{t.rewT}</h2><PendingLink href={`/b/${businessId}/me/rewards`} status={t.opening} className="flex min-h-11 items-center text-sm font-semibold text-(--k-link)">{t.seeAll}</PendingLink></div>
+            <div className="flex items-center gap-2.5 px-4 pb-2 pt-4"><h2 id="rw" className="flex-1 text-[17px] font-bold">{t.rewT}</h2><span className={chip}>{t.sampleChip}</span><PendingLink href={`/b/${businessId}/me/rewards`} status={t.opening} className="flex min-h-11 items-center text-sm font-semibold text-(--k-link)">{t.seeAll}</PendingLink></div>
             {rewards.map((r) => (
               <PendingLink key={r.title} href={`/b/${businessId}/me/rewards`} status={t.opening} className="flex min-h-[60px] items-center gap-3 border-t border-(--k-line2) px-4 py-3">
                 <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${r.cls}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={r.icon} /></svg></span>
@@ -72,7 +75,6 @@ export function HomeView({ t, firstName, fullName, job, businessId }: { t: MeStr
           </section>
         </div>
       </div>
-      <p className="text-center text-xs text-(--k-muted)">{t.sample}</p>
     </div>
   );
 }
