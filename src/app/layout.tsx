@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "KAMI",
   description: "Manage your business in one place.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icons/icon.svg", apple: "/icons/icon.svg" },
+  icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "KAMI" },
 };
 
