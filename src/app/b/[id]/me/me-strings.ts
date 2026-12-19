@@ -38,7 +38,7 @@ export const ME_EN = {
   wd0: "Mon", wd1: "Tue", wd2: "Wed", wd3: "Thu", wd4: "Fri", wd5: "Sat", wd6: "Sun", dm: "Dec",
   atT: "Attendance history", atPrev: "Previous month", atNext: "Next month", atOnTime: "On time", atLeave: "Leave", atAbsent: "Absent",
   atPresent: "Present", atFullDay: "Full day", atMin: "Minutes late", atLateN: "Late {n} min", atIn: "In", atOut: "Out", atBack: "Menu",
-  psT: "Payslips", psLatest: "Latest payslip", psNet: "Net pay", psPaid: "Paid", psPaidOn: "Paid on {date}", psHide: "Hide amounts", psShow: "Show amounts",
+  psT: "Payslips", psLatest: "Latest payslip", psNet: "Net pay", psPaid: "Paid", psNone: "No payslips yet.", psNoDate: "Payment date not set", psPaidOn: "Paid on {date}", psHide: "Hide amounts", psShow: "Show amounts",
   psDet: "Payslip details", psEarn: "Earnings", psDed: "Deductions", psBasic: "Fixed salary", psAch: "Achievement salary", psAllow: "Allowance", psComm: "Commission", psBonus: "Bonus",
   psNssf: "Social security", psTax: "Salary tax", psGross: "Gross pay", psDedTot: "Total deductions", psTransfer: "Bank transfer", psDl: "Download PDF",
   psNote: "Amounts are in US dollars.", psIssued: "Issued by {name}", psBack: "Menu",
