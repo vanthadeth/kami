@@ -16,5 +16,9 @@ async function run(businessId: string, fn: "clock_in" | "clock_out"): Promise<Cl
   revalidatePath(`/b/${businessId}/me/clock`);
   return { row: dayRow(data, (b?.time_zone as string | undefined) ?? "Asia/Phnom_Penh") };
 }
-export const clockIn = (businessId: string) => run(businessId, "clock_in");
-export const clockOut = (businessId: string) => run(businessId, "clock_out");
+export async function clockIn(businessId: string): Promise<ClockResult> {
+  return run(businessId, "clock_in");
+}
+export async function clockOut(businessId: string): Promise<ClockResult> {
+  return run(businessId, "clock_out");
+}
