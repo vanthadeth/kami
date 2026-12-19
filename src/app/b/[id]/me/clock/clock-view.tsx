@@ -5,29 +5,24 @@ import { Spinner } from "@/components/ui";
 import { focus } from "@/components/kit/styles";
 import { fill } from "@/lib/fill";
 import type { MeStrings } from "../me-strings";
+import { clockIn, clockOut } from "./actions";
+import type { DayRow } from "./attendance-format";
 
-// Clock in and out. The buttons only change what you see for now: nothing is saved until the database is connected.
+// Clock in and out. Your clock-ins are saved in the database; leave and absence tags come with the Leave chunk.
 type Day = "out" | "in" | "done";
-const SHIFT = { from: "08:00", to: "17:00" };
-
-// Sample days before today: [days ago, in, out, tag]
-const PAST: [number, string, string, string][] = [
-  [1, "07:55", "17:04", ""], [2, "08:12", "17:10", "Late"], [3, "07:56", "12:03", "AL12"],
-  [6, "", "", "SL"], [7, "", "", "A"], [8, "", "", "UL"], [9, "", "", "AL"],
-];
 
 const hm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-const TAG_STYLE: Record<string, string> = {
-  Late: "bg-(--k-warn-bg) text-(--k-warn-text)", A: "bg-(--k-hover) text-(--k-danger)",
-  AL: "bg-(--k-tint) text-(--k-link)", AL12: "bg-(--k-tint) text-(--k-link)", SL: "bg-(--k-ok-bg) text-(--k-ok-text)", UL: "bg-(--k-ro-bg) text-(--k-ro-text)",
-};
 
-export function ClockView({ t, lang }: { t: MeStrings; lang: string }) {
+export function ClockView({ t, lang, businessId, shift, today, days }: { t: MeStrings; lang: string; businessId: string; shift: { from: string; to: string }; today: string; days: DayRow[] }) {
+  const first = days.find((d) => d.date === today);
+  const past = days.filter((d) => d.date !== today);
   const [now, setNow] = useState<Date | null>(null);
-  const [day, setDay] = useState<Day>("out");
-  const [inAt, setInAt] = useState("");
-  const [outAt, setOutAt] = useState("");
+  const [day, setDay] = useState<Day>(first ? (first.outAt ? "done" : "in") : "out");
+  const [inAt, setInAt] = useState(first?.inAt ?? "");
+  const [outAt, setOutAt] = useState(first?.outAt ?? "");
+  const [todayLate, setTodayLate] = useState(first?.late ?? 0);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -36,14 +31,13 @@ export function ClockView({ t, lang }: { t: MeStrings; lang: string }) {
     return () => { clearInterval(id); if (timer.current) clearTimeout(timer.current); };
   }, []);
 
-  function press() {
+  async function press() {
     if (busy || day === "done" || !now) return;
-    setBusy(true);
-    timer.current = setTimeout(() => {
-      const at = hm(new Date());
-      if (day === "out") { setInAt(at); setDay("in"); } else { setOutAt(at); setDay("done"); }
-      setBusy(false);
-    }, 1000);
+    setBusy(true); setFailed(false);
+    const res = await (day === "out" ? clockIn(businessId) : clockOut(businessId));
+    if ("error" in res) setFailed(true);
+    else { setInAt(res.row.inAt); setOutAt(res.row.outAt); setTodayLate(res.row.late); setDay(res.row.outAt ? "done" : "in"); }
+    setBusy(false);
   }
 
   const loc = lang === "km" ? "km-KH" : "en-GB";
@@ -53,15 +47,15 @@ export function ClockView({ t, lang }: { t: MeStrings; lang: string }) {
   const dot = day === "in" ? "#22C55E" : day === "done" ? "#8E8E93" : "#F59E0B";
   const label = day === "out" ? t.clockIn : day === "in" ? t.clockOut : t.cDone;
   const btn = day === "out" ? "bg-[#15803D] text-white" : day === "in" ? "bg-[#0F2A44] text-white" : "cursor-default bg-white/20 text-white/70";
-  const tagText: Record<string, string> = { Late: t.tagLate, A: t.tagA, AL: t.tagAL, AL12: t.tagAL12, SL: t.tagSL, UL: t.tagUL };
-  const tagCode: Record<string, string> = { Late: t.tagLate, A: "A", AL: "AL", AL12: "AL 1/2", SL: "SL", UL: "UL" };
 
+  const yesterday = new Date(`${today}T00:00:00Z`); yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+  const yKey = yesterday.toISOString().slice(0, 10);
   const week = [
-    { day: t.todayWord, times: day === "out" ? "—" : fill(t.times, { a: inAt, b: outAt || "--:--" }), note: day === "in" ? t.working : "", tag: "" },
-    ...PAST.map(([ago, a, b, tag]) => {
-      const d = new Date(now ?? 0); d.setDate(d.getDate() - ago);
-      return { day: ago === 1 ? t.yesterdayWord : now ? d.toLocaleDateString(loc, { day: "numeric", month: "short" }) : "", times: a ? fill(t.times, { a, b }) : "—", note: "", tag };
-    }),
+    { day: t.todayWord, times: day === "out" ? "—" : fill(t.times, { a: inAt, b: outAt || "--:--" }), note: day === "in" ? t.working : "", late: day === "out" ? 0 : todayLate },
+    ...past.map((d) => ({
+      day: d.date === yKey ? t.yesterdayWord : new Date(`${d.date}T00:00:00Z`).toLocaleDateString(loc, { day: "numeric", month: "short", timeZone: "UTC" }),
+      times: fill(t.times, { a: d.inAt, b: d.outAt || "--:--" }), note: "", late: d.late,
+    })),
   ];
 
   return (
@@ -71,24 +65,25 @@ export function ClockView({ t, lang }: { t: MeStrings; lang: string }) {
         <span id="ct" className="inline-flex min-h-7 items-center gap-2 rounded-full bg-white/15 px-3 text-[13px] font-semibold"><span aria-hidden="true" style={{ background: dot }} className="h-2 w-2 rounded-full" />{status}</span>
         <span className="text-[17px] font-bold">{dateLine}</span>
         <span className="text-[64px] font-bold leading-[1.05] tracking-[-1.5px] tabular-nums" aria-live="off">{clock}</span>
-        <span className="text-sm text-[#C5D1DD]">{fill(t.shift, SHIFT)}</span>
+        <span className="text-sm text-[#C5D1DD]">{fill(t.shift, shift)}</span>
         <button type="button" onClick={press} disabled={busy || day === "done"} aria-busy={busy}
           className={`mt-2 flex h-[60px] w-full max-w-[360px] items-center justify-center gap-2.5 rounded-2xl border-2 border-white/75 text-[17px] font-bold shadow-[0_6px_18px_rgba(0,0,0,0.3)] ${btn} ${focus}`}>
           {busy && <Spinner />}<span>{label}</span>
         </button>
+        {failed && <span role="alert" className="text-[13px] font-semibold text-[#FCA5A5]">{t.cFail}</span>}
         <span className="text-[13px] text-[#C5D1DD]">{t.locNote}</span>
       </section>
       <section aria-labelledby="wk" className="overflow-hidden rounded-[20px] border border-(--k-line2) bg-(--k-card)">
         <h2 id="wk" className="px-5 pb-2 pt-4 text-[17px] font-bold">{t.cWeek}</h2>
-        {week.map((w, i) => (
+        {days.length === 0 && day === "out" && <p className="border-t border-(--k-line2) px-5 py-4 text-sm text-(--k-muted)">{t.cNone}</p>}
+        {week.filter((w, i) => i > 0 || day !== "out").map((w, i) => (
           <div key={i} className="flex flex-wrap items-center gap-2.5 border-t border-(--k-line2) px-5 py-3">
             <span className="w-24 text-[15px] font-semibold">{w.day}</span>
             <span className="flex-1 text-sm text-(--k-muted)">{w.times}{w.note ? ` · ${w.note}` : ""}</span>
-            {w.tag && <span title={tagText[w.tag]} className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${TAG_STYLE[w.tag]}`}>{tagCode[w.tag]}</span>}
+            {w.late > 0 && <span className="rounded-full bg-(--k-warn-bg) px-2.5 py-0.5 text-xs font-bold text-(--k-warn-text)">{t.tagLate} {w.late}</span>}
           </div>
         ))}
       </section>
-      <p className="text-center text-xs text-(--k-muted)">{t.sample}</p>
     </div>
   );
 }

@@ -15,6 +15,7 @@ export const ME_EN = {
   cTitle: "Clock in / out", cWeek: "This week", clockIn: "Clock in", clockOut: "Clock out", cDone: "Done for today",
   sOut: "Not clocked in", sIn: "Working from {time}", sDone: "Day complete", shift: "Shift {from} to {to}",
   locNote: "Location is not required for this business.", todayWord: "Today", yesterdayWord: "Yesterday", working: "working", times: "{a} to {b}",
+  cFail: "We could not save that. Please try again.", cNone: "No days recorded yet.",
   tagLate: "Late", tagA: "Absent", tagAL: "Annual leave", tagAL12: "Annual leave, half day", tagSL: "Sick leave", tagUL: "Unpaid leave",
   jobT: "My job", dept: "Sales department", purpose: "Help customers find the right products, grow our regular customers and keep every sale friendly and accurate.",
   fReports: "Reports to", fJoined: "Joined", fShift: "Work hours", fType: "Type", vJoined: "3 Mar 2024", vType: "Full time",
