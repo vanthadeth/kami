@@ -34,7 +34,7 @@ export function HomeView({ t, firstName, fullName, job, businessId }: { t: MeStr
 
       <div className="grid gap-4 md:grid-cols-2">
         <section aria-labelledby="perf" className={`${card} flex flex-col gap-3 p-4`}>
-          <div className="flex items-center gap-2.5"><h2 id="perf" className="flex-1 text-[17px] font-bold">{t.perfT}</h2><span className="flex min-h-11 items-center text-sm font-semibold text-(--k-link)">{t.seeAll}</span></div>
+          <div className="flex items-center gap-2.5"><h2 id="perf" className="flex-1 text-[17px] font-bold">{t.perfT}</h2><PendingLink href={`/b/${businessId}/me/role/kpi`} status={t.opening} className="flex min-h-11 items-center text-sm font-semibold text-(--k-link)">{t.seeAll}</PendingLink></div>
           <div className="flex items-baseline gap-2"><span className="text-5xl font-bold leading-none">{VALUES[5]}</span><span className="text-[15px] text-(--k-muted)">{t.perfOf}</span></div>
           <span className="inline-flex w-fit min-h-6 items-center rounded-full bg-(--k-ok-bg) px-2.5 text-xs font-bold text-(--k-ok-text)">{fill(t.perfDelta, { n: VALUES[5] - VALUES[4] })}</span>
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={fill(t.perfAlt, { values: VALUES.join(", ") })} className="h-auto w-full">
@@ -61,13 +61,13 @@ export function HomeView({ t, firstName, fullName, job, businessId }: { t: MeStr
           </section>
 
           <section aria-labelledby="rw" className={`${card} overflow-hidden`}>
-            <div className="flex items-center gap-2.5 px-4 pb-2 pt-4"><h2 id="rw" className="flex-1 text-[17px] font-bold">{t.rewT}</h2></div>
+            <div className="flex items-center gap-2.5 px-4 pb-2 pt-4"><h2 id="rw" className="flex-1 text-[17px] font-bold">{t.rewT}</h2><PendingLink href={`/b/${businessId}/me/rewards`} status={t.opening} className="flex min-h-11 items-center text-sm font-semibold text-(--k-link)">{t.seeAll}</PendingLink></div>
             {rewards.map((r) => (
-              <div key={r.title} className="flex min-h-[60px] items-center gap-3 border-t border-(--k-line2) px-4 py-3">
+              <PendingLink key={r.title} href={`/b/${businessId}/me/rewards`} status={t.opening} className="flex min-h-[60px] items-center gap-3 border-t border-(--k-line2) px-4 py-3">
                 <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${r.cls}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={r.icon} /></svg></span>
                 <span className="flex min-w-0 flex-1 flex-col"><span className="text-[15px] font-semibold">{r.title}</span><span className="text-[13px] text-(--k-muted)">{r.sub}</span></span>
                 {r.isNew && <span className="inline-flex min-h-6 items-center rounded-full bg-[#22C55E] px-2.5 text-xs font-bold text-[#0F2A44]">{t.newTag}</span>}
-              </div>
+              </PendingLink>
             ))}
           </section>
         </div>

@@ -54,7 +54,7 @@ export function MenuView({ t, fullName, job, businessId }: { t: MeStrings; fullN
   const records: Row[] = [
     { icon: "M7 3v3 M17 3v3 M4 8h16v13H4z M8 14l3 3 5-6", title: t.mAtt, sub: t.mAttS, href: `${me}/menu/attendance`, tone: "blue" },
     { icon: "M3 7h18v12H3z M3 11h18 M7 15h3", title: t.mPay, sub: t.mPayS, href: `${me}/menu/payslips`, tone: "green" },
-    { icon: "M4 6h16v12H4z M4 7l8 6 8-6", title: t.mLet, sub: t.mLetS, href: null, tone: "green" },
+    { icon: "M4 6h16v12H4z M4 7l8 6 8-6", title: t.mLet, sub: t.mLetS, href: `${me}/rewards`, tone: "green" },
     { icon: "M5 20V11 M11 20V5 M17 20v-7 M3 20h18", title: t.mKpi, sub: t.mKpiS, href: `${me}/role/kpi`, tone: "blue" },
     { icon: "M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6", title: t.mJob, sub: job, href: `${me}/role`, tone: "blue" },
   ];
