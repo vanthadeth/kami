@@ -1,6 +1,6 @@
 -- Me app leave: send, edit, void, approve, balance and overlap rules.
 begin;
-select plan(11);
+select plan(10);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000002'), ('00000000-0000-0000-0000-000000000003');
