@@ -42,7 +42,10 @@ export function PendingLink({ children, icon, iconAt = "start", pendingIcon, sta
     setPending(true);
   }
 
-  const shown = pending ? (pendingIcon ?? <Spinner />) : icon;
+  // With an icon, the spinner takes the icon's place and size. Without one, the spinner overlays the link (see globals.css).
+  const shown = pending
+    ? (pendingIcon ?? (icon ? <span className="kami-spinner-swap">{icon}<Spinner /></span> : <Spinner />))
+    : icon;
   return (
     <Link
       {...rest}

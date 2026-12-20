@@ -52,6 +52,14 @@ body:has([data-theme="dark"]) { background: #0b1520; }   /* no light edge behind
   border: 2px solid currentColor; border-right-color: transparent;
   animation: kami-spin 700ms linear infinite;
 }
+/* A spinner inside a button or link never changes its size: it sits centred on top while the label and icons stay in place, unseen.
+   Add kami-spinner-flow to a spinner that should stay in the row instead (e.g. it replaces a chevron). */
+:is(button, a):has(> .kami-spinner:not(.kami-spinner-flow)) { position: relative; -webkit-text-fill-color: transparent; }
+:is(button, a):has(> .kami-spinner:not(.kami-spinner-flow)) > :not(.kami-spinner, [role="status"]) { opacity: 0; }
+:is(button, a) > .kami-spinner:not(.kami-spinner-flow) { position: absolute; inset: 0; margin: auto; -webkit-text-fill-color: initial; }
+.kami-spinner-swap { position: relative; display: inline-flex; flex-shrink: 0; }
+.kami-spinner-swap > .kami-spinner { position: absolute; inset: 0; margin: auto; }
+.kami-spinner-swap > :not(.kami-spinner) { opacity: 0; }
 .kami-shake { animation: kami-shake 320ms ease-in-out; }
 .kami-progress { position: fixed; inset: 0 0 auto 0; height: 3px; overflow: hidden; z-index: 50; background: rgba(0, 168, 255, 0.18); }
 .kami-progress::after { content: ""; position: absolute; inset: 0; width: 40%; background: var(--kami-blue); animation: kami-bar 1.1s ease-in-out infinite; }

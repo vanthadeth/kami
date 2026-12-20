@@ -38,7 +38,7 @@ export function ReasonDialog({ title, description, close, action, hidden = {}, p
         <div className="flex justify-end gap-2">
           <SheetCancel label={text.cancel} disabled={pending} className={cancelCls} />
           <button type="submit" disabled={pending} className={`${confirmCls} bg-(--k-btn) text-(--k-btn-text)`}>
-            {pending ? (<><Spinner /> {text.saving}</>) : text.confirm}
+            {pending && <Spinner />}{text.confirm}
           </button>
         </div>
       </form>

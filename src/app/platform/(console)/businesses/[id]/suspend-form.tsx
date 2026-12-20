@@ -21,7 +21,7 @@ export function SuspendForm({ id, suspended }: { id: string; suspended: boolean 
       {state.done && <p className="kami-fade text-sm text-(--k-ok-text)">Saved.</p>}
       <button type="submit" disabled={pending}
         className={`flex h-12 items-center justify-center gap-2 rounded-xl text-base font-semibold disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF] ${suspended ? "bg-(--k-btn) text-(--k-btn-text)" : "bg-red-700"}`}>
-        {pending ? (<><Spinner /> Saving…</>) : suspended ? "Reactivate business" : "Suspend business"}
+        {pending && <Spinner />}{suspended ? "Reactivate business" : "Suspend business"}
       </button>
     </form>
   );

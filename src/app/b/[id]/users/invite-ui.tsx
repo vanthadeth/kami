@@ -122,7 +122,7 @@ export function AddUserButton({ lang, t, businessId, roles, departments, positio
               {err && <p role="alert" className="rounded-lg bg-(--k-warn-bg) px-3 py-2 text-sm font-semibold text-(--k-warn-text)">{err}</p>}
               <div className="flex flex-wrap gap-3">
                 {pending && <ProgressBar />}
-                <button type="submit" disabled={pending} aria-busy={pending} className={`${buttonClass("primary")} flex-1`}>{pending && <Spinner />}{pending ? t.sending : method === "link" ? t.createLink : t.sendReq}</button>
+                <button type="submit" disabled={pending} aria-busy={pending} className={`${buttonClass("primary")} flex-1`}>{pending && <Spinner />}{method === "link" ? t.createLink : t.sendReq}</button>
                 <SheetCancel label={t.cancel} disabled={pending} className={`${buttonClass("secondary")}`} />
               </div>
             </form>
@@ -160,7 +160,7 @@ export function InviteActions({ lang, t, businessId, invitationId, kind }: { lan
       {undoing ? (
         <div className="flex flex-wrap items-center gap-1" role="status">
           <span className="px-3 text-sm font-semibold text-(--k-muted)">{t.revokedMsg}</span>
-          {pending ? <Spinner className="text-(--k-muted)" /> : <button type="button" onClick={undo} className={`${small} text-(--k-link)`}>{t.undo}</button>}
+          {pending ? <Spinner className="kami-spinner-flow text-(--k-muted)" /> : <button type="button" onClick={undo} className={`${small} text-(--k-link)`}>{t.undo}</button>}
         </div>
       ) : (
       <div className="flex flex-wrap items-center">

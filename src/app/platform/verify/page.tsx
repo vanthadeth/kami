@@ -54,7 +54,7 @@ export default function VerifyTwoFactor() {
         {error && <p key={shake} role="alert" className="kami-shake text-sm text-red-700">{error}</p>}
         <button type="submit" disabled={busy || done || code.length !== 6}
           className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#0F2A44] text-base font-semibold text-white disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A8FF]">
-          {done ? (<><Spinner /> Opening the console…</>) : busy ? (<><Spinner /> Checking your code…</>) : "Open the console"}
+          {(done || busy) && <Spinner />}Open the console
         </button>
       </form>
       <SignOutButton className="text-sm text-[#4A5D70] underline" />

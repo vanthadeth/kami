@@ -252,7 +252,7 @@ export function Wizard({ lang, t, trialStart, trialEnd }: { lang: LangId; t: Wiz
           <button type="button" onClick={next} disabled={cantNext}
             className={`flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-(--k-btn) text-base font-semibold text-(--k-btn-text) ${busy ? "cursor-progress opacity-85" : "disabled:opacity-50"} ${focus}`} aria-busy={busy} aria-describedby={cantNext && !busy ? "wiz-need" : undefined}>
             {busy && <Spinner />}
-            <span>{step === 4 ? (busy ? t.creating : t.startTrial) : t.next}</span>
+            <span>{step === 4 ? t.startTrial : t.next}</span>
             {step < 4 && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>}
           </button>
         </div>
