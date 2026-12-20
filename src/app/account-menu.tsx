@@ -89,7 +89,7 @@ export function AccountMenu({ lang, languages, theme, t, name, initials, kamiId,
             <button type="submit" disabled={signingOut} aria-busy={signingOut} className={`${row} w-full enabled:hover:bg-(--k-hover) disabled:cursor-progress`}>
               <SignOutIcon />
               <span className="flex-1 text-left">{t.signOut}</span>
-              {signingOut && <Spinner className="text-(--k-link)" />}
+              {signingOut && <Spinner className="kami-spinner-flow text-(--k-link)" />}
             </button>
           </form>
         </MenuPanel>

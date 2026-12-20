@@ -9,7 +9,7 @@ export function SignOutButton({ label = "Sign out", className = "", formClassNam
   return (
     <form action="/auth/signout" method="post" className={formClassName} onSubmit={(e) => { if (busy) e.preventDefault(); else setBusy(true); }}>
       {busy && <ProgressBar />}
-      <button type="submit" disabled={busy} aria-busy={busy} className={`inline-flex items-center gap-2 disabled:cursor-progress ${className}`}>
+      <button type="submit" disabled={busy} aria-busy={busy} className={`inline-flex items-center justify-center gap-2 disabled:cursor-progress ${className}`}>
         {busy && <Spinner />}
         {label}
       </button>

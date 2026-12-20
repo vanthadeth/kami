@@ -47,7 +47,7 @@ export function PreferenceMenu({ t, theme, lang = "en", languages, renderFlag, o
           <span className="flex-1 text-[15px] font-medium text-(--k-text)">{t.language}</span>
           {current && <span className="flex items-center gap-1.5 text-sm text-(--k-muted)">{flag(current.id)}<span>{current.label}</span></span>}
           {switching
-            ? <Spinner className="text-(--k-link)" />
+            ? <Spinner className="kami-spinner-flow text-(--k-link)" />
             : <svg {...icon} strokeWidth="2" className={mark}><path d={open ? "M6 9l6 6 6-6" : "M9 6l6 6-6 6"} /></svg>}
         </button>}
         {languages && open && (
