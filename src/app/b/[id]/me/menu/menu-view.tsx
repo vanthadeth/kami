@@ -3,6 +3,7 @@ import { PendingLink } from "@/components/pending-link";
 import { SignOutButton } from "@/components/signout-button";
 import { focus } from "@/components/kit/styles";
 import type { MeStrings } from "../me-strings";
+import { InstallRow } from "./install-row";
 
 type Row = { icon: string; title: string; sub: string; href: string | null; tone: "blue" | "green" | "grey"; isNew?: boolean };
 
@@ -72,9 +73,12 @@ export function MenuView({ t, fullName, job, businessId }: { t: MeStrings; fullN
       </PendingLink>
       <List id="rc" title={t.mnRec} rows={records} t={t} />
       <List id="ac" title={t.mnAcc} rows={more} t={t} last={
+        <>
+        <InstallRow title={t.instT} sub={t.instS} iosHint={t.instIos} className={rowCls} />
         <div className="border-t border-(--k-line2) px-4 py-3">
           <SignOutButton label={t.mOut} formClassName="flex" className={`min-h-12 w-full justify-center rounded-[14px] border border-(--k-danger) px-4 text-[15px] font-bold text-(--k-danger) ${focus}`} />
         </div>
+        </>
       } />
       <p className="text-center text-xs text-(--k-muted)">{t.sample}</p>
     </div>

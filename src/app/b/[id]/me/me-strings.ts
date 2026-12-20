@@ -57,6 +57,7 @@ export const ME_EN = {
   mAtt: "Attendance history", mAttS: "On time 10 of 13 days this month", mPay: "Payslips", mPayS: "Your November payslip is ready",
   mLet: "Letters", mLetS: "Appreciation and other letters", mKpi: "KPI history", mKpiS: "Latest score 86", mJob: "Job description",
   mHelp: "Help and questions", mHelpS: "Ask your HR team", mBiz: "Switch business", mBizS: "Choose another business", mOut: "Sign out", mOutS: "See you tomorrow!",
+  instT: "Install app", instS: "Add KAMI to your home screen", instIos: "Tap the Share button, then choose Add to Home Screen.",
 };
 
 export type MeStrings = typeof ME_EN;
