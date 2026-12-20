@@ -2,7 +2,7 @@
 
 import { Avatar, avatarClass } from "@/components/kit/avatar";
 import { useState } from "react";
-import { PendingLink } from "@/components/pending-link";
+import { PendingIcon, PendingLink } from "@/components/pending-link";
 import { LiveStatus, ProgressBar, Spinner } from "@/components/ui";
 import { Flag } from "./login/provider-logos";
 import { type LangId, type LanguageOption } from "./login/strings";
@@ -83,13 +83,12 @@ export function AccountMenu({ lang, languages, theme, t, name, initials, kamiId,
           <PreferenceMenu t={{ heading: t.preferences, lightMode: t.lightMode, darkMode: t.darkMode, toLight: t.toLight, toDark: t.toDark, language: t.language }}
             theme={theme} lang={lang} languages={languages} renderFlag={(id) => <Flag id={id} />} onBusy={setLangBusy} />
           <div className="my-1 h-px bg-(--k-line2)" />
-          <PendingLink href="/security" status={t.opening} className={row}><ShieldIcon /><span className="flex-1 text-left">{t.security}</span></PendingLink>
-          <PendingLink href="/translate" status={t.opening} className={row}><GlobeIcon /><span className="flex-1 text-left">{t.helpTranslate}</span></PendingLink>
+          <PendingLink href="/security" status={t.opening} className={row}><PendingIcon><ShieldIcon /></PendingIcon><span className="flex-1 text-left">{t.security}</span></PendingLink>
+          <PendingLink href="/translate" status={t.opening} className={row}><PendingIcon><GlobeIcon /></PendingIcon><span className="flex-1 text-left">{t.helpTranslate}</span></PendingLink>
           <form action="/auth/signout" method="post" onSubmit={(e) => { if (signingOut) e.preventDefault(); else setSigningOut(true); }}>
             <button type="submit" disabled={signingOut} aria-busy={signingOut} className={`${row} w-full enabled:hover:bg-(--k-hover) disabled:cursor-progress`}>
-              <SignOutIcon />
+              {signingOut ? <span className="kami-spinner-swap"><SignOutIcon /><Spinner /></span> : <SignOutIcon />}
               <span className="flex-1 text-left">{t.signOut}</span>
-              {signingOut && <Spinner className="kami-spinner-flow text-(--k-link)" />}
             </button>
           </form>
         </MenuPanel>

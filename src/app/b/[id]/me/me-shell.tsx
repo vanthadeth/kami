@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { PendingLink } from "@/components/pending-link";
+import { PendingIcon, PendingLink } from "@/components/pending-link";
 import { focus } from "@/components/kit/styles";
 import type { MeStrings } from "./me-strings";
 
@@ -35,7 +35,7 @@ export function MeShell({ t, businessId, children }: { t: MeStrings; businessId:
         {side.map((s) => (
           <PendingLink key={s} href={hrefOf(s)} status={t.opening} aria-current={isOn(s) ? "page" : undefined}
             className={`flex min-h-12 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold ${isOn(s) ? "bg-(--k-tint) text-(--k-link)" : "text-(--k-muted) hover:bg-(--k-hover)"} ${focus}`}>
-            <Icon d={ICONS[s]} size={22} /><span>{label[s]}</span>
+            <PendingIcon><Icon d={ICONS[s]} size={22} /></PendingIcon><span>{label[s]}</span>
           </PendingLink>
         ))}
       </nav>
@@ -45,7 +45,7 @@ export function MeShell({ t, businessId, children }: { t: MeStrings; businessId:
         <div className="flex flex-1 justify-center">
           <PendingLink href={hrefOf("clock")} status={t.opening} aria-label={t.clockPage} aria-current={isOn("clock") ? "page" : undefined}
             className={`-mt-[22px] flex h-16 w-16 items-center justify-center rounded-full border-4 border-(--k-bg) bg-[#22C55E] text-white shadow-lg ${focus}`}>
-            <Icon d={ICONS.clock} size={28} />
+            <PendingIcon><Icon d={ICONS.clock} size={28} /></PendingIcon>
           </PendingLink>
         </div>
         {bar.slice(2).map((s) => <BarLink key={s} s={s} on={isOn(s)} href={hrefOf(s)} label={label[s]} status={t.opening} />)}
@@ -58,7 +58,7 @@ function BarLink({ s, on, href, label, status }: { s: MeSection; on: boolean; hr
   return (
     <PendingLink href={href} status={status} aria-current={on ? "page" : undefined}
       className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${on ? "text-(--k-link)" : "text-(--k-muted)"} ${focus}`}>
-      <Icon d={ICONS[s]} /><span>{label}</span>
+      <PendingIcon><Icon d={ICONS[s]} /></PendingIcon><span>{label}</span>
     </PendingLink>
   );
 }

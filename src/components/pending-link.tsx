@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { LiveStatus, Spinner } from "./ui";
 
 type Props = Omit<React.ComponentProps<typeof Link>, "children"> & {
@@ -15,6 +15,15 @@ type Props = Omit<React.ComponentProps<typeof Link>, "children"> & {
   /** Read out by screen readers while the next page loads, e.g. "Opening, please wait." */
   status: string;
 };
+
+const PendingContext = createContext(false);
+
+/** Put around an icon that is inside a PendingLink's children. While the link loads, the icon is replaced by a spinner of the same size. */
+export function PendingIcon({ children }: { children: React.ReactNode }) {
+  const pending = useContext(PendingContext);
+  if (!pending) return <>{children}</>;
+  return <span className="kami-spinner-swap">{children}<Spinner /></span>;
+}
 
 // A link that locks itself after one click: it shows a spinner, ignores more clicks,
 // and the top progress bar runs until the next page is on screen.
@@ -55,9 +64,11 @@ export function PendingLink({ children, icon, iconAt = "start", pendingIcon, sta
       data-pending={pending || undefined}
       className={`${className} ${pending ? "kami-pending" : ""}`}
     >
-      {iconAt === "start" && shown}
-      {children}
-      {iconAt === "end" && shown}
+      <PendingContext.Provider value={pending}>
+        {iconAt === "start" && shown}
+        {children}
+        {iconAt === "end" && shown}
+      </PendingContext.Provider>
       {pending && <LiveStatus>{status}</LiveStatus>}
     </Link>
   );
