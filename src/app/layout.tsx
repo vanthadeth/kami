@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { NavProgress } from "@/components/nav-progress";
 import { Haptics } from "@/components/haptics";
+import { RegisterSw } from "@/components/register-sw";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <NavProgress />
         </Suspense>
         <Haptics />
+        <RegisterSw />
         {children}
       </body>
     </html>

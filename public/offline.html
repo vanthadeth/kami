@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F2A44">
+<title>KAMI</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+    font-family: system-ui, "Kantumruy Pro", sans-serif; background: #F5F7FA; color: #0F2A44; text-align: center; }
+  @media (prefers-color-scheme: dark) { body { background: #0B1623; color: #E6EDF5; } }
+  img { width: 88px; height: 88px; }
+  h1 { font-size: 1.25rem; margin: 16px 0 6px; }
+  p { margin: 0 0 20px; opacity: .8; line-height: 1.5; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 12px 24px; background: #0F2A44; color: #fff; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { button { background: #E6EDF5; color: #0F2A44; } }
+</style>
+</head>
+<body>
+<main>
+  <img src="/icons/icon.svg" alt="">
+  <h1 id="t">You're offline</h1>
+  <p id="d">Check your internet connection, then try again.</p>
+  <button id="b" type="button">Try again</button>
+</main>
+<script>
+  // Follow the language chosen in the app, if it was saved on this device.
+  var m = document.cookie.match(/kami-lang=([^;]+)/);
+  var km = m ? m[1] === "km" : /^km/.test(navigator.language);
+  if (/kami-theme=dark/.test(document.cookie)) document.documentElement.style.cssText = "color-scheme:dark";
+  if (km) {
+    document.documentElement.lang = "km";
+    document.getElementById("t").textContent = "អ្នកគ្មានអ៊ីនធឺណិត";
+    document.getElementById("d").textContent = "សូមពិនិត្យការតភ្ជាប់អ៊ីនធឺណិតរបស់អ្នក រួចព្យាយាមម្ដងទៀត។";
+    document.getElementById("b").textContent = "ព្យាយាមម្ដងទៀត";
+  }
+  document.getElementById("b").onclick = function () { location.reload(); };
+</script>
+</body>
+</html>
