@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PendingLink } from "@/components/pending-link";
+import { PendingIcon, PendingLink } from "@/components/pending-link";
 import { SignOutButton } from "@/components/signout-button";
 import { focus } from "@/components/kit/styles";
 import type { MeStrings } from "../me-strings";
@@ -22,7 +22,7 @@ function Icon({ d, tone }: { d: string; tone: Row["tone"] }) {
 function Body({ r, tag }: { r: Row; tag: ReactNode }) {
   return (
     <>
-      <Icon d={r.icon} tone={r.tone} />
+      <PendingIcon><Icon d={r.icon} tone={r.tone} /></PendingIcon>
       <span className="flex min-w-0 flex-1 flex-col"><span className="text-[15px] font-semibold">{r.title}</span><span className="text-[13px] text-(--k-muted)">{r.sub}</span></span>
       {tag}
       {chev}
